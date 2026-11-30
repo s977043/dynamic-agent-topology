@@ -1,6 +1,6 @@
 # さくらのAI Engine レビュー比較：Offline候補PoC
 
-**PROPOSED / SYNTHETIC OFFLINE ONLY / live NO-GO**。正本は [#339](https://github.com/s977043/dynamic-agent-topology/issues/339)。正式Experiment、Runtime adapter、API接続実装ではない。EXP-001・DAT既定契約・schema・必須CI・権限を変更しない。
+**PROPOSED / SYNTHETIC OFFLINE ONLY / live NO-GO**。正本は [#339](https://github.com/s977043/dynamic-agent-topology/issues/339)。正式Experiment、Runtime adapterではない。実接続/Gateの候補実装を追加したが、本作業では実行しない。EXP-001・DAT既定契約・schema・必須CI・権限を変更しない。
 
 ## 比較するもの
 
@@ -20,7 +20,7 @@
 
 ## 再現（Python 3.12・標準ライブラリだけ）
 
-リポジトリrootから実行。トークンを設定しない。runnerに通信コード・HTTP client・認証情報取得は存在せず、fake以外のtransportは拒否する。公式仕様の取得は文書のGETのみで、モデルAPIへ接続しない。
+リポジトリrootから実行。トークンを設定しない。`pilot.py` のOffline入口はfake以外のtransportを拒否する。別moduleの実接続候補は [EXECUTION_READINESS.md](EXECUTION_READINESS.md) を参照し、準備作業では呼ばない。公式仕様の取得は文書のGETのみで、モデルAPIへ接続しない。
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/pilot.py validate
@@ -32,13 +32,13 @@ PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/pilot.
 PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/evaluate.py summarize --split test --ledger /tmp/dat-sakura-demo.sqlite
 ```
 
-同じ台帳でTrain/Test合計126送信を表現する。capは作成時に固定、再開で増減できない。これはAPI予算の承認ではない。preflightは未実装でlive移行時に同じ累積台帳へ統合する設計が必要。台帳を別名にすれば別の合成実行となるため、将来liveではOperatorが承認ID・保存先を単一に固定しなければならない。
+同じ台帳でTrain/Test合計126送信を表現する。capは作成時に固定、再開で増減できない。これはAPI予算の承認ではない。新しい `live.py` はpreflightを同一累積台帳へ統合するが、旧Offline台帳の移行・fake/live混在は拒否する。台帳を別名にすれば別の合成実行となるため、将来liveではOperatorが承認ID・保存先を単一に固定しなければならない。
 
 ## 台帳と失敗
 
 SQLite `synchronous=FULL` のcommitでin-flightを保存してからfake送信する。ファイルロックで同時起動を拒否、全予定callを開始時に確保、完了済み/失敗済みは再送しない。Train/Test共通cap、固定seed/matrix/freezeを照合する。cap到達後の未送信はplannedのまま残す。SQLite破損・結果不正は保持して拒否する。ローカルファイル改竄への暗号学的耐性は提供しない。
 
-401/403・redirect・予期しないHTTP・model変更・秘密パターンは永続STOP。429/5xxは失敗として保持し自動再試行0回。timeoutはunknown、クラッシュのin-flightも再開時unknownとし、自動再発行しない。Aが失敗すればB/Cはupstream-failure。これは、実通信に対する安全性の実証ではない。将来のHTTP層は固定HTTPS URL・redirect禁止・timeout・承認ゲート・限定バックオフを別途実装/レビューする必要がある。
+401/403・redirect・予期しないHTTP・model変更・秘密パターンは永続STOP。429/5xxは失敗として保持し自動再試行0回。timeoutはunknown、クラッシュのin-flightも再開時unknownとし、自動再発行しない。Aが失敗すればB/Cはupstream-failure。これは、実通信に対する安全性の実証ではない。別moduleに固定HTTPS URL・redirect禁止・timeout・承認Gateを追加した。自動retryは0回。新差分の独立レビューと実測preflightは別途必要。
 
 保存は形式検証済みfindings、usageの数値3項目、時間、状態、UTC開始/終了、request hash、HTTP status、許容値だけのfinish reason、内部で生成したfailure reasonのみ。不正JSON・打切り・model不一致でも観測した数値usageを保持する。raw応答・ヘッダー・エラー本文・内部reasoning・環境変数は保存しない。既知の秘密形式は拒否するが、任意の秘密を完全に検知する保証はない。**公開は別の人手確認を要する。** `.gitignore` は補助であり、無害化やGit外保存の代わりではない。
 
@@ -63,6 +63,8 @@ G0で確認したmainは `ed4b1082a290005c7c0b010ddb709def77521e64`。#340 head 
 
 無償プラン・モデル利用可能・RAG 0件・料金0円表示は依頼時点の観測。トークン保存は本人申告で技術検証していない。残量表示「-」と表示不一致の注意により最新残量・費用は未確定。
 
-**残Gate:** G1の独立したケース採択、G2の独立レビュー/関連CI、G3の最新プラン/残量/費用/Operator/対象head/範囲/期限の明示承認、G4実測preflight/Train、G5の設定・oracle・採否/負担基準の凍結とTest承認。G3でTestを許可しない。表示制約で残量・費用を判断できなければNO-GO。本タスク中の実APIは常に禁止。API接続機能を追加する場合も別差分としてレビューする。
+**残Gate:** G1の独立したケース採択、G2の独立レビュー/関連CI、G3の最新プラン/残量/費用/Operator/対象head/範囲/期限の明示承認、G4実測preflight/Train、G5の設定・oracle・採否/負担基準の凍結とTest承認。G3でTestを許可しない。表示制約で残量・費用を判断できなければNO-GO。本タスク中の実APIは常に禁止。追加したAPI接続/Gateの候補は新差分としてレビューし、実動作はG3以降にのみ確認する。
 
 将来の承認案は、reviewedHead/CI・Operator/環境・公開合成入力だけの送信範囲・allowedStages・上限・予想費用・停止条件・単一のGit外台帳・validUntilを埋めて提示する。候補はpreflight≤6、Train18、Test108、通常≤132、hard cap200（未承認）。空欄や期限切れの承認では実行しない。
+
+接続/Gateの追加Offline QA: `PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/tests/test_live_offline.py`。架空承認と差し替えたHTTPのみ、実ネットワーク・実tokenなし。承認templateは未確認値をnull/falseにする。

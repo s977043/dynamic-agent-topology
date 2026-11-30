@@ -308,11 +308,14 @@ def snapshot(path, split="train"):
         db.row_factory=sqlite3.Row
         meta=json.loads(db.execute('SELECT value FROM meta').fetchone()[0])
         rows=[dict(r) for r in db.execute('SELECT * FROM calls ORDER BY id')]
+        physical_attempts=(db.execute('SELECT COUNT(*) FROM attempts').fetchone()[0]
+                           if meta['mode'] in ('LIVE_GATED','SYNTHETIC_GATED_OFFLINE') else None)
     ids={b['block']+':'+a for b in meta['matrix'] for a in 'ABC'}
     if {r['id'] for r in rows} != ids:
         raise Stop('ledger rows differ from matrix')
     stage_ids={b['block']+':'+a for b in matrix(split,meta['seed']) for a in 'ABC'}
-    all_attempts=sum(r['state'] not in ('planned','upstream-failure') for r in rows)
+    all_attempts=(physical_attempts if physical_attempts is not None else
+                  sum(r['state'] not in ('planned','upstream-failure') for r in rows))
     rows=[r for r in rows if r['id'] in stage_ids]
     meta={**meta,'split':split,'cumulativeAttempts':all_attempts}
     for r in rows:

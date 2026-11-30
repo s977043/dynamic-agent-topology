@@ -34,9 +34,11 @@
   "prompts/primary.txt": "848ccb019fa806f4131734528e341d1b3d6b66b160110758bf7119a47e8bac1f",
   "prompts/self-refine.txt": "b8427ff79753c98743b459c45e84ce32dcdaa432dd69ec0125a7e676b4a503ff",
   "prompts/verifier.txt": "d71a001d1de812fb175b9712d4add4c8c18cd3caaec2f5eccb0e1a922df40d37",
-  "protocol.yaml": "fe6588bf2d34ec42e963976b81f915bc080f30b4e1f3ac2b00caae7173348ec5",
+  "protocol.yaml": "92f101c68d724877d6ec09418c1a1c35fbe6f2997165b7f3c9d41affd9a14dfc",
   "rr-inventory.json": "3ae43f3906cbee2529a2a917a066b0765c19c05b0275af17388273c6a87e4461",
   "scripts/evaluate.py": "bac456a47ae4aa06800f2b55790b42d16c45f9d10ecec55958d0dfc6efe290c8",
-  "scripts/pilot.py": "6ec1ee497ced0a6f775098841fc5b21e37debcd1d67c0c1c980b5e25febbc323",
+  "scripts/live.py": "d65e948078ee27b9563be28dd6c7604c434db3f80bb1cf16b7f76399ed92582c",
+  "scripts/pilot.py": "28027bcaf9859d246ad69fb9abe9687163452753c6202b163ad77527d3da66c1",
+  "tests/test_live_offline.py": "f5850af2b168ccd5fe282bcce5fd5d255912905dd0286f5f84da73e7d7f8abf6",
   "tests/test_offline.py": "772f113150877419b3293a67d6d3dfc8190f33527e25696a68a0ef0c3ae8645f"
 }

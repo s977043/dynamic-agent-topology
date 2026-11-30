@@ -38,7 +38,21 @@ decision:
   status: INCONCLUSIVE_until_G5_criteria_freeze_and_G7_blind_adjudication
   proposedCvsARecallGain: 0.10
   proposedCvsB: case-level recall improvement or FP reduction, no other primary degradation
-  burdenRule: UNRESOLVED_operator_and_independent_review_before_G5
+  burdenRule:
+    status: PROPOSED_not_approved_until_G5
+    costUnit: Per-case mean of the three logical-path measurements, then median of matched case ratios.
+    maxCvsATokenRatio: 2.5
+    maxCvsAWallRatio: 2.5
+    maxCvsBTokenRatio: 1.25
+    maxCvsBWallRatio: 1.25
+    missingOrZeroDenominator: INCONCLUSIVE
+    requirement: All 36 paired blocks, complete usage/wall measurements, no unresolved findings; no quality-only adoption.
+  qualityDecisionDetails:
+    allKnownRecall: Mean within each defective case across repeats, then mean across the eight defective cases.
+    cVsA: Gain at least 0.10 in case-mean recall; serious micro recall, known micro precision and clean false-positive rate must not worsen.
+    cVsB: Positive case-mean recall difference or reduced mean FP per case; no other primary metric worsens.
+    missingOrNA: INCONCLUSIVE when any required comparison cannot be established.
+    authority: Blinded adjudication and independent result review; no automatic verdict or DAT default change.
   autoAdoption: false
 limitations:
   - Same-model role instructions; not independent models or pure topology effect.

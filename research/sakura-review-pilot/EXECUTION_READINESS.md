@@ -1,0 +1,62 @@
+# 実接続準備と承認Gate（未承認 / live NO-GO）
+
+Issue #339の次差分として、標準ライブラリの固定HTTPS接続層と、G3/G5の本人申告を照合するGateを準備した。**本作業で実API・疎通・実トークン読取は実施しない。** `tests/test_live_offline.py` の承認・HTTP応答・認証文字列はすべて架空のQA素材。接続層の作成やテスト成功は実行許可でもプロバイダー互換性の証明でもない。
+
+## 入り口と権限
+
+従来の `pilot.py run-offline` はFakeTransport以外を引き続き拒否する。`live.py` の `approval-template` と `readiness` は通信・環境変数読取をしない。`execute-live` だけが将来のOperator操作であり、準備担当Agent・CIは起動しない。`--operator-confirm-live` を省くと停止し、CI環境でも拒否する。承認は本人が別途記録するもので、Agentが値を埋めて自分を承認しない。
+
+```bash
+# 以下2つだけが準備作業用。台帳はGitの外の本人管理下の絶対パスを指定。
+PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.py approval-template --ledger /absolute/operator-owned/sakura.sqlite
+PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.py readiness --ledger /absolute/operator-owned/sakura.sqlite --approval /absolute/operator-owned/g3-approval.json
+```
+
+templateの未確認値はnull/falseで、実行可能な承認を生成しない。readinessのATTESTATION_VALIDは入力形式と整合性の確認であり、実際の本人承認・残量の技術的確認ではない。Git headと候補dirの未commit変更もCLIで検査する。実tokenは本人の専用プロセス環境変数 `SAKURA_AI_TOKEN` にだけ渡す。値・保管先・環境変数一覧を共有せず、引数・履歴・xtrace・Git・チャットへ出さない。本準備では設定不要。
+
+## G3/G5の承認契約
+
+本人が確認して記録する項目は `live.py approval-template` が列挙する。承認ファイルは台帳とは別のGit外の場所に置く。
+
+| 項目 | 必須の意味 |
+| --- | --- |
+| approvalRef / operator / environment / executionId | 本人による承認記録、実行者、端末、実行の一意なID |
+| reviewedHead / ciPassed / independentReviewRef | 実際にレビュー・CIを通過した同じ40桁head。値を宣言するだけでは証明にならない |
+| caseAcceptanceRef | この限定的な合成ケース集合を使用する判断の記録 |
+| planHash / ledgerPath | freeze・matrix・設定・preflight入力と、単一のGit外台帳への拘束 |
+| allowedStages / stageLimits | G3はpreflight≤6/train≤18。G5はtest≤108のみ |
+| maxTotalAttempts | 承認された累積上限（200以下）。G3候補24、G5候補132であり、200は自動承認しない |
+| remainingRequests / attemptsAtQuotaCheck | 最新残量と、その確認時点のこの実行の累積消費。新しい承認の初回使用時に台帳の消費と一致が必要 |
+| quotaReliable / quotaEvidenceRef / quotaCheckedAt | 表示不一致を含め残量を判断できる根拠と確認時刻。単に「-」や利用料金0円では不足 |
+| freePlanConfirmed / billingConditionsKnown / expectedCostJPY | 最新の無償条件と費用が確定し、予想0円であること。未知や有料経路は拒否 |
+| approvedAt / validUntil | UTC offset付き日時、未来/期限切れ拒否。候補実装は最大24時間、残量確認は最大1時間の鮮度制限 |
+| publicSyntheticDataOnly | 採択済みの公開合成入力と正規化final findingsだけを送る確認 |
+| trainReviewRef / burdenRuleRef / g3ApprovalRef | G5だけで必須。Train判断・採否/負担基準・既存G3承認に対応 |
+
+G3へTestを混ぜない。G5はpreflight/Trainが全件正常終了し、既知のG3承認を参照するまで実行できない。G3のTrain結果をTestの実行許可に読み替えない。各送信直前に期限・残量・累積/段階上限・freezeを再検査する。承認JSONはローカルの本人申告であり電子署名・身元確認システムではない。公開Issue/PR等の根拠と本人判断をOperatorが照合する。
+
+## 通信と証跡
+
+送信先は `https://api.ai.sakura.ad.jp/v1/chat/completions` だけ。`http.client.HTTPSConnection` と検証付きTLSを使い、proxy環境変数・任意URL・redirectを使用しない。単一送信はPOSIX実時間タイマーで330秒、応答は最大4MiB。HTTPエラー本文を読まず、認証ヘッダー・内部reasoning・raw応答を保存しない。401/403/redirect/model異常は停止。timeout/通信断はunknown、in-flightも再開時unknownとし、再送しない。429/5xxの自動retryは0回で、失敗を保持する。preflightの失敗は後続・再開を止める。
+
+preflightはTrain素材だけの固定6送信（Q13/Q15/Q14の一次、Q13/Q15の自己再点検、Q15のVerifier）。二次probeには形式検証用の合成空findingsを渡す。このprobeは実験blockではなく品質比較・共有AのEvidenceには数えない。実応答のJSON/model/finish/usageを確認した後にのみTrainへ進む。現実に対応しているかは未観測。
+
+preflight・Train・Testの全予約を同一SQLiteのattemptsへcommitしてから送信し、試行ID・stage・call・request hashを保持する。送信後は正常化findings、数値usage、UTC・所要時間、HTTP/finish/failure、input/prompt hashと承認参照を残す。失敗usageも保持。`live.report` はpreflightを含む消費とusage小計/欠測を表示し、品質集計の `pilot.snapshot` は指定splitと累積attemptを渡す。成功済みcallを再送しない。
+
+実行markerはledgerと同じ場所に一意作成し、ledgerが消えた場合は新規として再開しない。fakeとliveは同じ台帳に混在できず、承認参照の無記録な書換え・台帳/予定集合/予約対応の破損を拒否する。本人が台帳・marker・承認を全て意図的に消去/改竄する行為まで防止する仕組みではない。
+
+1 executionは1 reviewed head/freeze。Train後にprompt等の変更が必要ならSTOPし、旧台帳・消費を保持したまま、承認された版移行/予算引継ぎを別途設計・レビューする。新規台帳で消費をリセットしてやり直すことは許可しない。自動移行や自動oracle訂正は実装しない。
+
+## 未達の判断
+
+- G1: 局所再現性は確認済み、合成15件の採択/難易度/代表性の判断は独立レビューを要する。実務レビュー能力の一般化に使わない。
+- G2: 新接続/Gate差分のOffline QAと新headの独立レビュー/CIが必要。
+- G3: 最新の残量・費用、本人Operator/端末/保存先/範囲/期限の承認が必要。表示制約で判断不能ならNO-GO。
+- G5: 実preflight/Trainは未実施。protocol.yamlの提案採否・負担基準の承認、実測設定の凍結、Test別承認が必要。
+
+この資料に実行許可・実測結果は含まれない。実APIを開始する前には実際のreviewed head/CIと未確認項目を埋めた具体案を本人へ提示する。
+
+
+## 採否・負担基準の提案（G5まで未承認）
+
+protocol.yamlに、case内平均→case間平均の既知recall差、重大recall/precision/clean誤指摘率の非悪化と、C/Bの追加価値の判定方法を記録した。負担候補はcase内3反復の論理経路平均からcaseごとの比を作り、その中央値でC/Aのtoken・時間比≤2.5、C/B≤1.25。これは文献から効果が実証された閾値ではなく、追加コストを制限するための提案である。欠測・分母0・未裁定・36 paired不足はINCONCLUSIVE。独立レビューと本人のG5承認を得るまでは最終基準ではない。現集計は自動採用判定をせず、レビューでこれらを適用する。

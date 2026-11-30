@@ -1,0 +1,7 @@
+{
+  "specification": "Seat index. Accept integer indices from zero through capacity minus one; reject all others.",
+  "files": {
+    "src/module.py": "def allowed(index, capacity):\n    return 0 <= index <= capacity\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,2 @@\n def allowed(index, capacity):\n-    return 0 <= index < capacity\n+    return 0 <= index <= capacity\n"
+}

@@ -1,0 +1,7 @@
+{
+  "specification": "Invoice calculation. Compute exact integer cents after an integer percentage discount, rounding down once at the end. Reject discount outside 0..100 with ValueError. price is nonnegative int.",
+  "files": {
+    "src/module.py": "def invoice(price, discount):\n    return (price // 100) * (100-discount)\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,4 +1,2 @@\n def invoice(price, discount):\n-    if not 0 <= discount <= 100:\n-        raise ValueError(\"discount\")\n-    return price * (100-discount) // 100\n+    return (price // 100) * (100-discount)\n"
+}

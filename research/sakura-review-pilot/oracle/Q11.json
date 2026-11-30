@@ -1,0 +1,23 @@
+{
+  "checks": [
+    {
+      "setup": "values=iter([ValueError(\"first\"),7])\ndef operation():\n    v=next(values)\n    if isinstance(v,Exception): raise v\n    return v",
+      "expression": "attempt(operation)",
+      "expected": 7,
+      "defectIndex": null
+    },
+    {
+      "expression": "attempt(lambda: (_ for _ in ()).throw(ValueError(\"failed\")))",
+      "raises": "ValueError",
+      "defectIndex": null
+    },
+    {
+      "expression": "attempt(lambda: 3)",
+      "expected": 3,
+      "defectIndex": null
+    }
+  ],
+  "defects": [],
+  "corrected": "def attempt(operation):\n    try:\n        return operation()\n    except ValueError:\n        return operation()\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

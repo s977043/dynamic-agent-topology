@@ -1,0 +1,7 @@
+{
+  "specification": "Retry wrapper. retry once on ValueError, return any successful result, and propagate the second exception.",
+  "files": {
+    "src/module.py": "def attempt(operation):\n    for k in range(2):\n        try:\n            return operation()\n        except ValueError:\n            if k == 1:\n                raise\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,5 +1,7 @@\n def attempt(operation):\n-    try:\n-        return operation()\n-    except ValueError:\n-        return operation()\n+    for k in range(2):\n+        try:\n+            return operation()\n+        except ValueError:\n+            if k == 1:\n+                raise\n"
+}

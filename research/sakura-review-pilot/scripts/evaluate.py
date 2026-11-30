@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Blind package and deterministic metrics; semantic matching is by an external adjudicator."""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+import random
+from pilot import ROOT, Stop, cases, encode, load, matrix, read_input, snapshot
+
+
+def blind(data, seed=339, root=ROOT):
+    rows=[r for r in data['calls'] if r['state']=='ok']
+    random.Random(seed).shuffle(rows)
+    materials=[]; key={}
+    for i,r in enumerate(rows):
+        eid=f'E{i+1:04d}'
+        cid=r['id'].split('-r')[0]
+        materials.append({'evaluationId':eid,'input':read_input(cid,root),
+                          'oracle':load(root/'oracle'/(cid+'.json'))['defects'],
+                          'findings':r['result']['findings']})
+        key[eid]=r['id']
+    return materials,key
+
+
+def ratio(n,d):
+    return n/d if d else None
+
+
+def grade(findings, oracle, judgments):
+    """Unknowns never become automatic TPs/FPs; duplicate matches count as FP."""
+    if judgments is None:
+        judgments=[]
+    expected={d['defectId']:d for d in oracle}
+    seen=set(); by_index={}
+    for j in judgments:
+        if (type(j.get('findingIndex')) is not int or not 0 <= j['findingIndex'] < len(findings)
+                or j['findingIndex'] in by_index or j.get('label') not in ('tp','fp','additional','pending')
+                or not isinstance(j.get('reason'),str) or not j['reason'].strip()):
+            raise Stop('invalid adjudication')
+        if j['label']=='tp' and j.get('defectId') not in expected:
+            raise Stop('unknown defect ID')
+        by_index[j['findingIndex']]=j
+    fp=duplicates=pending=additional=0
+    for i in range(len(findings)):
+        j=by_index.get(i,{'label':'pending'})
+        if j['label']=='tp':
+            defect=j['defectId']
+            if defect in seen: fp+=1;duplicates+=1
+            else: seen.add(defect)
+        elif j['label']=='fp': fp+=1
+        elif j['label']=='additional': additional+=1
+        else: pending+=1
+    serious={k for k,v in expected.items() if v['severity'] in ('critical','high')}
+    return dict(tp=len(seen),fp=fp,fn=len(expected)-len(seen),duplicates=duplicates,
+                pending=pending,additional=additional,known=len(expected),
+                serious=len(serious),seriousTP=len(serious & seen))
+
+
+def metrics(rows):
+    success=[r for r in rows if r['state']=='ok']
+    tp=sum(r['tp'] for r in success);fp=sum(r['fp'] for r in success)
+    known=sum(r['known'] for r in success);planned=sum(r['known'] for r in rows)
+    clean=[r for r in success if r['known']==0]
+    pending=sum(r['pending'] for r in success)
+    additional=sum(r['additional'] for r in success)
+    return dict(planned=len(rows),successful=len(success),failures=len(rows)-len(success),
+                knownRecall=ratio(tp,known),operationalRecall=ratio(tp,planned),
+                seriousRecall=ratio(sum(r['seriousTP'] for r in success),sum(r['serious'] for r in success)),
+                operationalSeriousRecall=ratio(sum(r['seriousTP'] for r in success),sum(r['serious'] for r in rows)),
+                knownPrecision=ratio(tp,tp+fp),auxiliaryPrecision=ratio(tp+additional,tp+additional+fp),
+                cleanFalsePositiveRate=ratio(sum(r['fp']>0 for r in clean),len(clean)),
+                plannedCleanFailures=sum(r['known']==0 and r['state']!='ok' for r in rows),
+                fp=fp,tp=tp,fn=known-tp,operationalFN=planned-tp,
+                duplicates=sum(r['duplicates'] for r in success),pending=pending,additional=additional,
+                cleanPending=sum(r['pending']>0 for r in clean),precisionMayChange=pending>0,
+                statusCounts={s:sum(r['state']==s for r in rows) for s in sorted({r['state'] for r in rows})})
+
+
+def summarize(data, judgments, root=ROOT):
+    # Require exactly all scheduled calls. A missing row is not an empty response.
+    plan=matrix(data['meta']['split'],data['meta']['seed'],root)
+    calls={r['id']:r for r in data['calls']}
+    if len(calls)!=len(data['calls']) or set(calls)!={b['block']+':'+a for b in plan for a in 'ABC'}:
+        raise Stop('result set does not match all planned calls')
+    if set(judgments)-set(calls): raise Stop('judgment outside plan')
+    rows=[]
+    for b in plan:
+        oracle=load(root/'oracle'/(b['caseId']+'.json'))['defects']
+        for arm in 'ABC':
+            call=calls[b['block']+':'+arm]
+            good=call['state']=='ok'
+            if not good and call['id'] in judgments: raise Stop('judgment on failed call')
+            g=grade(call['result']['findings'] if good else [],oracle,judgments.get(call['id']))
+            # Failed output never gets a TP, precision or clean success.
+            primary=calls[b['block']+':A']
+            path=[call] if arm=='A' else [primary,call]
+            usage=[p['usage']['total_tokens'] if p['usage'] else None for p in path]
+            seconds=[p['seconds'] for p in path]
+            rows.append(dict(**g,caseId=b['caseId'],block=b['block'],arm=arm,state=call['state'],
+                             logicalTokens=sum(usage) if all(v is not None for v in usage) else None,
+                             logicalSeconds=sum(seconds) if all(v is not None for v in seconds) else None))
+    paired={b['block'] for b in plan if all(calls[b['block']+':'+a]['state']=='ok' for a in 'ABC')}
+    overall={a:metrics([r for r in rows if r['arm']==a]) for a in 'ABC'}
+    per_case={cid:{a:metrics([r for r in rows if r['caseId']==cid and r['arm']==a]) for a in 'ABC'}
+              for cid in sorted({r['caseId'] for r in rows})}
+    differences={}
+    for src,dst in [('A','B'),('A','C'),('B','C')]:
+        differences[src+'->'+dst]={}
+        for cid in per_case:
+            # Paired successful blocks only, aggregate repeats within case before subtraction.
+            arms={a:metrics([r for r in rows if r['caseId']==cid and r['arm']==a and r['block'] in paired]) for a in (src,dst)}
+            differences[src+'->'+dst][cid]={k:arms[dst][k]-arms[src][k]
+                if arms[dst][k] is not None and arms[src][k] is not None else None
+                for k in ('knownRecall','seriousRecall','knownPrecision','cleanFalsePositiveRate','fp')}
+    cost={a:{'knownLogicalTokens':sum(r['logicalTokens'] or 0 for r in rows if r['arm']==a),
+             'missingLogicalUsage':sum(r['logicalTokens'] is None for r in rows if r['arm']==a),
+             'knownLogicalSeconds':sum(r['logicalSeconds'] or 0 for r in rows if r['arm']==a),
+             'missingLogicalSeconds':sum(r['logicalSeconds'] is None for r in rows if r['arm']==a)} for a in 'ABC'}
+    return dict(mode=data['meta']['mode'],verdict='INCONCLUSIVE',automatedAdoption=False,
+                allPlanned=overall,caseLevel=per_case,pairedBlocks=len(paired),
+                paired={a:metrics([r for r in rows if r['arm']==a and r['block'] in paired]) for a in 'ABC'},
+                casePairedDifferences=differences,logicalCost=cost,
+                cumulativeAttempts=data['meta']['cumulativeAttempts'],
+                physicalAttempts=sum(r['state'] not in ('planned','upstream-failure') for r in data['calls']),
+                caveat='Synthetic outputs are not model evidence. Pending/unknowns and burden rule require independent adjudication. No population inference.')
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('command',choices=['blind','summarize'])
+    p.add_argument('--ledger',type=Path,required=True)
+    p.add_argument('--split',choices=['train','test'],default='train')
+    p.add_argument('--out',type=Path)
+    p.add_argument('--key',type=Path)
+    p.add_argument('--judgments',type=Path)
+    a=p.parse_args()
+    try:
+        data=snapshot(a.ledger,a.split)
+        if a.command=='blind':
+            if a.out is None or a.key is None: p.error('--out and --key required')
+            materials,key=blind(data)
+            # No overwrites; key is kept separate from scorer materials.
+            with a.key.open('x') as f: f.write(encode(key)+'\n')
+            with a.out.open('x') as f: f.write(encode(materials)+'\n')
+        else:
+            judgments={}
+            if a.judgments:
+                if not a.key: p.error('--key required with --judgments')
+                key=load(a.key)
+                for eid,items in load(a.judgments).items():
+                    if eid not in key or key[eid] in judgments: raise Stop('invalid blind mapping')
+                    judgments[key[eid]]=items
+            print(json.dumps(summarize(data,judgments),ensure_ascii=False,indent=2))
+    except (Stop,OSError,ValueError,KeyError):
+        print('STOP: evaluation refused; original artifacts retained')
+        return 2
+    return 0
+
+
+if __name__=='__main__': raise SystemExit(main())

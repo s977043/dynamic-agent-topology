@@ -1,0 +1,8 @@
+__pycache__/
+*.sqlite*
+*.jsonl
+.env*
+raw/
+results/
+local/
+*.log

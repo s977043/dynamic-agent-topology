@@ -141,6 +141,7 @@ Codexにはローカルの Frozen file guardがありません（`workspace-writ
 | L-020 | RunObservation の H1（取得率）で `endedAt` だけが 80% に届かず、判定が INCONCLUSIVE（中間）になった（他の 5 項目は 95% 以上）。未取得の主因は推測・未確認 | 2026-10-23 の測定。21 件・6 リポジトリで `endedAt` 13/21（61.9%）、`model` 20/21、他 4 項目 21/21。`docs/DOGFOODING.md` の OBS-H1 | 1 | candidate | 候補: dat-observe の記録手順で `endedAt` に記録時刻を入れ、変更後の新しい記録で H1 を判定し直す |
 | L-021 | RunObservation の集計が再現できなかった: 期間の件数をファイル mtime で数えた、入れ子ディレクトリや重複 observationId を検出しなかった、same-session の助言だけで `independentReview: 'yes'` とした自己矛盾の記録が保存できた | 2026-10-25 の観測記録 45 件に対する 4 本の独立レビュー。対策は PR #250 | 1 | candidate | `docs/OBSERVATION_MEASUREMENT.md` の集計規則（endedAt 基準・store 直下のみ）、validator の independentReview 整合検査、`run_observation.py` の重複・入れ子検出 |
 | L-022 | Offline比較PoCで採点時freeze照合が抜け、出力形式エラー時に観測済みusageも捨てていた | 2026-12-01 PR #341 head 2309ca8 の別セッション独立レビュー。変更oracleでoperationalFN 6→8、truncation応答のusage60がNoneになる再現を確認（comment 7284546108） | 1 | candidate | 候補PoCの採点/盲検も実行時freezeへ拘束し、usage抽出をfindings検証と独立させる。負例と再レビューで確認する。共通規則やGuardの変更ではない |
+| L-023 | API比較候補のretry0実装が429後の別callへの連続送信を止めず、後続予算を消費し得た | 2026-12-01 PR #341 head 6336d45 の別セッションレビュー（comment 7285045129）で、fake Train先頭429後の15追加送信を再現。実APIは0 | 1 | candidate | 候補runnerで429/5xx後の全送信と再開を停止し、Train/Testの一次/二次で後続0件の負例を追加する。共通規則やGuardの変更ではない |
 <!-- learning-ledger:generated:end -->
 
 状態は `candidate` / `promoted` / `rejected` のいずれかです。回数1件でも、Frozen artifactやEvidenceの完全性に関わるものは先行して対策してかまいません（L-002、L-004、L-006。L-006 は検証結果の報告が実態とずれたEvidence完全性の問題）。昇格には原則2回以上の観測が必要で、これらはその例外です。

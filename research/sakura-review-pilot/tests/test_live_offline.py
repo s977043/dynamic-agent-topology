@@ -200,7 +200,7 @@ class PreparedLive(unittest.TestCase):
                         l.HTTPTransport(lambda:'INVALID_QA_ONLY').send(p.request('Q13','A'))
                 self.assertNotIn('PRIVATE_QA_ONLY',str(caught.exception))
 
-    def test_cli_readiness_never_reads_token_and_execute_requires_opt_in(self):
+    def test_cli_readiness_never_reads_token(self):
         current=dt.datetime.now(dt.timezone.utc)
         grant=copy.deepcopy(self.grant)
         grant.update(quotaCheckedAt=current.isoformat(),approvedAt=current.isoformat(),validUntil=(current+dt.timedelta(minutes=30)).isoformat())
@@ -208,16 +208,39 @@ class PreparedLive(unittest.TestCase):
         args=['live.py','readiness','--ledger',str(self.path),'--approval',str(approval)]
         with patch.object(l,'checkout_head',return_value=HEAD),patch.object(sys,'argv',args),patch.object(l.os.environ,'get',side_effect=lambda key,*_: (_ for _ in ()).throw(AssertionError('credential access forbidden')) if key=='SAKURA_AI_TOKEN' else None),patch.object(l,'run_gated',side_effect=AssertionError('execution forbidden')):
             with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(l.main(),0)
-        args[1]='execute-live'
-        with patch.object(l,'checkout_head',return_value=HEAD),patch.object(sys,'argv',args),patch.object(l.os.environ,'get',side_effect=lambda key,*_: (_ for _ in ()).throw(AssertionError('credential access forbidden')) if key=='SAKURA_AI_TOKEN' else None),patch.object(l,'run_gated',side_effect=AssertionError('execution forbidden')):
-            with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(l.main(),2)
         self.assertFalse(self.path.exists())
+        for confirmed,in_ci in ((False,False),(False,True),(True,True)):
+            with self.assertRaises(p.Stop):l.require_live_opt_in(confirmed,in_ci)
+        l.require_live_opt_in(True,False)  # Pure predicate, not an execution entry point.
 
     def test_missing_preflight_usage_blocks_train(self):
         r=reply();r.pop('usage')
         with self.assertRaises(p.Stop):self.run_fake(events=[r])
         with self.assertRaises(p.Stop):self.run_fake('train')
         self.assertEqual(l.report(self.path)['cumulativeAttempts'],1)
+
+    def test_rate_limit_or_outage_stops_train_and_test_followups(self):
+        for stage in ('train','test'):
+            for before in (0,1):
+                for status in (429,503):
+                    with self.subTest(stage=stage,before=before,status=status),tempfile.TemporaryDirectory() as td:
+                        path=Path(td)/'l.sqlite';a=copy.deepcopy(self.grant);a['ledgerPath']=str(path)
+                        l.run_gated(a,'preflight',path,339,HEAD,p.FakeTransport([reply()]*6),now=NOW)
+                        if stage=='test':
+                            l.run_gated(a,'train',path,339,HEAD,p.FakeTransport(),now=NOW)
+                            a=self.g5();a['ledgerPath']=str(path)
+                        t=p.FakeTransport([reply()]*before+[status])
+                        with self.assertRaises(p.Stop):l.run_gated(a,stage,path,339,HEAD,t,now=NOW)
+                        self.assertEqual(len(t.requests),before+1)
+                        again=p.FakeTransport()
+                        with self.assertRaises(p.Stop):l.run_gated(a,stage,path,339,HEAD,again,now=NOW)
+                        self.assertEqual(again.requests,[])
+                        data=p.snapshot(path,stage)
+                        first=p.matrix(stage,339)[0]['block']
+                        if before==0:
+                            states={r['id']:r['state'] for r in data['calls']}
+                            self.assertEqual(states[first+':B'],'upstream-failure')
+                            self.assertEqual(states[first+':C'],'upstream-failure')
 
     def test_expiry_rechecked_for_every_send(self):
         original=p.FakeTransport.send

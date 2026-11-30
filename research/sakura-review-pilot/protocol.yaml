@@ -50,7 +50,7 @@ decision:
   qualityDecisionDetails:
     allKnownRecall: Mean within each defective case across repeats, then mean across the eight defective cases.
     cVsA: Gain at least 0.10 in case-mean recall; serious micro recall, known micro precision and clean false-positive rate must not worsen.
-    cVsB: Positive case-mean recall difference or reduced mean FP per case; no other primary metric worsens.
+    cVsB: Positive case-mean recall difference or reduced mean FP per case; no other primary metric (including known recall when the FP reduction branch is used) worsens.
     missingOrNA: INCONCLUSIVE when any required comparison cannot be established.
     authority: Blinded adjudication and independent result review; no automatic verdict or DAT default change.
   autoAdoption: false

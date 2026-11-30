@@ -261,6 +261,26 @@ class Offline(unittest.TestCase):
             self.assertIn(sum(b['order'][1]=='B' for b in blocks if b['caseId']==cid),(1,2))
         self.assertTrue(all(blocks[i]['order'][1] != blocks[i+1]['order'][1] for i in range(35)))
 
+    def test_decision_worksheet_case_weighting_and_cost_ratios(self):
+        rows=[]
+        for cid,known,a_tp in [('one',1,0),('three',3,2)]:
+            for rep in range(3):
+                for arm in 'ABC':
+                    tp=a_tp if arm=='A' else known
+                    g=dict(tp=tp,fp=0,fn=known-tp,known=known,serious=known,seriousTP=tp,
+                           duplicates=0,pending=0,additional=0)
+                    rows.append(dict(**g,caseId=cid,block=f'{cid}-r{rep}',arm=arm,state='ok',
+                                     logicalTokens=10 if arm=='A' else 20,logicalSeconds=1 if arm=='A' else 2))
+        w=e.decision_worksheet(rows,'test')
+        self.assertAlmostEqual(w['caseMeanKnownRecall']['A'],1/3)
+        self.assertAlmostEqual(w['comparisons']['A->C']['caseMeanKnownRecallDifference'],2/3)
+        self.assertEqual(w['medianCaseCostRatios']['C/A']['logicalTokens']['median'],2)
+        self.assertEqual(w['medianCaseCostRatios']['C/B']['logicalSeconds']['median'],1)
+        self.assertFalse(w['automaticAdoption'])
+        rows[0]['logicalTokens']=None
+        self.assertIsNone(e.decision_worksheet(rows,'test')['medianCaseCostRatios']['C/A']['logicalTokens']['median'])
+        self.assertEqual(e.decision_worksheet(rows,'train')['status'],'NOT_APPLICABLE_TO_TRAIN')
+
     def test_cli_end_to_end(self):
         # subprocess remains offline by code structure; socket patch covers this process.
         env={k:v for k,v in os.environ.items() if k not in ('SAKURA_AI_TOKEN','OPENAI_API_KEY')}

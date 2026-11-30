@@ -349,6 +349,22 @@
       "observedDates": [
         "2026-12-01"
       ]
+    },
+    {
+      "id": "L-023",
+      "observation": "API比較候補のretry0実装が429後の別callへの連続送信を止めず、後続予算を消費し得た",
+      "evidence": {
+        "description": "2026-12-01 PR #341 head 6336d45 の別セッションレビュー（comment 7285045129）で、fake Train先頭429後の15追加送信を再現。実APIは0",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7285045129"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "候補runnerで429/5xx後の全送信と再開を停止し、Train/Testの一次/二次で後続0件の負例を追加する。共通規則やGuardの変更ではない",
+      "observedDates": [
+        "2026-12-01"
+      ]
     }
   ]
 }

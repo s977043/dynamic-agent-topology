@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 import random
+import statistics
 from pilot import ROOT, Stop, cases, encode, load, matrix, read_input, snapshot, verify_freeze, digest, parse_response, normalize_usage
 
 
@@ -99,6 +100,50 @@ def metrics(rows):
                 statusCounts={s:sum(r['state']==s for r in rows) for s in sorted({r['state'] for r in rows})})
 
 
+def decision_worksheet(rows, split):
+    """Numeric worksheet for independent review; never a decision or permission."""
+    if split!='test': return {'status':'NOT_APPLICABLE_TO_TRAIN'}
+    ids=sorted({r['caseId'] for r in rows})
+    per={cid:{a:metrics([r for r in rows if r['caseId']==cid and r['arm']==a]) for a in 'ABC'} for cid in ids}
+    overall={a:metrics([r for r in rows if r['arm']==a]) for a in 'ABC'}
+    macro={a:statistics.mean([per[c][a]['knownRecall'] for c in ids if per[c][a]['knownRecall'] is not None])
+           if any(per[c][a]['knownRecall'] is not None for c in ids) else None for a in 'ABC'}
+    comparisons={}
+    for src,dst in [('A','B'),('A','C'),('B','C')]:
+        def delta(x,y): return y-x if x is not None and y is not None else None
+        comparisons[src+'->'+dst]={'caseMeanKnownRecallDifference':delta(macro[src],macro[dst]),
+            **{key+'Difference':delta(overall[src][key],overall[dst][key]) for key in
+               ('seriousRecall','knownPrecision','cleanFalsePositiveRate')},
+            'meanFPPerCaseDifference':statistics.mean(
+                statistics.mean(r['fp'] for r in rows if r['caseId']==cid and r['arm']==dst)
+                - statistics.mean(r['fp'] for r in rows if r['caseId']==cid and r['arm']==src)
+                for cid in ids) if ids else None}
+    costs={}
+    for cid in ids:
+        costs[cid]={}
+        for arm in 'ABC':
+            records=[r for r in rows if r['caseId']==cid and r['arm']==arm]
+            costs[cid][arm]={key:statistics.mean(r[key] for r in records)
+                if len(records)==3 and all(r['state']=='ok' and r[key] is not None for r in records) else None
+                for key in ('logicalTokens','logicalSeconds')}
+    ratios={}
+    for src,dst in [('A','C'),('B','C')]:
+        ratios[dst+'/'+src]={}
+        for key in ('logicalTokens','logicalSeconds'):
+            values=[costs[c][dst][key]/costs[c][src][key] for c in ids
+                    if costs[c][src][key] is not None and costs[c][src][key]>0 and costs[c][dst][key] is not None]
+            ratios[dst+'/'+src][key]={'median':statistics.median(values) if len(values)==len(ids) and values else None,
+                                    'cases':len(values),'expectedCases':12}
+    paired=sum(all(next(r for r in rows if r['block']==b and r['arm']==a)['state']=='ok' for a in 'ABC')
+               for b in {r['block'] for r in rows})
+    return {'status':'WORKSHEET_NOT_VERDICT_OR_APPROVAL','thresholdReference':'protocol.yaml / decision (G5 approval required)',
+            'caseMeanKnownRecall':macro,'comparisons':comparisons,'caseLogicalMeans':costs,'medianCaseCostRatios':ratios,
+            'pairedBlocks':paired,'expectedPairedBlocks':36,'pending':sum(r['pending'] for r in rows),
+            'requiredPrimaryNA':any(v is None for d in comparisons.values() for v in d.values()),
+            'missingCostRatios':any(v['median'] is None for d in ratios.values() for v in d.values()),
+            'automaticAdoption':False}
+
+
 def summarize(data, judgments, root=ROOT):
     verify_data(data,root)
     # Require exactly all scheduled calls. A missing row is not an empty response.
@@ -144,6 +189,7 @@ def summarize(data, judgments, root=ROOT):
              'missingLogicalSeconds':sum(r['logicalSeconds'] is None for r in rows if r['arm']==a)} for a in 'ABC'}
     return dict(mode=data['meta']['mode'],verdict='INCONCLUSIVE',automatedAdoption=False,
                 allPlanned=overall,caseLevel=per_case,pairedBlocks=len(paired),
+                decisionWorksheet=decision_worksheet(rows,data['meta']['split']),
                 paired={a:metrics([r for r in rows if r['arm']==a and r['block'] in paired]) for a in 'ABC'},
                 casePairedDifferences=differences,logicalCost=cost,
                 physicalKnownTokens=sum(r['usage']['total_tokens'] or 0 for r in data['calls'] if r['usage']),

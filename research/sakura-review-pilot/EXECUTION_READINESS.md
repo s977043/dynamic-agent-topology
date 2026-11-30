@@ -37,7 +37,7 @@ G3へTestを混ぜない。G5はpreflight/Trainが全件正常終了し、既知
 
 ## 通信と証跡
 
-送信先は `https://api.ai.sakura.ad.jp/v1/chat/completions` だけ。`http.client.HTTPSConnection` と検証付きTLSを使い、proxy環境変数・任意URL・redirectを使用しない。単一送信はPOSIX実時間タイマーで330秒、応答は最大4MiB。HTTPエラー本文を読まず、認証ヘッダー・内部reasoning・raw応答を保存しない。401/403/redirect/model異常は停止。timeout/通信断はunknown、in-flightも再開時unknownとし、再送しない。429/5xxの自動retryは0回で、失敗を保持する。preflightの失敗は後続・再開を止める。
+送信先は `https://api.ai.sakura.ad.jp/v1/chat/completions` だけ。`http.client.HTTPSConnection` と検証付きTLSを使い、proxy環境変数・任意URL・redirectを使用しない。単一送信はPOSIX実時間タイマーで330秒、応答は最大4MiB。HTTPエラー本文を読まず、認証ヘッダー・内部reasoning・raw応答を保存しない。401/403/redirect/model異常は停止。timeout/通信断はunknown、in-flightも再開時unknownとし、再送しない。429/5xxの自動retryは0回で、失敗を保持して全後続・再開を永続停止する。Operator確認なしの待機後の自動継続もしない。preflightの失敗は後続・再開を止める。
 
 preflightはTrain素材だけの固定6送信（Q13/Q15/Q14の一次、Q13/Q15の自己再点検、Q15のVerifier）。二次probeには形式検証用の合成空findingsを渡す。このprobeは実験blockではなく品質比較・共有AのEvidenceには数えない。実応答のJSON/model/finish/usageを確認した後にのみTrainへ進む。現実に対応しているかは未観測。
 
@@ -60,3 +60,5 @@ preflight・Train・Testの全予約を同一SQLiteのattemptsへcommitしてか
 ## 採否・負担基準の提案（G5まで未承認）
 
 protocol.yamlに、case内平均→case間平均の既知recall差、重大recall/precision/clean誤指摘率の非悪化と、C/Bの追加価値の判定方法を記録した。負担候補はcase内3反復の論理経路平均からcaseごとの比を作り、その中央値でC/Aのtoken・時間比≤2.5、C/B≤1.25。これは文献から効果が実証された閾値ではなく、追加コストを制限するための提案である。欠測・分母0・未裁定・36 paired不足はINCONCLUSIVE。独立レビューと本人のG5承認を得るまでは最終基準ではない。現集計は自動採用判定をせず、レビューでこれらを適用する。
+
+`summarize` のdecisionWorksheetは、case平均recall差、重大micro recall/precision/clean誤指摘率の差、case別論理token/時間平均とC/A・C/B比の中央値・欠測を出す。提案閾値を適用する独立判定者用の数値表であり、自動verdictや実行許可ではない。

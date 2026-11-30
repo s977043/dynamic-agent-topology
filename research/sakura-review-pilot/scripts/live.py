@@ -216,7 +216,7 @@ def run_gated(approval, stage, ledger, seed, head, transport, now=None, root=ROO
                 if normalize_usage({'usage':usage})!=usage: raise Stop('usage corrupt')
         with db:
             for table in ('calls','preflight'): db.execute(f"UPDATE {table} SET state='unknown' WHERE state='in-flight'")
-        if any(r['state'] in ('in-flight','unknown','stop') for r in [*rows,*pref]):
+        if any(r['state'] in ('in-flight','unknown','stop','http-429','http-5xx') for r in [*rows,*pref]):
             raise Stop('uncertain or stopped execution; no replay')
         if any(r['state'] not in ('planned','ok') for r in pref): raise Stop('failed preflight retained; no automatic continuation')
         if stage!='preflight' and any(r['state']!='ok' for r in pref): raise Stop('preflight incomplete or failed')
@@ -286,15 +286,29 @@ def run_gated(approval, stage, ledger, seed, head, transport, now=None, root=ROO
                         raise Stop('preflight usage unavailable')
                     state='ok'
             except (ValueError,TypeError,KeyError): state='format-failure'
-            except TimeoutError: state='unknown'
+            except TimeoutError:
+                state='unknown';audit['failureReason']='uncertain-transport'
+            except (KeyboardInterrupt,SystemExit):
+                state='unknown';audit['failureReason']='interrupted-send'
+                raise
+            except Stop as exc:
+                audit['failureReason']={'model mismatch':'model-mismatch','sensitive content; not retained':'sensitive-content',
+                    'auth/redirect stop':'auth-or-redirect','unexpected HTTP status':'unexpected-http',
+                    'preflight usage unavailable':'preflight-usage-missing','credential unavailable':'credential-unavailable',
+                    'oversize response':'oversize-response'}.get(str(exc),'stop')
+                raise
             finally:
                 if state!='ok': value=None
-                audit['endedAt']=utc_now();audit['failureReason']=None if state=='ok' else state
+                audit['endedAt']=utc_now();audit['failureReason']=audit['failureReason'] or (None if state=='ok' else ('truncated' if audit['finishReason']=='length' else state))
                 with db:
                     db.execute(f'UPDATE {table} SET state=?,result=?,usage=?,seconds=?,audit=? WHERE id=?',
                         (state,encode(value) if value is not None else None,encode(usage) if usage is not None else None,
                          time.monotonic()-started,encode(audit),call_id))
-            if state in ('unknown','stop') or (stage=='preflight' and state!='ok'):
+                    if stage!='preflight' and arm=='A' and state!='ok':
+                        for child in ('B','C'):
+                            db.execute("UPDATE calls SET state='upstream-failure' WHERE id=? AND state='planned'",
+                                       (call_id.rsplit(':',1)[0]+':'+child,))
+            if state in ('unknown','stop','http-429','http-5xx') or (stage=='preflight' and state!='ok'):
                 raise Stop('uncertain or stopped stage; no automatic retry')
     return report(path)
 
@@ -333,6 +347,11 @@ def checkout_head():
     return head
 
 
+def require_live_opt_in(confirmed, in_ci):
+    if confirmed is not True: raise Stop('explicit Operator live confirmation required')
+    if in_ci: raise Stop('live forbidden in CI')
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('command',choices=['approval-template','readiness','execute-live'])
@@ -351,8 +370,7 @@ def main():
             validate_approval(approval,a.stage,a.ledger,a.seed,head)
             if a.command=='readiness': out={'status':'ATTESTATION_VALID_NOT_LIVE_AUTHORIZATION','networkCalls':0,'credentialsRead':False}
             else:
-                if not a.operator_confirm_live: raise Stop('explicit Operator live confirmation required')
-                if os.environ.get('CI') or os.environ.get('GITHUB_ACTIONS'): raise Stop('live forbidden in CI')
+                require_live_opt_in(a.operator_confirm_live,bool(os.environ.get('CI') or os.environ.get('GITHUB_ACTIONS')))
                 # This branch MUST NOT be invoked as part of preparation/QA.
                 out=run_gated(approval,a.stage,a.ledger,a.seed,head,HTTPTransport(lambda:os.environ.get('SAKURA_AI_TOKEN')))
         print(json.dumps(out,ensure_ascii=False,indent=2))

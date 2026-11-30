@@ -31,7 +31,7 @@ def reply(findings=None):
 class PreparedLive(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
-        self.path=Path(self.tmp.name)/'execution.sqlite'
+        self.path=Path(self.tmp.name).resolve()/'execution.sqlite'
         self.grant=l.template(self.path,339,HEAD)
         self.grant.update(approvalRef='QA-G3',operator='QA_ONLY',environment='QA_FAKE',executionId='QA_EXECUTION',
             independentReviewRef='QA_ONLY_REVIEW',caseAcceptanceRef='QA_ONLY_CASES',ciPassed=True,remainingRequests=200,
@@ -97,7 +97,7 @@ class PreparedLive(unittest.TestCase):
         a=self.g5()
         with self.assertRaises(p.Stop):self.run_fake('test',approval=a)
         # Failed initialization is preserved and no model send occurred; use another fresh QA workspace.
-        self.path=Path(self.tmp.name)/'second.sqlite';self.grant['ledgerPath']=str(self.path)
+        self.path=Path(self.tmp.name).resolve()/'second.sqlite';self.grant['ledgerPath']=str(self.path)
         self.run_fake()
         a=self.g5();a['attemptsAtQuotaCheck']=6
         with self.assertRaises(p.Stop):self.run_fake('test',approval=a)
@@ -113,7 +113,7 @@ class PreparedLive(unittest.TestCase):
         with self.assertRaises(p.Stop):l.run_gated(self.grant,'preflight',self.path,339,HEAD,t,now=NOW)
         self.assertEqual(t.requests,[])
         with tempfile.TemporaryDirectory() as td:
-            path=Path(td)/'quota.sqlite';a=copy.deepcopy(self.grant);a.update(ledgerPath=str(path),remainingRequests=1,maxTotalAttempts=24)
+            path=Path(td).resolve()/'quota.sqlite';a=copy.deepcopy(self.grant);a.update(ledgerPath=str(path),remainingRequests=1,maxTotalAttempts=24)
             t=p.FakeTransport([reply() for _ in range(6)])
             with self.assertRaises(p.Stop):l.run_gated(a,'preflight',path,339,HEAD,t,now=NOW)
             self.assertEqual(len(t.requests),1)
@@ -131,7 +131,7 @@ class PreparedLive(unittest.TestCase):
     def test_failure_unknown_and_stop_no_replay(self):
         for event in (401,403,302,429,503,TimeoutError('NEVER_SAVE_ERROR')):
             with self.subTest(event=type(event).__name__),tempfile.TemporaryDirectory() as td:
-                path=Path(td)/'e.sqlite';a=copy.deepcopy(self.grant);a['ledgerPath']=str(path);t=p.FakeTransport([event])
+                path=Path(td).resolve()/'e.sqlite';a=copy.deepcopy(self.grant);a['ledgerPath']=str(path);t=p.FakeTransport([event])
                 with self.assertRaises(p.Stop):l.run_gated(a,'preflight',path,339,HEAD,t,now=NOW)
                 self.assertEqual(len(t.requests),1)
                 again=p.FakeTransport()
@@ -224,7 +224,7 @@ class PreparedLive(unittest.TestCase):
             for before in (0,1):
                 for status in (429,503):
                     with self.subTest(stage=stage,before=before,status=status),tempfile.TemporaryDirectory() as td:
-                        path=Path(td)/'l.sqlite';a=copy.deepcopy(self.grant);a['ledgerPath']=str(path)
+                        path=Path(td).resolve()/'l.sqlite';a=copy.deepcopy(self.grant);a['ledgerPath']=str(path)
                         l.run_gated(a,'preflight',path,339,HEAD,p.FakeTransport([reply()]*6),now=NOW)
                         if stage=='test':
                             l.run_gated(a,'train',path,339,HEAD,p.FakeTransport(),now=NOW)

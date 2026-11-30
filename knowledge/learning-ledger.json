@@ -333,6 +333,22 @@
       "observedDates": [
         "2026-10-25"
       ]
+    },
+    {
+      "id": "L-022",
+      "observation": "Offline比較PoCで採点時freeze照合が抜け、出力形式エラー時に観測済みusageも捨てていた",
+      "evidence": {
+        "description": "2026-12-01 PR #341 head 2309ca8 の別セッション独立レビュー。変更oracleでoperationalFN 6→8、truncation応答のusage60がNoneになる再現を確認（comment 7284546108）",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7284546108"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "候補PoCの採点/盲検も実行時freezeへ拘束し、usage抽出をfindings検証と独立させる。負例と再レビューで確認する。共通規則やGuardの変更ではない",
+      "observedDates": [
+        "2026-12-01"
+      ]
     }
   ]
 }

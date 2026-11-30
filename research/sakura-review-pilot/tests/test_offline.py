@@ -177,7 +177,7 @@ class Offline(unittest.TestCase):
                   [{'findingIndex':2,'label':'fp','reason':'no'}]):
             with self.assertRaises(p.Stop):e.grade([finding()],oracle,j)
         data,_=self.run_fake();materials,key=e.blind(data)
-        self.assertEqual(len(materials),18);self.assertEqual(len(set(key.values())),18)
+        self.assertEqual(len(materials),18);self.assertEqual(len(set(key['mapping'].values())),18)
         self.assertNotIn('arm',p.encode(materials));self.assertNotIn('-r1',p.encode(materials))
         out=e.summarize(data,{})
         self.assertEqual(out['pairedBlocks'],6)
@@ -212,6 +212,54 @@ class Offline(unittest.TestCase):
         with sqlite3.connect(self.path) as db:
             db.execute("UPDATE calls SET result='{}' WHERE state='ok'")
         with self.assertRaises(p.Stop):self.run_fake()
+
+    def test_scoring_freeze_bound_to_execution(self):
+        data,_=self.run_fake()
+        for name in ('oracle/Q13.json','cases/Q13.json','prompts/common.txt','scripts/evaluate.py'):
+            with self.subTest(name=name),tempfile.TemporaryDirectory() as td:
+                root=Path(td)/'candidate';shutil.copytree(p.ROOT,root,ignore=shutil.ignore_patterns('__pycache__'))
+                with (root/name).open('a') as f:f.write(' ')
+                for scorer in (lambda:e.blind(data,root=root),lambda:e.summarize(data,{},root=root)):
+                    with self.assertRaises(p.Stop):scorer()
+                # A legitimately rehashed new candidate still cannot score an older execution implicitly.
+                (root/'freeze.json').write_text(json.dumps(p.freeze(root)))
+                with self.assertRaises(p.Stop):e.summarize(data,{},root=root)
+
+    def test_observed_usage_survives_failed_output(self):
+        for kind in ('truncated','json','location','model'):
+            with self.subTest(kind=kind),tempfile.TemporaryDirectory() as td:
+                path=Path(td)/'l.sqlite'
+                r=response(usage={'prompt_tokens':20,'completion_tokens':40,'total_tokens':60})
+                if kind=='truncated':r['choices'][0]['finish_reason']='length'
+                elif kind=='json':r['choices'][0]['message']['content']='{'
+                elif kind=='location':
+                    f=finding();f['line']=999;r['choices'][0]['message']['content']=json.dumps({'findings':[f]})
+                else:r['model']='other'
+                try:p.run(path,'train',339,18,p.FakeTransport([r]))
+                except p.Stop:
+                    if kind!='model':raise
+                data=p.snapshot(path)
+                first=p.matrix('train',339)[0]['block']+':A'
+                row=next(x for x in data['calls'] if x['id']==first)
+                self.assertEqual(row['usage']['total_tokens'],60)
+                self.assertEqual(row['audit']['httpStatus'],200)
+                self.assertIsNotNone(row['audit']['failureReason'])
+                self.assertIsNotNone(row['audit']['startedAt']);self.assertIsNotNone(row['audit']['endedAt'])
+                out=e.summarize(data,{})
+                self.assertEqual(out['physicalKnownTokens'],60)
+                for a in 'ABC':self.assertEqual(out['logicalCost'][a]['knownLogicalTokens'],60)
+
+    def test_blind_key_bound_to_snapshot(self):
+        data,_=self.run_fake();materials,key=e.blind(data)
+        self.assertEqual(key['snapshotHash'],e.identity(data))
+        changed=json.loads(json.dumps(data));changed['calls'][0]['seconds']=999
+        self.assertNotEqual(key['snapshotHash'],e.identity(changed))
+
+    def test_case_order_counterbalance(self):
+        blocks=p.matrix('test',339)
+        for cid in {b['caseId'] for b in blocks}:
+            self.assertIn(sum(b['order'][1]=='B' for b in blocks if b['caseId']==cid),(1,2))
+        self.assertTrue(all(blocks[i]['order'][1] != blocks[i+1]['order'][1] for i in range(35)))
 
     def test_cli_end_to_end(self):
         # subprocess remains offline by code structure; socket patch covers this process.

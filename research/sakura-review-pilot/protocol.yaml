@@ -26,7 +26,7 @@ splits:
   train: {cases: 3, repeats: 2}
   test: {cases: 12, repeats: 3, defective: 8, targetClean: 4}
   regression: unassigned_not_executed
-matrix: Shuffle case order with saved local seed, repeat-major, alternate B/C globally; no API seed.
+matrix: Shuffle case order with saved local seed, repeat-major with Test case rotation each repeat, alternate B/C globally; no API seed.
 parsing: Strict JSON only, no repairs; exact keys; new-side existing lines. Deletion-only findings unsupported in these cases.
 retries: No automatic retry in this offline candidate. Every simulated send is reserved durably first. Timeout/in-flight is unknown and blocks resume.
 budgetCandidates: {preflight: 6, train: 18, test: 108, normalTotal: 132, cumulativeHardCap: 200, approved: false}

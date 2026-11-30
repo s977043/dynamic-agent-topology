@@ -5,10 +5,33 @@ import argparse
 import json
 from pathlib import Path
 import random
-from pilot import ROOT, Stop, cases, encode, load, matrix, read_input, snapshot
+from pilot import ROOT, Stop, cases, encode, load, matrix, read_input, snapshot, verify_freeze, digest, parse_response, normalize_usage
+
+
+def verify_data(data, root=ROOT):
+    if verify_freeze(root) != data['meta']['freeze']:
+        raise Stop('scoring freeze differs from execution')
+    expected=matrix('train',data['meta']['seed'],root)+matrix('test',data['meta']['seed'],root)
+    if data['meta']['matrix'] != expected:
+        raise Stop('scoring matrix differs from execution')
+    for r in data['calls']:
+        if r['state']=='ok':
+            cid=r['id'].split('-r')[0]
+            parse_response({'model':'gpt-oss-120b','choices':[{'finish_reason':'stop',
+                'message':{'content':encode(r['result'])}}]},read_input(cid,root))
+        elif r['result'] is not None:
+            raise Stop('unexpected result on failed call')
+        if r['usage'] is not None and normalize_usage({'usage':r['usage']}) != r['usage']:
+            raise Stop('invalid usage')
+
+
+def identity(data):
+    # Stable across snapshot query order; binds judgments to exact normalized content/version/state.
+    return digest(encode({'meta':data['meta'],'calls':sorted(data['calls'],key=lambda r:r['id'])}).encode())
 
 
 def blind(data, seed=339, root=ROOT):
+    verify_data(data,root)
     rows=[r for r in data['calls'] if r['state']=='ok']
     random.Random(seed).shuffle(rows)
     materials=[]; key={}
@@ -19,7 +42,7 @@ def blind(data, seed=339, root=ROOT):
                           'oracle':load(root/'oracle'/(cid+'.json'))['defects'],
                           'findings':r['result']['findings']})
         key[eid]=r['id']
-    return materials,key
+    return materials,{"snapshotHash":identity(data),"mapping":key}
 
 
 def ratio(n,d):
@@ -77,6 +100,7 @@ def metrics(rows):
 
 
 def summarize(data, judgments, root=ROOT):
+    verify_data(data,root)
     # Require exactly all scheduled calls. A missing row is not an empty response.
     plan=matrix(data['meta']['split'],data['meta']['seed'],root)
     calls={r['id']:r for r in data['calls']}
@@ -97,6 +121,8 @@ def summarize(data, judgments, root=ROOT):
             usage=[p['usage']['total_tokens'] if p['usage'] else None for p in path]
             seconds=[p['seconds'] for p in path]
             rows.append(dict(**g,caseId=b['caseId'],block=b['block'],arm=arm,state=call['state'],
+                             knownPathTokens=sum(v for v in usage if v is not None),
+                             knownPathSeconds=sum(v for v in seconds if v is not None),
                              logicalTokens=sum(usage) if all(v is not None for v in usage) else None,
                              logicalSeconds=sum(seconds) if all(v is not None for v in seconds) else None))
     paired={b['block'] for b in plan if all(calls[b['block']+':'+a]['state']=='ok' for a in 'ABC')}
@@ -112,14 +138,17 @@ def summarize(data, judgments, root=ROOT):
             differences[src+'->'+dst][cid]={k:arms[dst][k]-arms[src][k]
                 if arms[dst][k] is not None and arms[src][k] is not None else None
                 for k in ('knownRecall','seriousRecall','knownPrecision','cleanFalsePositiveRate','fp')}
-    cost={a:{'knownLogicalTokens':sum(r['logicalTokens'] or 0 for r in rows if r['arm']==a),
+    cost={a:{'knownLogicalTokens':sum(r['knownPathTokens'] for r in rows if r['arm']==a),
              'missingLogicalUsage':sum(r['logicalTokens'] is None for r in rows if r['arm']==a),
-             'knownLogicalSeconds':sum(r['logicalSeconds'] or 0 for r in rows if r['arm']==a),
+             'knownLogicalSeconds':sum(r['knownPathSeconds'] for r in rows if r['arm']==a),
              'missingLogicalSeconds':sum(r['logicalSeconds'] is None for r in rows if r['arm']==a)} for a in 'ABC'}
     return dict(mode=data['meta']['mode'],verdict='INCONCLUSIVE',automatedAdoption=False,
                 allPlanned=overall,caseLevel=per_case,pairedBlocks=len(paired),
                 paired={a:metrics([r for r in rows if r['arm']==a and r['block'] in paired]) for a in 'ABC'},
                 casePairedDifferences=differences,logicalCost=cost,
+                physicalKnownTokens=sum(r['usage']['total_tokens'] or 0 for r in data['calls'] if r['usage']),
+                physicalMissingUsage=sum(r['state'] not in ('planned','upstream-failure') and
+                    (r['usage'] is None or r['usage']['total_tokens'] is None) for r in data['calls']),
                 cumulativeAttempts=data['meta']['cumulativeAttempts'],
                 physicalAttempts=sum(r['state'] not in ('planned','upstream-failure') for r in data['calls']),
                 caveat='Synthetic outputs are not model evidence. Pending/unknowns and burden rule require independent adjudication. No population inference.')
@@ -146,7 +175,9 @@ def main():
             judgments={}
             if a.judgments:
                 if not a.key: p.error('--key required with --judgments')
-                key=load(a.key)
+                bundle=load(a.key)
+                if bundle['snapshotHash'] != identity(data): raise Stop('blind snapshot differs')
+                key=bundle['mapping']
                 for eid,items in load(a.judgments).items():
                     if eid not in key or key[eid] in judgments: raise Stop('invalid blind mapping')
                     judgments[key[eid]]=items

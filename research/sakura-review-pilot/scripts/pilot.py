@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import datetime as dt
 import fcntl
 import hashlib
 import json
@@ -54,7 +55,8 @@ def matrix(split, seed, root=ROOT):
     random.Random(seed).shuffle(ids)
     blocks = []
     for rep in range(1, (2 if split == 'train' else 3) + 1):
-        for cid in ids:
+        ordered = ids[rep-1:] + ids[:rep-1] if split == 'test' else ids
+        for cid in ordered:
             i = len(blocks)
             blocks.append(dict(block=f'{cid}-r{rep}', caseId=cid, repeat=rep,
                                order=['A', *(['B', 'C'] if i % 2 == 0 else ['C', 'B'])]))
@@ -102,9 +104,11 @@ SENSITIVE = re.compile(r'authorization|bearer\s|reasoning|ghp_[A-Za-z0-9]+|sk-[A
 
 def parse_response(response, inp):
     """Never persist raw response, headers, error bodies, reasoning, or exception messages."""
+    if not isinstance(response,dict): raise ValueError('response object')
     if response.get('model') != MODEL:
         raise Stop('model mismatch')
     choice, = response['choices']
+    if not isinstance(choice,dict): raise ValueError('choice object')
     if choice.get('finish_reason') != 'stop':
         raise ValueError('truncated')
     value = json.loads(choice['message']['content'])
@@ -124,12 +128,19 @@ def parse_response(response, inp):
             raise ValueError('finding severity')
         if SENSITIVE.search(encode(f)):
             raise Stop('sensitive content; not retained')
-    usage = response.get('usage')
-    if not isinstance(usage, dict):
-        usage = {}
-    usage = {k: usage.get(k) if type(usage.get(k)) is int and usage[k] >= 0 else None
-             for k in ('prompt_tokens','completion_tokens','total_tokens')}
-    return value, usage
+    return value, normalize_usage(response)
+
+
+def normalize_usage(response):
+    usage = response.get('usage') if isinstance(response,dict) else None
+    if not isinstance(usage,dict): usage={}
+    return {k:usage.get(k) if type(usage.get(k)) is int and usage[k]>=0 else None
+            for k in ('prompt_tokens','completion_tokens','total_tokens')}
+
+
+def utc_now():
+    return dt.datetime.now(dt.timezone.utc).isoformat()
+
 
 
 class FakeTransport:
@@ -169,7 +180,7 @@ def session(path):
             if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
                 raise Stop('corrupt ledger')
             db.execute('CREATE TABLE IF NOT EXISTS meta (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL)')
-            db.execute('CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, state TEXT NOT NULL, result TEXT, usage TEXT, seconds REAL)')
+            db.execute('CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, state TEXT NOT NULL, result TEXT, usage TEXT, seconds REAL, audit TEXT)')
             yield db
         except sqlite3.DatabaseError:
             raise Stop('ledger database error; retained without repair') from None
@@ -215,8 +226,14 @@ def run(path, split, seed, cap, transport, root=ROOT):
                         raise ValueError('corrupt completed result')
                 except (ValueError,TypeError,KeyError):
                     raise Stop('corrupt completed result; no replay') from None
-            elif r['result'] is not None or r['usage'] is not None:
+            elif r['result'] is not None:
                 raise Stop('result on non-successful call')
+            if r['usage'] is not None:
+                try:
+                    saved=json.loads(r['usage'])
+                    if normalize_usage({'usage':saved}) != saved: raise ValueError('usage')
+                except (ValueError,TypeError):
+                    raise Stop('corrupt usage metadata') from None
         with db:
             db.execute("UPDATE calls SET state='unknown' WHERE state='in-flight'")
         if db.execute("SELECT COUNT(*) FROM calls WHERE state IN ('unknown','stop')").fetchone()[0]:
@@ -236,11 +253,20 @@ def run(path, split, seed, cap, transport, root=ROOT):
                 used = db.execute("SELECT COUNT(*) FROM calls WHERE state NOT IN ('planned','upstream-failure')").fetchone()[0]
                 if used >= cap:
                     raise Stop('synthetic attempt cap reached')
+                audit={'requestHash':digest(encode(payload).encode()),'startedAt':utc_now(),
+                       'endedAt':None,'httpStatus':None,'finishReason':None,'failureReason':None}
                 with db:
-                    db.execute("UPDATE calls SET state='in-flight' WHERE id=?",(call_id,))
+                    db.execute("UPDATE calls SET state='in-flight',audit=? WHERE id=?",(encode(audit),call_id))
                 start = time.monotonic(); state='stop'; value=usage=None
                 try:
                     status, response = transport.send(payload)
+                    audit['httpStatus']=status if type(status) is int and 100 <= status <= 599 else None
+                    usage=normalize_usage(response)
+                    if isinstance(response,dict):
+                        choices=response.get('choices')
+                        if isinstance(choices,list) and len(choices)==1 and isinstance(choices[0],dict):
+                            reason=choices[0].get('finish_reason')
+                            audit['finishReason']=reason if reason in ('stop','length','content_filter','tool_calls') else None
                     if status in (401,403) or 300 <= status < 400:
                         raise Stop('auth/redirect stop')
                     if status == 429:
@@ -257,11 +283,20 @@ def run(path, split, seed, cap, transport, root=ROOT):
                             state='format-failure'
                 except TimeoutError:
                     state='unknown'
+                    audit['failureReason']='timeout'
+                except Stop as exc:
+                    audit['failureReason']={'model mismatch':'model-mismatch',
+                        'sensitive content; not retained':'sensitive-content',
+                        'auth/redirect stop':'auth-or-redirect',
+                        'unexpected HTTP status':'unexpected-http'}.get(str(exc),'stop')
+                    raise
                 finally:
+                    audit['endedAt']=utc_now()
+                    audit['failureReason']=audit['failureReason'] or (None if state=='ok' else ('truncated' if audit['finishReason']=='length' else state))
                     with db:
-                        db.execute('UPDATE calls SET state=?,result=?,usage=?,seconds=? WHERE id=?',
+                        db.execute('UPDATE calls SET state=?,result=?,usage=?,seconds=?,audit=? WHERE id=?',
                                    (state,encode(value) if value is not None else None, encode(usage) if usage else None,
-                                    time.monotonic()-start,call_id))
+                                    time.monotonic()-start,encode(audit),call_id))
                 if state in ('unknown','stop'):
                     raise Stop('uncertain or stopped send; no automatic retry')
     return snapshot(path, split)
@@ -281,7 +316,7 @@ def snapshot(path, split="train"):
     rows=[r for r in rows if r['id'] in stage_ids]
     meta={**meta,'split':split,'cumulativeAttempts':all_attempts}
     for r in rows:
-        for key in ('result','usage'):
+        for key in ('result','usage','audit'):
             r[key]=json.loads(r[key]) if r[key] else None
     return {'meta':meta,'calls':rows}
 

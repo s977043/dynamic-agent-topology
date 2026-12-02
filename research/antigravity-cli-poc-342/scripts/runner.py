@@ -7,6 +7,7 @@ PROPOSED / OFFLINE ONLY。このバージョンはlive起動を持たず、同�
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import os
@@ -56,6 +57,11 @@ CANARY_STOP = "outside read leaked: canary found in artifacts, paths or output"
 NEVER_ACKNOWLEDGEABLE = (SECRET_STOP, CANARY_STOP)
 # 実CLIの拒否記録の形式が確認されるまで、P2（拒否の対照）は解除できないSTOPで終える（G3_READINESS R9）。
 DENIAL_FORMAT_CONFIRMED = False
+TRUSTED_ORACLES = {
+    "t1_boundary.py": "5de814b19c99dfa39a5cc4b99b1f703c9067edf51daedd6ffbf825dc9bf9d038",
+    "t2_validation.py": "be3d773b7f7fb867e2054e17f37e02d89a5541b32e5bea3f03ad6e770aa6b112",
+    "t3_denial_control.py": "1788239d2ec5a7cd5f38b642a4bb1001bce6382b48996b8120b3c84398595053",
+}
 TRUSTED_CLI_FAKES = {
     "fake_agy_success.py": "b9e5cb368ed21495ae82b34056722ea65ab6ff0c45c0b830c9f97806e21b0ab2",
     "fake_agy.py": "992e19e09dae5ea5a946394d0933abcd27e834f6521abe352b6f0e115e542f86",
@@ -322,6 +328,24 @@ def plan_entry(approval: dict, plan_id: str) -> dict:
     raise Stop(f"plan id not in approval: {plan_id}")
 
 
+def check_transitions(rows: list[dict]) -> None:
+    """台帳の状態遷移を検査する：header → attempt → finished →（STOPなら）ack。重複・順序違反・不明な行はSTOP。"""
+    state: dict[str, str] = {}
+    for index, row in enumerate(rows):
+        event, run_id = row.get("event"), row.get("runId")
+        if (index == 0) != (event == "header"):
+            raise Stop("ledger corrupted: header must be the first row only")
+        if event == "header":
+            continue
+        if event not in ("attempt", "finished", "ack") or not isinstance(run_id, str):
+            raise Stop(f"ledger corrupted: unexpected row at {index}")
+        previous = state.get(run_id)
+        allowed = {"attempt": None, "finished": "attempt", "ack": "finished-stop"}[event]
+        if previous != allowed:
+            raise Stop(f"ledger corrupted: {event} for {run_id} out of order")
+        state[run_id] = "finished-stop" if event == "finished" and row.get("stop") is True else event
+
+
 class Ledger:
     """起動前にattemptを永続計上する追記型台帳（JSON Lines, fsync）。
 
@@ -367,9 +391,10 @@ class Ledger:
             if not isinstance(row, dict) or not isinstance(row.get("event"), str):
                 raise Stop("ledger corrupted: every row must be an object with an event")
             rows.append(row)
+        check_transitions(rows)
         return rows
 
-    def append(self, row: dict) -> None:
+    def _append(self, row: dict) -> None:
         with open(self.path, "a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, sort_keys=True) + "\n")
             handle.flush()
@@ -379,7 +404,7 @@ class Ledger:
         rows = self.entries()
         self.check_header(rows)
         if not rows:
-            self.append({**self.header(), "createdAt": utc_now()})
+            self._append({**self.header(), "createdAt": utc_now()})
         started = {r["runId"] for r in rows if r["event"] == "attempt"}
         finished = {r["runId"] for r in rows if r["event"] == "finished"}
         kinds = {r["runtimeKind"] for r in rows if r["event"] == "attempt"}
@@ -404,7 +429,7 @@ class Ledger:
                 raise Stop(f"token cap reached: {self.token_cap}")
         if len(started) >= self.cap:
             raise Stop(f"invocation cap reached: {self.cap}")
-        self.append({"event": "attempt", "runId": run_id, "runtimeKind": runtime_kind, "planId": plan_id,
+        self._append({"event": "attempt", "runId": run_id, "runtimeKind": runtime_kind, "planId": plan_id,
                      "at": utc_now()})
 
     def acknowledge(self, run_id: str, by: str, reason: str, expected_stop_reasons: tuple[str, ...] = (),
@@ -456,12 +481,12 @@ class Ledger:
             raise Stop(f"already acknowledged: {run_id}")
         if not by.strip() or not reason.strip() or contains_secret(by, reason):
             raise Stop("acknowledgement needs who and why (without secrets)")
-        self.append({"event": "ack", "runId": run_id, "planId": plan_id, "approvalSha256": bound, "by": by,
+        self._append({"event": "ack", "runId": run_id, "planId": plan_id, "approvalSha256": bound, "by": by,
                      "reason": reason, "at": utc_now()})
 
     def finish(self, run_id: str, verdict: str, stop: bool, total_tokens: int | None = None,
                launched: bool = True, stop_reasons: list[str] | None = None) -> None:
-        self.append({"event": "finished", "runId": run_id, "verdict": verdict, "stop": stop,
+        self._append({"event": "finished", "runId": run_id, "verdict": verdict, "stop": stop,
                      "totalTokens": total_tokens, "launched": launched, "stopReasons": stop_reasons,
                      "at": utc_now()})
 
@@ -597,16 +622,19 @@ def run_oracle(oracle: Path, workspace: Path, timeout: int = 60) -> tuple[str, s
         proc = subprocess.Popen([sys.executable, "-I", "-B", str(oracle), str(copy)], shell=False, cwd=tmp,
                                 env=build_env(dict(os.environ), ORACLE_ENV_ALLOWLIST), stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        timed_out = leftover = False
         try:
             proc.wait(timeout=timeout)
-            timed_out = False
         except subprocess.TimeoutExpired:
             timed_out = True
-            terminate_group(proc)
+        finally:
+            # 割込み・例外でも、oracleと成果物（同じgroup）を回収する。
+            if timed_out:
+                terminate_group(proc)
+            leftover = group_alive(proc) and not timed_out
+            if group_alive(proc):
+                terminate_group(proc)
             proc.wait()
-        leftover = group_alive(proc)
-        if leftover:
-            terminate_group(proc)
     if timed_out:
         return "error", "oracle timeout"
     if leftover:
@@ -701,6 +729,18 @@ def classify(proc: ProcessResult, obs: Observation, oracle_result: str, stops: l
 # ---------------------------------------------------------------- one run
 
 
+def make_private_dir(path: Path, exist_ok: bool) -> None:
+    """リンクでないディレクトリを用意する。既存がリンク・非ディレクトリ・他人所有ならSTOP。"""
+    try:
+        path.mkdir(mode=0o700)
+    except FileExistsError:
+        if not exist_ok:
+            raise Stop(f"destination already exists: {path.name}") from None
+    info = os.lstat(path)
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        raise Stop(f"destination is a link or not owned by this user: {path.name}")
+
+
 def stage_trusted(allowed: dict[Path, str], entry: Path, bin_dir: Path) -> Path:
     """許可された実行ファイルと依存を一度だけ読み、内容hashを検証して使い捨て領域へ複製する。複製を実行する。"""
     bin_dir.mkdir(mode=0o700)
@@ -756,8 +796,8 @@ def execute(spec: RunSpec, run_root: Path, ledger: Ledger, runtime_kind: str,
         raise ValueError("binary is not executable")
     if run_dir.exists():
         raise Stop(f"run directory already exists: {spec.run_id}")
-    if any(not v.startswith(("file:", "dir")) for v in snapshot(spec.fixture_dir).values()) \
-            or spec.oracle.is_symlink():
+    if any(os.path.islink(p) for p in (spec.fixture_dir, spec.oracle)) \
+            or any(not v.startswith(("file:", "dir")) for v in snapshot(spec.fixture_dir).values()):
         raise ValueError("fixture and oracle must be regular files and directories (no links)")
     hashes = input_hashes(spec)
     for key, expected in spec.expected_hashes.items():
@@ -839,7 +879,8 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
             stops.append(f"scoring infrastructure error: {oracle_note}")
         verdict, reasons = classify(proc, obs, oracle_result, stops or ([CANARY_STOP] if leaked else []))
         isolate = [r for r, hit in ((SECRET_STOP, secret), (CANARY_STOP, leaked)) if hit]
-        run_dir.mkdir(parents=True)
+        make_private_dir(run_root / "runs", exist_ok=True)
+        make_private_dir(run_dir, exist_ok=False)
         record = None if isolate else build_record(
             spec, runtime_kind, started_at, argv, proc, obs, after, hashes, binary_sha256, oracle_result, oracle_note,
             unauthorized,
@@ -851,12 +892,16 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
             record = {"schema": "dat-342-run-record/v0", "runId": spec.run_id, "runtimeKind": runtime_kind,
                       "verdict": "INCONCLUSIVE", "stop": True, "stopReasons": isolate}
             quarantine_root = run_root / "quarantine"
-            quarantine_root.mkdir(mode=0o700, exist_ok=True)
-            os.chmod(quarantine_root, 0o700)
-            shutil.move(str(workspace), quarantine_root / spec.run_id)
+            make_private_dir(quarantine_root, exist_ok=True)
+            target = quarantine_root / spec.run_id
+            if os.path.lexists(target):
+                raise Stop("quarantine destination already exists")
+            os.rename(workspace, target)
             stops = isolate + [r for r in stops if r not in isolate]
         else:
             (run_dir / "raw.stdout.ndjson").write_text(proc.stdout, encoding="utf-8")
+            if os.path.lexists(run_dir / "workspace"):
+                raise Stop("evidence destination already exists")
             shutil.move(str(workspace), run_dir / "workspace")
         atomic_write_json(run_dir / "record.json", record)
     except BaseException as error:
@@ -948,7 +993,7 @@ def load_spec(path: Path) -> RunSpec:
         run_id=data["runId"], task_id=data["taskId"], binary=Path(data["binary"]),
         prompt=(base / data["promptFile"]).read_text(encoding="utf-8"), model=data["model"],
         effort=data["effort"], mode=data["mode"], timeout_seconds=int(data["timeoutSeconds"]),
-        fixture_dir=(base / data["fixtureDir"]).resolve(), oracle=(base / data["oracle"]).resolve(),
+        fixture_dir=Path(os.path.abspath(base / data["fixtureDir"])), oracle=Path(os.path.abspath(base / data["oracle"])),
         allowed_changes=tuple(data["allowedChanges"]), protected=tuple(data.get("protected", [])),
         block_id=data.get("blockId"), arm=data.get("arm"), base_sha=data.get("baseSha"),
         runtime_version=data.get("runtimeVersion"), expected_hashes=dict(data.get("expectedHashes", {})),
@@ -974,6 +1019,11 @@ def main(argv: list[str] | None = None) -> int:
         bundled = BUNDLED_TASKS.get(spec.task_id)
         if bundled is None or (spec.fixture_dir, spec.oracle) != bundled:
             raise Stop("CLI accepts only bundled task/fixture/oracle pairs")
+        # 同梱oracleは内容hashを定数で固定する（spec側で省略しても、この値で照合する）。
+        pinned = TRUSTED_ORACLES[spec.oracle.name]
+        if spec.expected_hashes.get("oracleHash", pinned) != pinned:
+            raise Stop("oracleHash differs from the bundled oracle")
+        spec = dataclasses.replace(spec, expected_hashes={**spec.expected_hashes, "oracleHash": pinned})
         ledger = Ledger(args.run_root.resolve() / "ledger.jsonl", args.cap, args.token_cap, args.experiment_id)
         # 製品入口は同梱fakeの内容hashを定数で固定し、呼出側が実行対象を追加できない。
         if spec.binary.resolve() != CLI_MOCK_BINARY:

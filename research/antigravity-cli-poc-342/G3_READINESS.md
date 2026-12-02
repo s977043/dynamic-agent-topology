@@ -127,3 +127,10 @@ Security 3回目（#346、#344 の指摘も対象）：REQUEST_CHANGES（必須 
 - M-5 成果物の回収 → 成果物を oracle と同じ process group で動かし、runner が group 単位で回収・検出する。子を伴う timeout のテストを追加
 - N-2 補足 → `expectDenial` は JSON の真偽値だけを受理
 - N-5 → 限界を R6 に明記（Operator が確認した実体に限る）
+
+Security 4回目（#346）：REQUEST_CHANGES（必須 K-1〜K-3、推奨 K-4）。
+- K-1 公開 API からの解除の迂回 → 台帳の汎用追記を内部化（`_append`）。読込み時に状態遷移（header → attempt → finished →（STOP なら）ack）を検査し、重複・順序違反・不明な行は STOP
+- K-2 信頼済み入力への固定 → 指定された fixture・oracle のパス自身がリンクなら拒否し、CLI の同梱 oracle は内容 hash を定数（`TRUSTED_ORACLES`）で固定（親ディレクトリのリンクは macOS の `/var` 等があるため対象外）
+- K-3 保存先のリンク → `runs`・run ディレクトリ・`quarantine` をリンクを辿らずに確認し、run ディレクトリと隔離先は排他的に作成
+- K-4 oracle の回収 → 割込み・例外でも `finally` で group を回収
+- 同じ OS ユーザーによる改ざんへの耐性は、この PoC の対象外と README に明記した（脅威モデル）

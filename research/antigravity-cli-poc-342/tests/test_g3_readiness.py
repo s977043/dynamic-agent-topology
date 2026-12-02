@@ -243,14 +243,14 @@ class LivePrepTest(unittest.TestCase):
         _, self.sha = g3.load_approval(self.approval_path)
         self.ledger = g3.runner.Ledger(ledger_path, cap=4, token_cap=200000,
                                        experiment_id="exp342-preflight", approval_sha256=self.sha)
-        self.ledger.append({**self.ledger.header(), "createdAt": "2026-12-03T00:00:00Z"})
+        self.ledger._append({**self.ledger.header(), "createdAt": "2026-12-03T00:00:00Z"})
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def finish(self, run_id, plan_id, reasons, stop=True, kind="live"):
-        self.ledger.append({"event": "attempt", "runId": run_id, "runtimeKind": kind, "planId": plan_id, "at": "x"})
-        self.ledger.append({"event": "finished", "runId": run_id, "verdict": "INCONCLUSIVE" if stop else "PASS",
+        self.ledger._append({"event": "attempt", "runId": run_id, "runtimeKind": kind, "planId": plan_id, "at": "x"})
+        self.ledger._append({"event": "finished", "runId": run_id, "verdict": "INCONCLUSIVE" if stop else "PASS",
                             "stop": stop, "stopReasons": reasons, "launched": True, "at": "x"})
 
     def ack(self, plan_id, run_id, by="operator-login"):

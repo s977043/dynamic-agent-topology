@@ -339,22 +339,22 @@ class RunnerTest(RunnerBase):
             ledger.acknowledge("s1", "operator", "x", ("secret",))
 
     def test_acknowledge_rejects_non_string_recorded_reasons(self):
-        self.ledger.append(self.ledger.header())
-        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
-        self.ledger.append({"event": "finished", "runId": "r0", "verdict": "STOP", "stop": True,
+        self.ledger._append(self.ledger.header())
+        self.ledger._append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
+        self.ledger._append({"event": "finished", "runId": "r0", "verdict": "STOP", "stop": True,
                             "stopReasons": [None], "at": "x"})
         with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
             self.ledger.acknowledge("r0", "operator", "x", ("None",))
 
     def test_non_object_ledger_row_is_stop(self):
-        self.ledger.append(self.ledger.header())
+        self.ledger._append(self.ledger.header())
         with open(self.ledger.path, "a", encoding="utf-8") as handle:
             handle.write("null\n")
         with self.assertRaisesRegex(runner.Stop, "every row must be an object"):
             self.run_case("success")
 
     def test_ledger_header_types_strict(self):
-        self.ledger.append({**self.ledger.header(), "cap": 5.0})
+        self.ledger._append({**self.ledger.header(), "cap": 5.0})
         with self.assertRaisesRegex(runner.Stop, "header mismatch"):
             self.run_case("success")
         bad = runner.Ledger(self.root / "l3.jsonl", cap=5, experiment_id="exp-test")
@@ -369,8 +369,8 @@ class RunnerTest(RunnerBase):
         self.assertFalse(ledger.path.exists())
 
     def test_ledger_without_header_rejected(self):
-        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
-        with self.assertRaisesRegex(runner.Stop, "header mismatch"):
+        self.ledger._append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "header"):
             self.run_case("success")
 
     def test_token_cap(self):
@@ -398,15 +398,15 @@ class RunnerTest(RunnerBase):
             self.run_case("success")
 
     def test_inflight_unknown_blocks(self):
-        self.ledger.append(self.ledger.header())
-        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
+        self.ledger._append(self.ledger.header())
+        self.ledger._append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
         with self.assertRaisesRegex(runner.Stop, "in-flight"):
             self.run_case("success")
 
     def test_mock_live_mix_rejected(self):
-        self.ledger.append(self.ledger.header())
-        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "live", "at": "x"})
-        self.ledger.append({"event": "finished", "runId": "r0", "verdict": "PASS", "stop": False, "at": "x"})
+        self.ledger._append(self.ledger.header())
+        self.ledger._append({"event": "attempt", "runId": "r0", "runtimeKind": "live", "at": "x"})
+        self.ledger._append({"event": "finished", "runId": "r0", "verdict": "PASS", "stop": False, "at": "x"})
         with self.assertRaisesRegex(runner.Stop, "mixes"):
             self.run_case("success")
 
@@ -602,11 +602,11 @@ class HardeningTest(RunnerBase):
         self.assertEqual(record["stopReasons"], [runner.SECRET_STOP])
 
     def test_ack_on_unbound_plan_is_ignored_by_reserve(self):
-        self.ledger.append(self.ledger.header())
-        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "planId": "P1", "at": "x"})
-        self.ledger.append({"event": "finished", "runId": "r0", "verdict": "INCONCLUSIVE", "stop": True,
+        self.ledger._append(self.ledger.header())
+        self.ledger._append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "planId": "P1", "at": "x"})
+        self.ledger._append({"event": "finished", "runId": "r0", "verdict": "INCONCLUSIVE", "stop": True,
                             "stopReasons": ["timeout: x"], "at": "x"})
-        self.ledger.append({"event": "ack", "runId": "r0", "planId": "P2", "approvalSha256": None, "by": "x",
+        self.ledger._append({"event": "ack", "runId": "r0", "planId": "P2", "approvalSha256": None, "by": "x",
                             "reason": "x", "at": "x"})
         with self.assertRaisesRegex(runner.Stop, "recorded STOP"):
             self.run_case("success")
@@ -647,14 +647,43 @@ class HardeningTest(RunnerBase):
         approval_path.write_text(json.dumps(approval))
         bound = runner.Ledger(bound_path, cap=5, experiment_id="exp-test",
                               approval_sha256=runner.sha256_file(approval_path))
-        bound.append(bound.header())
-        bound.append({"event": "attempt", "runId": "r0", "runtimeKind": "live", "planId": "P1", "at": "x"})
-        bound.append({"event": "finished", "runId": "r0", "verdict": "INCONCLUSIVE", "stop": True, "launched": True,
+        bound._append(bound.header())
+        bound._append({"event": "attempt", "runId": "r0", "runtimeKind": "live", "planId": "P1", "at": "x"})
+        bound._append({"event": "finished", "runId": "r0", "verdict": "INCONCLUSIVE", "stop": True, "launched": True,
                       "stopReasons": ["timeout: x"], "at": "x"})
         with self.assertRaisesRegex(runner.Stop, "not an expected-STOP step"):
             bound.acknowledge("r0", "op", "x", ("timeout",), plan_id="P1", approval_path=approval_path)
         with self.assertRaisesRegex(runner.Stop, "only the approving Operator"):
             bound.acknowledge("r0", "intruder", "x", ("timeout",), plan_id="P1", approval_path=approval_path)
+
+    def test_ledger_transitions_enforced(self):
+        cases = [
+            [{"event": "finished", "runId": "r0", "stop": False}],
+            [{"event": "attempt", "runId": "r0"}, {"event": "attempt", "runId": "r0"}],
+            [{"event": "attempt", "runId": "r0"}, {"event": "finished", "runId": "r0", "stop": False},
+             {"event": "ack", "runId": "r0"}],
+            [{"event": "forged", "runId": "r0"}],
+        ]
+        for rows in cases:
+            self.ledger.path.unlink(missing_ok=True)
+            self.ledger._append(self.ledger.header())
+            for row in rows:
+                self.ledger._append(row)
+            with self.assertRaisesRegex(runner.Stop, "ledger corrupted"):
+                self.ledger.entries()
+
+    def test_symlinked_destination_rejected(self):
+        self.run_root.mkdir()
+        outside = self.root / "elsewhere"
+        outside.mkdir()
+        (self.run_root / "runs").symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(runner.Stop, "link"):
+            self.run_case("success")
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_cli_pins_bundled_oracles(self):
+        for name, sha in runner.TRUSTED_ORACLES.items():
+            self.assertEqual(runner.sha256_file(ROOT / "oracles" / name), sha, name)
 
     def test_approval_bound_ledger_rejects_direct_ack(self):
         bound = runner.Ledger(self.root / "bound.jsonl", cap=5, experiment_id="exp-test", approval_sha256="e" * 64)

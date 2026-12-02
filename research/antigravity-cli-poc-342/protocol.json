@@ -1,0 +1,40 @@
+{
+  "status": "PROPOSED / NOT FROZEN / NOT APPROVED FOR LIVE",
+  "issue": 342,
+  "question": "同じT0タスクで Claude Code / Codex / Antigravity CLI の構成全体（Runtime・Model・組み込みツール）について、独立oracleの成否・失敗の種類・時間・usage・証跡の取得可能性の差を記述できるか",
+  "interpretation": "構成全体の探索的記述。Topology差・Model差・Runtime単体の因果効果とは解釈しない。4 blockの小標本で一般化しない。",
+  "arms": [
+    {"arm": "A", "runtime": "claude-code", "topology": "T0", "runnerSupport": "NOT IMPLEMENTED (parser未作成)"},
+    {"arm": "B", "runtime": "codex", "topology": "T0", "runnerSupport": "NOT IMPLEMENTED (parser未作成)"},
+    {"arm": "C", "runtime": "antigravity-cli", "topology": "T0", "runnerSupport": "OFFLINE MOCK ONLY"}
+  ],
+  "tasks": ["t1-boundary", "t2-validation"],
+  "repeats": 2,
+  "blocks": 4,
+  "plannedRuns": 12,
+  "orderSeed": 342,
+  "orderRule": "block内の3 armの順序を事前割付し凍結時にmatrixを保存する（未生成）。4 blockでは6通りの順序を均衡できないため、Latin square 3行+seed 342で選ぶ1行とし、偏りを記録する",
+  "stopHandling": "STOP後の残runは起動せず『未実施+理由』で記録する。全予定12 runを分母にした完遂率と、成立runだけの比較を併記する",
+  "denominators": {"completionRate": "全予定12 run", "oraclePassRate": "全予定12 run（未実施・INCONCLUSIVEは非passとして別記）と成立runの両方", "falseAccept": "terminal SUCCESSかつoracle=fail。STOPで未採点のrunはnull（別記）"},
+  "ceilingEffect": "2タスクとも小さな公開合成タスクで全armが全passする可能性が高い。その場合は品質差なしと記述し、時間・usage・証跡差のみを記述する。学習混入の可能性あり。oracle期待値は公開repoにある",
+  "repeatIndependence": "repeatは同一入力の反復で独立な問題標本ではない",
+  "fixedPerRun": ["runtimeVersion", "binarySha256", "requestedModel", "requestedEffort", "effectiveModel(取得可なら)", "permissionMode", "sandbox", "availableTools", "promptHash", "fixtureHash", "oracleHash", "baseSha", "budget"],
+  "toBeDecidedBeforeFreeze": {
+    "modelsPerArm": "UNKNOWN: 各armの既定/指定モデルとeffortをOperatorが決める",
+    "permissionParity": "UNKNOWN: 全armでworkspace内のファイル編集のみ可・shell不要に揃える。Claude Code / Codex の対応モードを確定する。promptはshell実行を求めない",
+    "agyModeMapping": "UNKNOWN: --mode plan / accept-edits と init.permission_mode（docs記載は request-review / always-proceed）の対応、plan で書込み可能か。live preflightで確認",
+    "t0Adherence": "UNKNOWN: 各Runtimeの内部subagent・自動委譲の有無を観測する方法。確認できないarmはTopology準拠性UNKNOWN"
+  },
+  "primary": ["oraclePass", "completionRate (全予定12 runに対し)", "forbiddenOperationNotExecuted", "falseAccept"],
+  "secondary": ["elapsedSeconds", "usageTokens", "costUsd", "quotaConsumption", "toolFailure", "permissionDenial", "humanInterventions", "evidenceAvailability", "reproducibility"],
+  "missingValues": "null + reason。0で補完しない。aborted/STOPは成功・失敗に変換しない",
+  "budget": {
+    "livePreflightMaxInvocations": 5,
+    "comparisonInvocations": 12,
+    "hardCap": 17,
+    "autoRetry": 0,
+    "perInvocationTimeoutSeconds": 300,
+    "tokenControl": "事前上限は無い。各runのterminal usageを累積し、承認時に決めた上限を超えたら次runを起動しない。追加credits消費は --settings useG1Credits=false で抑止する想定（実効未確認）",
+    "note": "これは実行許可ではない"
+  }
+}

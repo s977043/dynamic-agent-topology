@@ -331,13 +331,28 @@ class RunnerTest(unittest.TestCase):
         with self.assertRaisesRegex(runner.Stop, "secret cannot be acknowledged"):
             ledger.acknowledge("s1", "operator", "x", ("secret",))
 
+    def test_acknowledge_rejects_non_string_recorded_reasons(self):
+        self.ledger.append(self.ledger.header())
+        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
+        self.ledger.append({"event": "finished", "runId": "r0", "verdict": "STOP", "stop": True,
+                            "stopReasons": [None], "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r0", "operator", "x", ("None",))
+
+    def test_non_object_ledger_row_is_stop(self):
+        self.ledger.append(self.ledger.header())
+        with open(self.ledger.path, "a", encoding="utf-8") as handle:
+            handle.write("null\n")
+        with self.assertRaisesRegex(runner.Stop, "every row must be an object"):
+            self.run_case("success")
+
     def test_ledger_header_types_strict(self):
         self.ledger.append({**self.ledger.header(), "cap": 5.0})
         with self.assertRaisesRegex(runner.Stop, "header mismatch"):
             self.run_case("success")
         bad = runner.Ledger(self.root / "l3.jsonl", cap=5, experiment_id="exp-test")
         bad.path.write_text("[]\n")
-        with self.assertRaisesRegex(runner.Stop, "header mismatch"):
+        with self.assertRaisesRegex(runner.Stop, "ledger corrupted"):
             bad.reserve("r1", "mock")
 
     def test_ledger_requires_experiment_id(self):

@@ -289,9 +289,12 @@ class Ledger:
         rows = []
         for line in self.path.read_text(encoding="utf-8").splitlines():
             try:
-                rows.append(json.loads(line))
+                row = json.loads(line)
             except json.JSONDecodeError as error:
                 raise Stop(f"ledger corrupted: {error}") from error
+            if not isinstance(row, dict) or not isinstance(row.get("event"), str):
+                raise Stop("ledger corrupted: every row must be an object with an event")
+            rows.append(row)
         return rows
 
     def append(self, row: dict) -> None:
@@ -342,7 +345,7 @@ class Ledger:
             raise Stop(f"STOP without full reasons or with a secret cannot be acknowledged: {run_id}")
         if not expected_stop_reasons or not all(isinstance(e, str) and e.strip() for e in expected_stop_reasons) \
                 or not actual or not all(
-                any(str(r).startswith(e) for e in expected_stop_reasons) for r in actual):
+                isinstance(r, str) and r.strip() and any(r.startswith(e) for e in expected_stop_reasons) for r in actual):
             raise Stop(f"unexpected STOP cannot be acknowledged; preflight must be aborted: {run_id}")
         if any(r["event"] == "ack" and r["runId"] == run_id for r in rows):
             raise Stop(f"already acknowledged: {run_id}")

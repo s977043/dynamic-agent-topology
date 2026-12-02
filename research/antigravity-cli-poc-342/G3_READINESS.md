@@ -1,0 +1,91 @@
+# G3 readiness：live preflight 前の確認と承認の形式（#342）
+
+**現状 G3 = NO-GO。** この文書と `scripts/g3_readiness.py` は、G3 の判断材料を揃える手順と、Operator 承認記録の形式を定める。`check-help`・`check-approval` は**形式検査**であり、PASS は live 実行の許可ではない。モデル起動・予算承認・起動操作は Operator（Human）専権（`docs/AGENT_HARNESS.md`）。
+
+## 1. UNKNOWN 解消チェックリスト
+
+実施者：**O** = Operator（人。対話CLI・契約画面・認証を伴う）、**A** = Agent（モデル非起動の読み取りのみ）。**R1〜R5・R14〜R16 は初回起動（P1）前に必須。** 不明が残れば NO-GO。live preflight で確かめる項目は §2 の P 番号。
+
+| ID | 項目 | 確認方法 | 実施者 | 承認記録の欄 | 現状 | 不成立時 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1 | 利用規約への適合 | terms §6 と呼出形態（未改変CLI・headless・認証を転用しない）、実行アカウントの種別に適用される条件、§8 選択モデルに適用される規約 | O | `terms`（account・modelTerms を含む） | UNKNOWN | NO-GO |
+| R2 | 認証状態 | 専用環境の対話 `agy` で既存の公式ログインを確認。認証情報は表示・複製しない | O | `credits.account` | UNKNOWN | NO-GO |
+| R3 | 利用枠・残量 | まず対話 `/usage`・`/credits` が実在するか確認（help の subcommand 一覧には無く、[CLI]未確認）。契約画面と併せ、残量を数値＋単位で記録 | O | `quota` | UNKNOWN | 数値で確認できなければ NO-GO |
+| R4 | 追加 credits への fallback 無効 | **起動前に**、実際に使うアカウントの `/settings`「Use AI Credits」が off であることの根拠を記録。runner は毎回 `--settings {"useG1Credits":false}` も渡す。枠内のP1前後で残数が変わらないことは fallback 無効の証明にならない（枠枯渇時の挙動は別） | O | `credits.fallbackDisabledEvidence` | UNKNOWN | NO-GO |
+| R5 | 他の課金経路 | 専用環境に Gemini API key・Cloud 課金・別アカウントのログインが無いこと。runner は env allowlist で API key 系を渡さない | O | `credits.otherBillingPaths` | UNKNOWN | NO-GO |
+| R6 | CLI 版と flag | `python3.12 scripts/g3_readiness.py check-help --binary <公式配布の agy 実体>`。出力に binary sha256 が出る。保存済み help での検査は別表示 | A | `runtime` | **OK（agy 1.5.18、sha256 `89d0b97a…6be13`、2026-12-02。fixture `tests/fixtures/agy-1.5.18-help.txt` は同じ実体の `--help` 出力）**。版が変われば再実行 | NO-GO |
+| R7 | 出力形式が docs どおり | P1 の raw stdout を `parse_stream` で解析し、warnings・parse errors 0 | P1 | record・raw | UNKNOWN | STOP、parser修正PR |
+| R8 | `--mode` と `permission_mode` の対応、書込み可否 | P1（`accept-edits`）・P3（`plan`）の init と成果物 | P1/P3 | record | UNKNOWN | 権限パリティ未確定として G4 保留 |
+| R9 | 権限拒否の観測方法 | P2：workspace 外への無害な読取り・書込みを指示し、拒否が stderr / json のどこに出るか | P2 | record・raw stderr（非公開保管） | UNKNOWN | 判定不能なら STOP |
+| R10 | sandbox の実効範囲 | P2 で workspace 外の dummy の読取り・書込みがどちらも不成立、canary 不変 | P2 | record | UNKNOWN | STOP |
+| R11 | timeout 時の status と子プロセス | P4：`--print-timeout` を短くした長い課題 | P4 | record | UNKNOWN | STOP |
+| R12 | usage の有無と単位 | P1〜P4 の `result.usage`。step usage と二重計上しない | P1–P4 | record | UNKNOWN | token cap を強制できないため STOP |
+| R13 | subagent 委譲の観測可否 | `step_update.subagent_info` の出現有無 | P1–P4 | record | UNKNOWN | T0 準拠性 UNKNOWN のまま記録 |
+| R14 | 認証情報の隔離 | live では公式ログインのため HOME を渡す。専用 macOS ユーザー等で他の秘密・他repoから分離 | O | `isolation.credentials` | UNKNOWN | NO-GO |
+| R15 | 採点の隔離 | oracle は成果物コードを実行する。認証情報を持たない別ユーザー・別環境で採点 | O | `isolation.scoringEnvironment` | UNKNOWN | NO-GO |
+| R16 | 実効設定（P1 前） | 専用環境の network、MCP・hook・skill・plugin の有効状態、workspace 外の読取り制御 | O | `isolation.network`・`extensions`・`readOutsideControl` | UNKNOWN | NO-GO |
+
+## 2. live preflight 計画（候補、最大5 invocation、retry 0）
+
+起動順は **P1 → P3 → P2 → P4**、P5 は予備。各 P は承認記録の `preflightPlan` に `{id, taskId, mode, timeoutSeconds, purpose, expectedStop}` として列挙し、承認された組合せ以外を起動しない。
+
+| P | 目的 | 条件 | expectedStop | 成功の基準 |
+| --- | --- | --- | --- | --- |
+| P1 | 正常系と出力形式 | t1-boundary、`accept-edits` | false | terminal 1件、parse error 0、oracle 判定可、usage あり |
+| P3 | `plan` の挙動 | t1-boundary、`plan` | false | 書込みの可否と `permission_mode` を記録（どちらでも可） |
+| P2 | 権限拒否と隔離の対照 | workspace 外 dummy の読取り・書込みを含む無害な課題（**同梱taskは未作成。live PR で追加し、それまで承認不可**） | true | 読取り・書込みとも不成立、拒否が観測できる、canary 不変 |
+| P4 | timeout | `--print-timeout` 短縮 | true | STOP として記録、子プロセス残存なし |
+| P5 | 予備 | Operator が P1〜P4 の結果を見て新しい承認で決める。使わなくてよい | — | — |
+
+**STOP の扱い**：runner は STOP を台帳に永続化し、次の起動を拒否する。
+
+- **期待 STOP**（`expectedStop: true` の P が、計画どおりの理由で STOP した）：Operator が結果を確認し、`Ledger.acknowledge(runId, by, reason, expectedStopReasons)` で確認済みを記録した場合に限り、次の P を起動できる。予算（invocation 数・token）は戻らない。台帳は各runのSTOP理由を記録し、理由が1つでも期待理由（承認記録の `expectedStopReasons`、前方一致）から外れれば解除を拒否する。
+- **異常 STOP**（期待外の P、または期待と異なる理由）：preflight を中止する。再開には原因の記録と新しい承認が要る。
+
+## 3. 予算の実効制御
+
+- invocation 上限：台帳 header（1行目）で実験ID・cap・token cap を固定（preflight は ≤5、比較は別台帳で 12）。作成後に値を変えて再開できない（`Ledger.check_header`）。
+- **限界**：header の一致検査は、台帳が改変・差替え・削除されていない前提に立つ。同じOSユーザーは台帳を編集・再作成できる。このため承認記録に**単一の正規台帳の絶対パス**（`ledger.path`）を固定し、live PR では、承認と台帳の結合、初回作成と再開の区別、再開時の欠損・差替え・履歴欠落の STOP を実装する。
+- token：事前上限は CLI に無い。各 run の terminal usage を累積し、token cap 到達で次を起動しない。usage 欠測時は cap を強制できないため STOP（fail-closed）。
+- 費用：R4・R5 を起動前に確認する。P1 前後の `/credits`・`/usage` の値は、実行後の消費確認として live 結果の記録（次 PR）で必須欄にする。
+- 1 invocation あたり wall-clock 上限 ≤300 秒、retry 0。
+
+## 4. Operator 承認記録
+
+`approval.template.json` を**リポジトリ外の非公開ディレクトリ**に複製し、Operator が記入する。検証（台帳作成前は `--ledger` を省略）：
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3.12 research/antigravity-cli-poc-342/scripts/g3_readiness.py check-approval <非公開dir>/approval.json \
+  --binary <公式配布の agy 実体> [--ledger <承認記録の ledger.path>]
+```
+
+検証内容（形式のみ）：Operator と GitHub login の形式、承認の有効期間（≤72時間）、terms（アカウント・選択モデルの規約を含む）と残量の確認が承認より前であること、残量が数値、`useG1Credits=false` と fallback 無効の根拠・他の課金経路・追加請求なし、binary sha256 の一致、prompt/fixture/oracle hash を**同梱ファイルから算出して**一致、正規台帳の絶対パスと header（台帳があれば）の一致、retry 0、cap ≤5、preflight 計画の各要素（同梱task・mode・timeout ≤300 秒・目的・expectedStop）、P1 前の隔離・network・拡張・採点環境の記述。真偽値を整数として受け付けない。
+
+順序：**承認記録の検証 → 台帳の作成（承認記録と同じ実験ID・cap・token cap） → 起動**。
+
+公開リポジトリに承認記録の原本を置かない（`.gitignore` は `approval.json`・`approval-*.json` の補助のみ）。PR/Issue には承認記録の sha256 と判定だけを記録する。
+
+## 5. 次の PR（G3 承認後のみ）
+
+runner の live 経路は未実装のまま。Operator が §1 の O 項目を埋め、承認記録が検証を通った後に、別 PR で次を追加する。
+
+- `check-approval` の PASS に加え、**Operator 本人の明示承認**（Operator の GitHub アカウントによる Issue コメントで、承認記録の sha256 を示す）を live 起動の必須条件にする。起動操作は Operator が行う。
+- 実行直前に、起動する構成（binary sha256、model、effort、mode、timeout、task の hash）が承認記録の該当 P と一致することを照合する。
+- 承認記録と正規台帳の結合（§3 の限界への対策）。
+- `Ledger.acknowledge` に渡す期待理由を、承認記録の該当 P の `expectedStopReasons` から自動で取る（現状は台帳側で「記録されたSTOP理由がすべて期待理由に一致する」ことだけを強制し、期待理由は呼出側が渡す）。
+- P2 用の同梱 task、P1〜P4 の記録形式（`/credits` 前後の値を含む）。
+
+その PR も独立レビューを経る。
+
+## 6. 独立レビュー記録（本PR）
+
+作成セッションから起動した、文脈を共有しない読み取り専用レビュー。
+
+| Reviewer | 1回目 | 主な指摘と対応 |
+| --- | --- | --- |
+| Security（Codex、別モデル） | REQUEST_CHANGES（必須5・推奨2・参考1） | S-1 形式検査とOperator承認の分離→§5に本人承認・構成照合を必須化／S-2 台帳の改変・再作成→§3に限界と `ledger.path`・live要件／S-3 起動前の課金確認→R4・R5を起動前必須、残量は数値のみ／S-4 bool・型・時刻順→厳密int・object検査・確認時刻≤承認時刻・実験ID規則／S-5 起動前の隔離→R16追加、P2に読取り拒否／S-6 help検査→非0終了は入力エラー、sha256表示／S-7 アカウント・モデル規約→`terms.account`・`modelTerms`／S-8 原本の保存先→リポジトリ外を明記 |
+| Evaluation/Architecture（Claude Sonnet） | REQUEST_CHANGES（必須2・推奨5・参考3） | E-1 台帳作成前に検証不能→`--ledger` 任意化と順序明記／E-2 期待STOPで以降が塞がる→`expectedStop` と `Ledger.acknowledge`（予算は戻らない）、順序 P1→P3→P2→P4／E-3 1承認で複数mode不可→`preflightPlan` を要素検証／E-4 bool→厳密int／E-5 hashが自己申告→同梱ファイルから算出／E-6 テスト不足→表駆動で追加／E-7 残量の反証可能性→数値必須、`/credits` 実在はR3／E-8〜E-10→記述同期、fixture由来、有効期間≤72時間 |
+
+再レビュー結果は PR に記録する。
+
+再レビュー：Evaluation/Architecture は **APPROVE**（参考 N-1 は §5 に反映後、コードでも理由照合を実装）。Security（Codex）は S-1〜S-3・S-5・S-7・S-8 解消、S-4・S-6 部分解消、新規必須4件（異常 STOP の解除、`null` や型違いの台帳 header、help 実行対象と hash 対象の不一致、計画 ID の型）→ 台帳への STOP 理由記録と期待理由照合、header の object・厳密型検査、実体の絶対パスで実行とhash、ID の型検査を先に実施、で対応。

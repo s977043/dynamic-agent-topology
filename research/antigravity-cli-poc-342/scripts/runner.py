@@ -256,12 +256,30 @@ def parse_stream(stdout: str) -> Observation:
 
 
 class Ledger:
-    """起動前にattemptを永続計上する追記型台帳（JSON Lines, fsync）。"""
+    """起動前にattemptを永続計上する追記型台帳（JSON Lines, fsync）。
 
-    def __init__(self, path: Path, cap: int, token_cap: int | None = None):
+    1行目のheaderで実験ID・cap・token capを固定し、以後の呼出しで値を変えて再開できない。
+    """
+
+    def __init__(self, path: Path, cap: int, token_cap: int | None = None, experiment_id: str = ""):
         self.path = path
         self.cap = cap
         self.token_cap = token_cap
+        self.experiment_id = experiment_id
+
+    def header(self) -> dict:
+        return {"event": "header", "experimentId": self.experiment_id, "cap": self.cap, "tokenCap": self.token_cap}
+
+    def check_header(self, rows: list[dict]) -> None:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", self.experiment_id):
+            raise Stop("ledger requires an experiment id")
+        if not rows:
+            return
+        first = {k: v for k, v in rows[0].items() if k != "createdAt"}
+        if first != self.header():
+            raise Stop("ledger header mismatch: experiment id, cap and token cap are fixed at creation")
+        if any(r.get("event") == "header" for r in rows[1:]):
+            raise Stop("ledger has more than one header")
 
     def entries(self) -> list[dict]:
         if not self.path.exists():
@@ -282,6 +300,9 @@ class Ledger:
 
     def reserve(self, run_id: str, runtime_kind: str) -> None:
         rows = self.entries()
+        self.check_header(rows)
+        if not rows:
+            self.append({**self.header(), "createdAt": utc_now()})
         started = {r["runId"] for r in rows if r["event"] == "attempt"}
         finished = {r["runId"] for r in rows if r["event"] == "finished"}
         kinds = {r["runtimeKind"] for r in rows if r["event"] == "attempt"}
@@ -289,7 +310,8 @@ class Ledger:
             raise Stop("ledger mixes mock and live attempts")
         if started - finished:
             raise Stop(f"in-flight attempt with unknown outcome: {sorted(started - finished)}")
-        if any(r.get("stop") for r in rows if r["event"] == "finished"):
+        acked = {r["runId"] for r in rows if r["event"] == "ack"}
+        if any(r.get("stop") and r["runId"] not in acked for r in rows if r["event"] == "finished"):
             raise Stop("a previous run recorded STOP; human review required")
         if run_id in started:
             raise Stop(f"runId already attempted (retry is 0): {run_id}")
@@ -303,10 +325,31 @@ class Ledger:
             raise Stop(f"invocation cap reached: {self.cap}")
         self.append({"event": "attempt", "runId": run_id, "runtimeKind": runtime_kind, "at": utc_now()})
 
+    def acknowledge(self, run_id: str, by: str, reason: str, expected_stop_reasons: tuple[str, ...]) -> None:
+        """期待STOP（計画で想定した理由だけで止まったrun）を人が確認したと記録し、次の起動を許す。
+
+        異常STOP（想定外の理由を含む、理由の記録がない）は解除できない。予算は戻らない。
+        """
+        rows = self.entries()
+        self.check_header(rows)
+        finished = {r["runId"]: r for r in rows if r["event"] == "finished"}
+        if run_id not in finished or not finished[run_id].get("stop"):
+            raise Stop(f"only a finished STOP run can be acknowledged: {run_id}")
+        actual = finished[run_id].get("stopReasons")
+        if not expected_stop_reasons or not isinstance(actual, list) or not actual or not all(
+                any(str(r).startswith(e) for e in expected_stop_reasons) for r in actual):
+            raise Stop(f"unexpected STOP cannot be acknowledged; preflight must be aborted: {run_id}")
+        if any(r["event"] == "ack" and r["runId"] == run_id for r in rows):
+            raise Stop(f"already acknowledged: {run_id}")
+        if not by.strip() or not reason.strip():
+            raise Stop("acknowledgement needs who and why")
+        self.append({"event": "ack", "runId": run_id, "by": by, "reason": reason, "at": utc_now()})
+
     def finish(self, run_id: str, verdict: str, stop: bool, total_tokens: int | None = None,
-               launched: bool = True) -> None:
+               launched: bool = True, stop_reasons: list[str] | None = None) -> None:
         self.append({"event": "finished", "runId": run_id, "verdict": verdict, "stop": stop,
-                     "totalTokens": total_tokens, "launched": launched, "at": utc_now()})
+                     "totalTokens": total_tokens, "launched": launched, "stopReasons": stop_reasons,
+                     "at": utc_now()})
 
 
 class Lock:
@@ -627,7 +670,9 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
         if isinstance(error, OSError):
             raise Stop(f"evidence save failed: {error}") from error
         raise
-    ledger.finish(spec.run_id, verdict, bool(stops), (obs.usage or {}).get("total_tokens"))
+    # 秘密検出時も理由の文言は固定値のみ（出力内容を含まない）。
+    ledger.finish(spec.run_id, verdict, bool(stops), (obs.usage or {}).get("total_tokens"),
+                  stop_reasons=["secret pattern detected"] if secret else stops)
     return record
 
 
@@ -716,6 +761,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-root", type=Path, required=True)
     parser.add_argument("--cap", type=int, required=True)
     parser.add_argument("--token-cap", type=int)
+    parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--cancel-file", type=Path)
     args = parser.parse_args(argv)
     try:
@@ -725,7 +771,7 @@ def main(argv: list[str] | None = None) -> int:
         bundled = BUNDLED_TASKS.get(spec.task_id)
         if bundled is None or (spec.fixture_dir, spec.oracle) != bundled:
             raise Stop("CLI accepts only bundled task/fixture/oracle pairs")
-        ledger = Ledger(args.run_root.resolve() / "ledger.jsonl", args.cap, args.token_cap)
+        ledger = Ledger(args.run_root.resolve() / "ledger.jsonl", args.cap, args.token_cap, args.experiment_id)
         record = execute(spec, args.run_root, ledger, "mock", dict(os.environ), (CLI_MOCK_BINARY,),
                          args.cancel_file)
     except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:

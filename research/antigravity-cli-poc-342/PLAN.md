@@ -86,7 +86,7 @@ Offlineテスト全PASS（3.12）、既存validator・freeze検査PASS、独立�
 
 ### PR分割
 1. 本PR：計画 + Offline PoC（docs/research のみ、CI・schema非変更）。
-2. G3 readiness：G1のUNKNOWN解消チェックリスト、実験単位で固定した台帳、Operator承認記録の形式、argvの `--help` 再照合。
+2. G3 readiness：G1のUNKNOWN解消チェックリスト、実験単位で固定した台帳、Operator承認記録の形式、argvの `--help` 再照合 → [G3_READINESS.md](G3_READINESS.md)。
 3. G3承認後：agyのlive preflight記録、`adapters/antigravity/` への観察手順追記。
 4. G3を通過した場合のみ：arm A/B のdriver（arm Aは #302 / `model_role_split_pilot.py` の再利用可否を明記）、順序matrixの凍結。docs由来の推測コードを先に増やさないため、2〜3の後に置く。
 
@@ -96,7 +96,7 @@ Offlineテスト全PASS（3.12）、既存validator・freeze検査PASS、独立�
 | --- | --- | --- |
 | G0 | GO | main・関連作業・既存資産を確認済み |
 | G1 | PARTIAL | CLI版・help・設定ファイル有無は確認。認証・契約残量・fallback実効値・Claude/Codex課金経路はUNKNOWN |
-| G2 | GO（独立レビュー条件付き） | Offline runner・57テストPASS（3.12）。レビュー結果は下記 |
+| G2 | GO（独立レビュー条件付き） | Offline runner・57テストPASS（3.12、#344時点。G3 readiness PRで62件）。レビュー結果は下記 |
 | G3 | **NO-GO** | 規約適合のOperator判断、残量・追加課金なしの根拠、実効権限・隔離確認、Operator承認が未了 |
 | G4 | NO-GO | G3未通過。arm A/Bのrunner未実装 |
 
@@ -117,7 +117,7 @@ Offlineテスト全PASS（3.12）、既存validator・freeze検査PASS、独立�
 | ID | 重大度 | 指摘 | 対応 |
 | --- | --- | --- | --- |
 | B-1 | 必須 | live境界が呼び出し側のJSONで開く | live起動を削除。CLI入口は同梱fake以外を拒否 |
-| B-2 / C-10 | 必須 | `extraArgs` で `--settings` 等を上書き可、実験全体のcap未固定 | 追加引数を廃止。実験単位の台帳固定はlive PRの要件としてPLANに記載 |
+| B-2 / C-10 | 必須 | `extraArgs` で `--settings` 等を上書き可、実験全体のcap未固定 | 追加引数を廃止。実験単位の台帳固定はG3 readiness PRで `Ledger.check_header` として実装（改変への耐性はlive PRの要件） |
 | B-3 | 必須 | 公式のNDJSONは `event` キー＋ネスト。実装は平坦な `type` | 公式形式に合わせて書き直し、docsのサンプル行を回帰テスト化。旧形式は不成立になることをテスト |
 | B-4 / C-9 | 必須/推奨 | CLIと採点がホスト権限を共有、STOP判定が採点後 | workspaceを使い捨てtmpに移動、oracleはコピーに対し別process・HOMEなしで実行、安全STOP時は採点しない。完全な隔離はG3要件として残す |
 | B-5 / C-8 | 必須/推奨 | 許可外ファイル変更、symlink置換を見逃す | 全ツリーのpath・種別・内容のsnapshot比較、`allowedChanges` 必須化 |

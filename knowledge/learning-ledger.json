@@ -78,15 +78,18 @@
       "id": "L-006",
       "observation": "CIと異なるlocalのPythonでのみ検証し、CI（Python 3.12）で `validate` が失敗した",
       "evidence": {
-        "description": "PR #85 CI run 37541615338",
+        "description": "PR #85 CI run 37541615338。2026-12-02 PR #341 の作業で、CI 依存を入れていない python3.12 で `validate_*.py` を実行し、`yaml` がなく一斉に exit 1 になった（comment 7334936974）",
         "urls": [
-          "https://github.com/s977043/dynamic-agent-topology/pull/85"
+          "https://github.com/s977043/dynamic-agent-topology/pull/85",
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7334936974"
         ]
       },
-      "count": 1,
+      "count": 2,
       "state": "promoted",
-      "countermeasure": "`AGENTS.md` の Python 3.12 検証ルール",
-      "observedDates": []
+      "countermeasure": "`AGENTS.md` の Python 3.12 検証ルール。3.12 の venv に `requirements-ci.txt` を入れてから実行する",
+      "observedDates": [
+        "2026-12-02"
+      ]
     },
     {
       "id": "L-007",
@@ -332,6 +335,38 @@
       "countermeasure": "`docs/OBSERVATION_MEASUREMENT.md` の集計規則（endedAt 基準・store 直下のみ）、validator の independentReview 整合検査、`run_observation.py` の重複・入れ子検出",
       "observedDates": [
         "2026-10-25"
+      ]
+    },
+    {
+      "id": "L-024",
+      "observation": "負例テストの「修正前のコードで失敗する」確認が、subtest 間で共有した状態のせいで偽の失敗になり得た",
+      "evidence": {
+        "description": "2026-12-02 PR #341 `4b11128..5e054ed`。参考パッチの G5 テスト（early / other）が同じ台帳を共有し、other は本来の理由ではなく前の subtest が登録した承認とのハッシュ不一致で Stop していた（comment 7334936974）",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7334936974"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "Stop を期待する負例は台帳などの状態を subtest ごとに分け、修正前のコードで subtest ごとに本来の理由で失敗することを確かめる。共通規則や Guard の変更ではない",
+      "observedDates": [
+        "2026-12-02"
+      ]
+    },
+    {
+      "id": "L-025",
+      "observation": "作業中に gh の active アカウントが別のものに替わり、push が 403 になった（自分では切り替えていない）",
+      "evidence": {
+        "description": "2026-12-02 PR #341 の作業中。切り替えずにトークンをコマンド単位で渡して push した（comment 7334936974）",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7334936974"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "アカウント切替はせず、コマンド単位で認証トークンを渡す（L-007 と同じ）",
+      "observedDates": [
+        "2026-12-02"
       ]
     }
   ]

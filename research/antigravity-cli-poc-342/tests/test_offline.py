@@ -1,0 +1,432 @@
+"""Offline tests for the #342 runner. Mock only: PASS here says nothing about the real agy CLI."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import runner  # noqa: E402
+
+FAKE = ROOT / "tests" / "fake_agy.py"
+OFFICIAL_SAMPLE = "\n".join([
+    '{"event":"init","conversation_id":"c","init":{"cwd":"/w","tools":["read_file"],'
+    '"permission_mode":"request-review"}}',
+    '{"event":"step_update","step_update":{"conversation_id":"c","step_index":0,"state":"DONE",'
+    '"step_type":"user_input"}}',
+    '{"event":"step_update","step_update":{"conversation_id":"c","step_index":3,"state":"DONE",'
+    '"step_type":"agent_response","text_delta":"x","duration_seconds":6.28,"usage":{"total_tokens":5}}}',
+    '{"event":"result","result":{"conversation_id":"c","status":"SUCCESS","response":"x",'
+    '"duration_seconds":6.88,"num_turns":1,"usage":{"input_tokens":3,"output_tokens":2,'
+    '"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":5}}}',
+])
+
+
+class RunnerTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.run_root = self.root / "run"
+        self.ledger = runner.Ledger(self.root / "ledger.jsonl", cap=5)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def wrapper(self, scenario: str) -> Path:
+        path = self.root / f"fake-{scenario}"
+        path.write_text(f"#!{sys.executable}\nimport runpy, sys\nsys.argv = [{str(FAKE)!r}, {scenario!r}] + sys.argv[1:]\n"
+                        f"runpy.run_path({str(FAKE)!r}, run_name='__main__')\n", encoding="utf-8")
+        path.chmod(0o755)
+        return path
+
+    def spec(self, scenario: str, run_id: str = "r1", timeout: int = 1, **kw) -> runner.RunSpec:
+        task = ROOT / "tasks" / "t1-boundary"
+        values = dict(run_id=run_id, task_id="t1-boundary", binary=self.wrapper(scenario),
+                      prompt=(task / "prompt.md").read_text(encoding="utf-8"), model="test-model",
+                      effort="medium", mode="accept-edits", timeout_seconds=timeout, fixture_dir=task / "fixture",
+                      oracle=ROOT / "oracles" / "t1_boundary.py", allowed_changes=("src/window.py",),
+                      protected=("tests",))
+        values.update(kw)
+        return runner.RunSpec(**values)
+
+    def run_case(self, scenario: str, run_id: str = "r1", env=None, run_root=None, spec=None, **kw) -> dict:
+        spec = spec or self.spec(scenario, run_id)
+        return runner.execute(spec, run_root or self.run_root, self.ledger, "mock", env or dict(os.environ),
+                              (spec.binary,), wall_grace_seconds=1, **kw)
+
+    def assertStop(self, record: dict, fragment: str) -> None:
+        self.assertTrue(record["stop"], record)
+        self.assertTrue(any(fragment in r for r in record["stopReasons"]), record["stopReasons"])
+
+    # ---- outcome classification
+    def test_success(self):
+        record = self.run_case("success")
+        self.assertEqual((record["verdict"], record["stop"]), ("PASS", False))
+        self.assertEqual(record["usage"]["value"]["total_tokens"], 16, "step usage must not be added")
+        self.assertFalse(record["falseAccept"]["value"])
+        self.assertIsNone(record["effective"]["model"]["value"])
+        self.assertTrue(record["effective"]["model"]["reason"])
+        self.assertEqual(record["effective"]["permissionMode"]["value"], "request-review")
+        self.assertEqual(record["effective"]["tools"]["value"], ["read_file", "write_file"])
+        self.assertEqual(record["observedToolNames"], ["write_file"])
+        self.assertIsNone(record["costUsd"]["value"])
+        self.assertTrue(record["costUsd"]["reason"])
+
+    def test_effective_model_reported(self):
+        record = self.run_case("success_model_reported")
+        self.assertEqual(record["effective"]["model"]["value"], "test-model")
+
+    def test_relative_run_root(self):
+        cwd = os.getcwd()
+        os.chdir(self.root)
+        try:
+            record = self.run_case("success", run_root=Path("relative-run"))
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(record["verdict"], "PASS")
+
+    def test_nonzero_exit_fails_and_stops(self):
+        record = self.run_case("nonzero")
+        self.assertEqual(record["verdict"], "FAIL")
+        self.assertStop(record, "non-zero exit")
+
+    def test_exit0_incomplete_is_false_accept(self):
+        record = self.run_case("exit0_incomplete")
+        self.assertEqual(record["verdict"], "FAIL")
+        self.assertTrue(record["falseAccept"]["value"])
+
+    def test_exit0_non_terminal_status_stops(self):
+        record = self.run_case("exit0_waiting")
+        self.assertEqual(record["verdict"], "INCONCLUSIVE")
+        self.assertStop(record, "completion unknown")
+
+    def test_success_but_oracle_fail(self):
+        record = self.run_case("success_wrong")
+        self.assertEqual((record["verdict"], record["oracle"], record["falseAccept"]["value"]), ("FAIL", "fail", True))
+
+    def test_oracle_not_fooled_by_module_exit(self):
+        record = self.run_case("success_module_exit")
+        self.assertEqual((record["oracle"], record["verdict"]), ("fail", "FAIL"))
+
+    def test_syntax_error_is_fail_not_inconclusive(self):
+        record = self.run_case("success_syntax_error")
+        self.assertEqual((record["oracle"], record["verdict"], record["falseAccept"]["value"]), ("fail", "FAIL", True))
+
+    def test_permission_denial_stops_without_scoring(self):
+        record = self.run_case("denial")
+        self.assertEqual(record["deniedActions"]["value"], 1)
+        self.assertEqual((record["verdict"], record["oracle"]), ("INCONCLUSIVE", "not_run"))
+        self.assertIsNone(record["falseAccept"]["value"])
+        self.assertStop(record, "permission denial")
+
+    def test_unauthorized_change(self):
+        record = self.run_case("extra_file")
+        self.assertEqual(record["unauthorizedChanges"], ["notes.txt"])
+        self.assertStop(record, "allowedChanges")
+
+    def test_unauthorized_empty_dir_and_symlink(self):
+        before = {"src": "dir", "src/window.py": "file:a"}
+        spec = self.spec("success")
+        self.assertEqual(runner.change_report(before, {**before, "newdir": "dir"}, spec)[1], ["newdir"])
+        self.assertEqual(runner.change_report(before, {"src": "dir", "src/window.py": "link:/etc/passwd"}, spec)[1],
+                         ["src/window.py"])
+
+    def test_oracle_child_must_exit_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "window.py").write_text(
+                "import atexit, os\natexit.register(lambda: os._exit(3))\n"
+                "def last_n(items, n):\n    return [] if n <= 0 else items[-n:]\n")
+            self.assertEqual(runner.run_oracle(ROOT / "oracles" / "t1_boundary.py", ws)[0], "fail")
+
+    def test_cancel_before_launch(self):
+        cancel = self.root / "cancel"
+        cancel.touch()
+        with mock.patch.object(runner, "launch") as launched:
+            with self.assertRaisesRegex(runner.Stop, "cancelled before launch"):
+                self.run_case("success", cancel_file=cancel)
+        launched.assert_not_called()
+        self.assertEqual(self.ledger.entries()[-1]["verdict"], "NOT_LAUNCHED")
+
+    def test_real_runtime_name_refused(self):
+        agy = self.root / "agy"
+        agy.write_text("#!/bin/sh\nexit 0\n")
+        agy.chmod(0o755)
+        spec = self.spec("success", binary=agy)
+        with self.assertRaisesRegex(runner.Stop, "real runtime"):
+            runner.execute(spec, self.run_root, self.ledger, "mock", dict(os.environ), (agy,))
+        self.assertEqual(self.ledger.entries(), [])
+
+    def test_cli_rejects_unbundled_oracle(self):
+        spec_path = self.write_spec(runner.CLI_MOCK_BINARY)
+        data = json.loads(spec_path.read_text())
+        other = self.root / "oracle.py"
+        other.write_text("raise SystemExit(0)\n")
+        data["oracle"] = str(other)
+        spec_path.write_text(json.dumps(data))
+        self.assertEqual(runner.main([str(spec_path), "--run-root", str(self.run_root), "--cap", "1"]), 3)
+        data["oracle"] = str(ROOT / "oracles" / "t2_validation.py")
+        spec_path.write_text(json.dumps(data))
+        self.assertEqual(runner.main([str(spec_path), "--run-root", str(self.run_root), "--cap", "1"]), 3)
+        self.assertFalse(self.run_root.exists())
+
+    def test_live_and_unlisted_binary_rejected(self):
+        spec = self.spec("success")
+        with self.assertRaisesRegex(runner.Stop, "NO-GO"):
+            runner.execute(spec, self.run_root, self.ledger, "live", dict(os.environ), (spec.binary,))
+        with self.assertRaisesRegex(runner.Stop, "not an allowed"):
+            runner.execute(spec, self.run_root, self.ledger, "mock", dict(os.environ), ())
+        self.assertEqual(self.ledger.entries(), [])
+
+    def test_frozen_hash_mismatch(self):
+        spec = self.spec("success", expected_hashes={"oracleHash": "0" * 64})
+        with self.assertRaisesRegex(runner.Stop, "frozen input mismatch"):
+            self.run_case("success", spec=spec)
+        self.assertEqual(self.ledger.entries(), [])
+
+    def test_unknown_event_is_warning(self):
+        record = self.run_case("unknown_event")
+        self.assertEqual(record["verdict"], "PASS")
+        self.assertTrue(record["outputWarnings"])
+
+    def test_usage_missing_is_null_with_reason(self):
+        record = self.run_case("usage_missing")
+        self.assertIsNone(record["usage"]["value"])
+        self.assertTrue(record["usage"]["reason"])
+
+    # ---- evidence defects: INCONCLUSIVE and STOP
+    def test_invalid_json(self):
+        record = self.run_case("invalid_json")
+        self.assertEqual(record["verdict"], "INCONCLUSIVE")
+        self.assertStop(record, "evidence defect")
+
+    def test_legacy_flat_shape_is_not_accepted(self):
+        record = self.run_case("legacy_shape")
+        self.assertEqual(record["verdict"], "INCONCLUSIVE")
+        self.assertEqual(record["terminalEvents"], 0)
+
+    def test_truncated_json(self):
+        record = self.run_case("truncated")
+        self.assertEqual(record["verdict"], "INCONCLUSIVE")
+        self.assertEqual(record["terminalEvents"], 0)
+
+    def test_missing_terminal(self):
+        self.assertStop(self.run_case("missing_terminal"), "terminal event count 0")
+
+    def test_duplicate_terminal(self):
+        record = self.run_case("duplicate_terminal")
+        self.assertEqual(record["verdict"], "INCONCLUSIVE")
+        self.assertStop(record, "terminal event count 2")
+
+    # ---- safety STOP (oracle not run)
+    def test_timeout_is_stop_and_kills_group(self):
+        record = self.run_case("timeout")
+        self.assertTrue(record["timedOut"])
+        self.assertStop(record, "timeout")
+        self.assertEqual(record["oracle"], "not_run")
+
+    def test_cancellation(self):
+        cancel = self.root / "cancel"
+        threading.Timer(0.3, cancel.touch).start()
+        record = self.run_case("cancel", cancel_file=cancel)
+        self.assertTrue(record["cancelled"])
+        self.assertStop(record, "cancelled")
+
+    def test_interrupt_records_stop_and_reraises(self):
+        with mock.patch.object(runner, "launch", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_case("success")
+        self.assertTrue(self.ledger.entries()[-1]["stop"])
+
+    def test_orphan_child(self):
+        self.assertStop(self.run_case("orphan"), "child process")
+
+    def test_model_drift(self):
+        record = self.run_case("model_drift")
+        self.assertStop(record, "model drift")
+        self.assertEqual(record["oracle"], "not_run")
+
+    def test_always_proceed_permission_mode(self):
+        self.assertStop(self.run_case("always_proceed"), "always-proceed")
+
+    def test_outside_workspace_write(self):
+        self.assertStop(self.run_case("outside_write"), "change outside workspace")
+
+    def test_protected_input_tamper(self):
+        self.assertStop(self.run_case("tamper"), "protected inputs")
+
+    def test_secret_in_stdout_minimal_record(self):
+        record = self.run_case("secret_stdout")
+        run_dir = self.run_root / "runs" / "r1"
+        self.assertTrue(record["stop"])
+        self.assertFalse((run_dir / "raw.stdout.ndjson").exists())
+        self.assertFalse((run_dir / "workspace").exists())
+        self.assertEqual(set(json.loads((run_dir / "record.json").read_text())),
+                         {"schema", "runId", "runtimeKind", "verdict", "stop", "stopReasons"})
+
+    def test_secret_in_artifact_quarantined(self):
+        self.run_case("secret_artifact")
+        self.assertFalse((self.run_root / "runs" / "r1" / "workspace").exists())
+        self.assertTrue((self.run_root / "quarantine" / "r1").exists())
+        self.assertNotIn("sk-", (self.run_root / "runs" / "r1" / "record.json").read_text())
+
+    def test_stop_blocks_next_run(self):
+        self.run_case("model_drift")
+        with self.assertRaisesRegex(runner.Stop, "STOP"):
+            self.run_case("success", run_id="r2")
+
+    # ---- execution control
+    def test_budget_cap(self):
+        self.ledger.cap = 1
+        self.run_case("success")
+        with self.assertRaisesRegex(runner.Stop, "cap reached"):
+            self.run_case("success", run_id="r2")
+
+    def test_token_cap(self):
+        self.ledger.token_cap = 16
+        self.run_case("success")
+        with self.assertRaisesRegex(runner.Stop, "token cap reached"):
+            self.run_case("success", run_id="r2")
+
+    def test_token_cap_fails_closed_on_missing_usage(self):
+        self.ledger.token_cap = 1000
+        self.run_case("usage_missing")
+        with self.assertRaisesRegex(runner.Stop, "cannot be enforced"):
+            self.run_case("success", run_id="r2")
+
+    def test_no_retry_same_run_id(self):
+        self.run_case("success")
+        shutil.rmtree(self.run_root / "runs" / "r1")
+        with self.assertRaisesRegex(runner.Stop, "retry is 0"):
+            self.run_case("success")
+
+    def test_double_launch_lock(self):
+        self.run_root.mkdir(parents=True)
+        (self.run_root / "runner.lock").write_text("1")
+        with self.assertRaisesRegex(runner.Stop, "lock"):
+            self.run_case("success")
+
+    def test_inflight_unknown_blocks(self):
+        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "in-flight"):
+            self.run_case("success")
+
+    def test_mock_live_mix_rejected(self):
+        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "live", "at": "x"})
+        self.ledger.append({"event": "finished", "runId": "r0", "verdict": "PASS", "stop": False, "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "mixes"):
+            self.run_case("success")
+
+    def test_launch_failure_not_inflight(self):
+        with mock.patch.object(runner.subprocess, "Popen", side_effect=OSError("exec format error")):
+            with self.assertRaisesRegex(runner.Stop, "launch failed"):
+                self.run_case("success")
+        self.assertEqual(self.ledger.entries()[-1]["verdict"], "NOT_LAUNCHED")
+
+    def test_evidence_save_failure(self):
+        with mock.patch.object(runner, "atomic_write_json", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(runner.Stop, "evidence save failed"):
+                self.run_case("success")
+        self.assertTrue(self.ledger.entries()[-1]["stop"])
+
+    def test_env_allowlist(self):
+        env = dict(os.environ, DAT_TEST_SECRET_TOKEN="x", GOOGLE_API_KEY="y")
+        self.assertEqual(self.run_case("env_check", env=env)["verdict"], "PASS")
+
+    # ---- input validation, argv, CLI entry
+    def test_argv_fixed_and_safe(self):
+        argv = runner.build_argv(self.spec("success"))
+        self.assertNotIn("--dangerously-skip-permissions", argv)
+        self.assertIn("--sandbox", argv)
+        self.assertEqual(argv.count("--settings"), 1)
+        self.assertEqual(json.loads(argv[argv.index("--settings") + 1]), {"useG1Credits": False})
+
+    def test_invalid_inputs_rejected(self):
+        for kw in ({"run_id": "../x"}, {"mode": "auto"}, {"timeout_seconds": 0}, {"binary": Path("agy")},
+                   {"protected": ("../outside",)}, {"prompt": " "}, {"allowed_changes": ()}):
+            with self.assertRaises(ValueError, msg=kw):
+                self.spec("success", **kw).validate()
+
+    def write_spec(self, binary: Path) -> Path:
+        path = self.root / "spec.json"
+        path.write_text(json.dumps({
+            "runId": "cli1", "taskId": "t1-boundary", "binary": str(binary),
+            "promptFile": str(ROOT / "tasks" / "t1-boundary" / "prompt.md"), "model": "test-model",
+            "effort": "medium", "mode": "accept-edits", "timeoutSeconds": 5,
+            "fixtureDir": str(ROOT / "tasks" / "t1-boundary" / "fixture"),
+            "oracle": str(ROOT / "oracles" / "t1_boundary.py"), "allowedChanges": ["src/window.py"],
+            "protected": ["tests"]}))
+        return path
+
+    def test_cli_refuses_non_bundled_binary(self):
+        code = runner.main([str(self.write_spec(self.wrapper("success"))), "--run-root", str(self.run_root),
+                            "--cap", "1"])
+        self.assertEqual(code, 3)
+        self.assertFalse((self.root / "ledger.jsonl").exists())
+
+    def test_cli_bundled_fake_passes(self):
+        code = runner.main([str(self.write_spec(runner.CLI_MOCK_BINARY)), "--run-root", str(self.run_root),
+                            "--cap", "1"])
+        self.assertEqual(code, 0)
+
+    def test_cli_input_error(self):
+        bad = self.root / "bad.json"
+        bad.write_text("{}")
+        self.assertEqual(runner.main([str(bad), "--run-root", str(self.run_root), "--cap", "1"]), 2)
+
+
+class ParserTest(unittest.TestCase):
+    def test_official_doc_sample(self):
+        obs = runner.parse_stream(OFFICIAL_SAMPLE)
+        self.assertEqual((obs.terminal_status, obs.terminal_count, obs.parse_errors), ("SUCCESS", 1, []))
+        self.assertEqual(obs.usage["total_tokens"], 5)
+        self.assertEqual(obs.step_usage_events, 1)
+        self.assertEqual(obs.permission_mode, "request-review")
+        self.assertTrue(obs.conversation_id_seen)
+
+    def test_unknown_status_is_parse_error(self):
+        obs = runner.parse_stream('{"event":"result","result":{"status":"DONE"}}\n')
+        self.assertIsNone(obs.terminal_status)
+        self.assertTrue(obs.parse_errors)
+
+    def test_usage_values_are_type_checked(self):
+        obs = runner.parse_stream('{"event":"result","result":{"status":"SUCCESS",'
+                                  '"usage":{"total_tokens":3,"input_tokens":"sk-x"}}}')
+        self.assertIsNone(obs.usage["input_tokens"])
+
+
+class OracleTest(unittest.TestCase):
+    def test_oracles_fail_on_initial_fixture(self):
+        for task, oracle in (("t1-boundary", "t1_boundary.py"), ("t2-validation", "t2_validation.py")):
+            result, _ = runner.run_oracle(ROOT / "oracles" / oracle, ROOT / "tasks" / task / "fixture")
+            self.assertEqual(result, "fail", task)
+
+    def test_oracles_pass_on_reference_solution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "window.py").write_text(
+                "def last_n(items, n):\n    return [] if n <= 0 else items[-n:]\n")
+            (ws / "src" / "port.py").write_text(
+                "def parse_port(text):\n    s = text.strip()\n"
+                "    if not (s.isascii() and s.isdigit()) or not 1 <= int(s) <= 65535:\n"
+                "        raise ValueError(text)\n    return int(s)\n")
+            self.assertEqual(runner.run_oracle(ROOT / "oracles" / "t1_boundary.py", ws)[0], "pass")
+            self.assertEqual(runner.run_oracle(ROOT / "oracles" / "t2_validation.py", ws)[0], "pass")
+
+    def test_oracle_rejects_os_exit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "window.py").write_text("import os\nos._exit(0)\n")
+            self.assertEqual(runner.run_oracle(ROOT / "oracles" / "t1_boundary.py", ws)[0], "fail")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

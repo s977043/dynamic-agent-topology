@@ -169,7 +169,8 @@ def run_gated(approval, stage, ledger, seed, head, transport, now=None, root=ROO
     if marker.exists() and not path.exists(): raise Stop('ledger removed; execution marker retained, no reset')
     if path.exists() and not marker.exists(): raise Stop('existing ledger has no execution marker')
     # Retain a crash marker even if initialization later fails; never silently start over.
-    if not marker.exists():
+    fresh_marker=not marker.exists()
+    if fresh_marker:
         path.parent.mkdir(parents=True,exist_ok=True)
         try:
             with marker.open('x') as fh:
@@ -185,6 +186,7 @@ def run_gated(approval, stage, ledger, seed, head, transport, now=None, root=ROO
         expected={b['block']+':'+a for b in frozen_plan['matrix'] for a in 'ABC'}
         prev=db.execute('SELECT value FROM meta').fetchall()
         if not prev:
+            if not fresh_marker: raise Stop('execution marker predates an uninitialized ledger; no reset')
             if approval['gate']!='G3' or stage!='preflight' or approval['attemptsAtQuotaCheck']!=0:
                 raise Stop('new execution must start with G3 preflight and zero prior attempts')
             if db.execute('SELECT COUNT(*) FROM calls').fetchone()[0] or db.execute('SELECT COUNT(*) FROM attempts').fetchone()[0]:
@@ -251,6 +253,8 @@ def run_gated(approval, stage, ledger, seed, head, transport, now=None, root=ROO
                     continue
                 primary=json.loads(first['result'])
             validate_approval(approval,stage,ledger,seed,head,now,root)
+            latest=db.execute('SELECT ref FROM approvals ORDER BY rowid DESC LIMIT 1').fetchone()
+            if latest['ref']!=approval['approvalRef']: raise Stop('a newer approval/quota attestation supersedes this one')
             used=db.execute('SELECT COUNT(*) FROM attempts').fetchone()[0]
             stage_used=db.execute('SELECT COUNT(*) FROM attempts WHERE stage=?',(stage,)).fetchone()[0]
             if (used>=min(200,approval['maxTotalAttempts']) or stage_used>=approval['stageLimits'][stage]

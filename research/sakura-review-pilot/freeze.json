@@ -37,8 +37,8 @@
   "protocol.yaml": "137abcce8553db5ef2e00ee62eb4d518075f4564448003f2c2026765ef3fdc56",
   "rr-inventory.json": "3ae43f3906cbee2529a2a917a066b0765c19c05b0275af17388273c6a87e4461",
   "scripts/evaluate.py": "c5dfa8f996779c11a67bebfdcaa89380469faa2fbb6f8814958681d2a1f3e4d1",
-  "scripts/live.py": "b2811db51c93cb067a3892ca035a054c7be9a85d47be34a9e4dbd9c0fe6c8f0f",
+  "scripts/live.py": "bf175e05cb6e7091e2c497134eb2ff2af6392d33fd399b7a1712c58de9c5889e",
   "scripts/pilot.py": "28027bcaf9859d246ad69fb9abe9687163452753c6202b163ad77527d3da66c1",
-  "tests/test_live_offline.py": "36d4bc427576ab92a5e3ab32d74c2f19b0c4ec8fc32169595f1f29808bb7726f",
+  "tests/test_live_offline.py": "11f83739bfab65b90ce42ab2fc6e5aa46a2de598c55f3628e648a2e8aa317451",
   "tests/test_offline.py": "8b458435df8854d1d382a39f093bcf8a55a372ce8a90f925fc26688a53b1ef3f"
 }

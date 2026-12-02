@@ -43,7 +43,7 @@ preflightはTrain素材だけの固定6送信（Q13/Q15/Q14の一次、Q13/Q15�
 
 preflight・Train・Testの全予約を同一SQLiteのattemptsへcommitしてから送信し、試行ID・stage・call・request hashを保持する。送信後は正常化findings、数値usage、UTC・所要時間、HTTP/finish/failure、input/prompt hashと承認参照を残す。失敗usageも保持。`live.report` はpreflightを含む消費とusage小計/欠測を表示し、品質集計の `pilot.snapshot` は指定splitと累積attemptを渡す。成功済みcallを再送しない。
 
-実行markerはledgerと同じ場所に一意作成し、ledgerが消えた場合は新規として再開しない。fakeとliveは同じ台帳に混在できず、承認参照の無記録な書換え・台帳/予定集合/予約対応の破損を拒否する。本人が台帳・marker・承認を全て意図的に消去/改竄する行為まで防止する仕組みではない。
+実行markerはledgerと同じ場所に一意作成し、ledgerが消えた場合や、既存markerのそばで未初期化のledgerに置き換わった場合は新規として再開しない。新しい承認を台帳が受理した後は、それより前の承認（古い残量確認）では予約しない。fakeとliveは同じ台帳に混在できず、承認参照の無記録な書換え・台帳/予定集合/予約対応の破損を拒否する。本人が台帳・marker・承認を全て意図的に消去/改竄する行為まで防止する仕組みではない。
 
 1 executionは1 reviewed head/freeze。Train後にprompt等の変更が必要ならSTOPし、旧台帳・消費を保持したまま、承認された版移行/予算引継ぎを別途設計・レビューする。新規台帳で消費をリセットしてやり直すことは許可しない。自動移行や自動oracle訂正は実装しない。
 

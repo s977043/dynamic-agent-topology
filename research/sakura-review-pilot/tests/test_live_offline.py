@@ -104,6 +104,24 @@ class PreparedLive(unittest.TestCase):
         self.run_fake('train');a=self.g5();a['g3ApprovalRef']='UNKNOWN'
         with self.assertRaises(p.Stop):self.run_fake('test',approval=a)
 
+    def test_superseded_quota_attestation_cannot_reserve(self):
+        self.run_fake()
+        newer=copy.deepcopy(self.grant);newer.update(approvalRef='QA-G3-NEWER',attemptsAtQuotaCheck=6,remainingRequests=1)
+        with self.assertRaises(p.Stop):self.run_fake('train',events=[reply() for _ in range(18)],approval=newer)
+        t=p.FakeTransport([reply() for _ in range(18)])
+        with self.assertRaises(p.Stop):l.run_gated(self.grant,'train',self.path,339,HEAD,t,now=NOW)
+        self.assertEqual(t.requests,[])
+        self.assertEqual(p.snapshot(self.path)['meta']['cumulativeAttempts'],7)
+
+    def test_marker_rejects_replaced_empty_ledger(self):
+        self.run_fake()
+        for suffix in ('','-wal','-shm','-journal'):
+            Path(str(self.path)+suffix).unlink(missing_ok=True)
+        self.path.write_bytes(b'')
+        t=p.FakeTransport([reply() for _ in range(6)])
+        with self.assertRaises(p.Stop):l.run_gated(self.grant,'preflight',self.path,339,HEAD,t,now=NOW)
+        self.assertEqual(t.requests,[])
+
     def test_quota_and_cumulative_caps_before_send(self):
         self.grant['maxTotalAttempts']=2
         t=p.FakeTransport([reply() for _ in range(6)])

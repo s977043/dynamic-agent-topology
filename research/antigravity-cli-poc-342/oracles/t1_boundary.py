@@ -3,9 +3,7 @@
 成果物は別processで評価し、nonce付きの結果行が無ければfailとする（import時のexit等で通過させない）。
 """
 import json
-import os
 import secrets
-import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -54,17 +52,13 @@ def main() -> int:
     try:
         child = subprocess.Popen([sys.executable, "-I", "-B", "-c", CHILD, str(target), FUNC,
                                   json.dumps([c[0] for c in CASES])], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                 stderr=subprocess.DEVNULL, text=True, cwd=Path(sys.argv[1]), start_new_session=True)
+                                 stderr=subprocess.DEVNULL, text=True, cwd=Path(sys.argv[1]))
+        # 成果物はoracleと同じprocess groupで動かし、残存はrunnerがgroup単位で回収・検出する。
         stdout, _ = child.communicate(nonce + "\n", timeout=20)
     except subprocess.TimeoutExpired:
-        os.killpg(child.pid, signal.SIGKILL)
+        child.kill()
         child.wait()
         return ARTIFACT_TIMEOUT
-    finally:
-        try:
-            os.killpg(child.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError, NameError):
-            pass
     done = child
     lines = [ln for ln in stdout.splitlines() if ln.startswith(nonce + " ")]
     if done.returncode != 0 or len(lines) != 1:

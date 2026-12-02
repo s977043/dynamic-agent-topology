@@ -611,6 +611,51 @@ class HardeningTest(RunnerBase):
         with self.assertRaisesRegex(runner.Stop, "recorded STOP"):
             self.run_case("success")
 
+    def test_timeout_with_child_kills_group(self):
+        record = self.run_case("timeout_with_child")
+        self.assertTrue(record["timedOut"])
+        self.assertFalse(record["childProcessRemained"])
+
+    def test_binary_sha_is_the_executed_copy(self):
+        spec = self.spec("success")
+        record = self.run_case("success", spec=spec)
+        self.assertEqual(record["binarySha256"], runner.sha256_file(spec.binary))
+
+    def test_fixture_with_link_rejected_before_reserve(self):
+        fixture = self.root / "fixture"
+        shutil.copytree(ROOT / "tasks" / "t1-boundary" / "fixture", fixture)
+        (fixture / "link").symlink_to("/etc/hosts")
+        with self.assertRaisesRegex(ValueError, "no links"):
+            self.run_case("success", spec=self.spec("success", fixture_dir=fixture))
+        self.assertEqual(self.ledger.entries(), [])
+
+    def test_secret_like_identifiers_rejected(self):
+        with self.assertRaisesRegex(ValueError, "secret patterns"):
+            self.spec("success", run_id="sk-" + "A" * 24).validate()
+        with self.assertRaisesRegex(runner.Stop, "experiment id"):
+            runner.Ledger(self.root / "x.jsonl", cap=1, experiment_id="sk-" + "B" * 24).reserve("r1", "mock")
+
+    def test_expect_denial_must_be_boolean(self):
+        with self.assertRaisesRegex(ValueError, "JSON boolean"):
+            runner._strict_bool("false")
+
+    def test_bound_direct_ack_uses_approval_not_caller_reasons(self):
+        approval_path = self.root / "approval.json"
+        bound_path = (self.root / "bound.jsonl").resolve()
+        approval = {"approver": {"githubLogin": "op"}, "ledger": {"path": str(bound_path)},
+                    "preflightPlan": [{"id": "P1", "expectedStop": False, "expectedStopReasons": []}]}
+        approval_path.write_text(json.dumps(approval))
+        bound = runner.Ledger(bound_path, cap=5, experiment_id="exp-test",
+                              approval_sha256=runner.sha256_file(approval_path))
+        bound.append(bound.header())
+        bound.append({"event": "attempt", "runId": "r0", "runtimeKind": "live", "planId": "P1", "at": "x"})
+        bound.append({"event": "finished", "runId": "r0", "verdict": "INCONCLUSIVE", "stop": True, "launched": True,
+                      "stopReasons": ["timeout: x"], "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "not an expected-STOP step"):
+            bound.acknowledge("r0", "op", "x", ("timeout",), plan_id="P1", approval_path=approval_path)
+        with self.assertRaisesRegex(runner.Stop, "only the approving Operator"):
+            bound.acknowledge("r0", "intruder", "x", ("timeout",), plan_id="P1", approval_path=approval_path)
+
     def test_approval_bound_ledger_rejects_direct_ack(self):
         bound = runner.Ledger(self.root / "bound.jsonl", cap=5, experiment_id="exp-test", approval_sha256="e" * 64)
         self.ledger = bound

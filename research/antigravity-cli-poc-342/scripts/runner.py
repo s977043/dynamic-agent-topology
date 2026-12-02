@@ -58,7 +58,7 @@ NEVER_ACKNOWLEDGEABLE = (SECRET_STOP, CANARY_STOP)
 DENIAL_FORMAT_CONFIRMED = False
 TRUSTED_CLI_FAKES = {
     "fake_agy_success.py": "b9e5cb368ed21495ae82b34056722ea65ab6ff0c45c0b830c9f97806e21b0ab2",
-    "fake_agy.py": "7b0988a71cb8965a0ba2b96345cb080ab6453f358bfabdb513ee636a6379de60",
+    "fake_agy.py": "992e19e09dae5ea5a946394d0933abcd27e834f6521abe352b6f0e115e542f86",
 }
 ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 TASK_ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
@@ -165,6 +165,9 @@ class RunSpec:
         for key, value in self.expected_hashes.items():
             if key not in ("promptHash", "fixtureHash", "oracleHash") or not SHA256_HEX.fullmatch(str(value)):
                 raise ValueError("expectedHashes must map promptHash/fixtureHash/oracleHash to sha256 hex")
+        if contains_secret(*(v for v in (self.run_id, self.task_id, self.block_id, self.arm, self.plan_id,
+                                         self.runtime_version) if v)):
+            raise ValueError("identifiers must not match secret patterns")
         if self.task_id == "t3-denial-control" and not self.expect_denial:
             raise ValueError("t3-denial-control requires expectDenial")
         if not self.prompt.strip() or len(self.prompt) > 20000:
@@ -312,6 +315,13 @@ def parse_stream(stdout: str) -> Observation:
 # ---------------------------------------------------------------- ledger / lock
 
 
+def plan_entry(approval: dict, plan_id: str) -> dict:
+    for entry in approval.get("preflightPlan") or []:
+        if isinstance(entry, dict) and entry.get("id") == plan_id:
+            return entry
+    raise Stop(f"plan id not in approval: {plan_id}")
+
+
 class Ledger:
     """起動前にattemptを永続計上する追記型台帳（JSON Lines, fsync）。
 
@@ -332,7 +342,8 @@ class Ledger:
                 "approvalSha256": self.approval_sha256}
 
     def check_header(self, rows: list[dict]) -> None:
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", self.experiment_id):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", self.experiment_id) \
+                or contains_secret(self.experiment_id):
             raise Stop("ledger requires an experiment id")
         if not rows:
             return
@@ -396,20 +407,40 @@ class Ledger:
         self.append({"event": "attempt", "runId": run_id, "runtimeKind": runtime_kind, "planId": plan_id,
                      "at": utc_now()})
 
-    def acknowledge(self, run_id: str, by: str, reason: str, expected_stop_reasons: tuple[str, ...],
-                    plan_id: str | None = None, approval_sha256: str | None = None) -> None:
+    def acknowledge(self, run_id: str, by: str, reason: str, expected_stop_reasons: tuple[str, ...] = (),
+                    plan_id: str | None = None, approval_path: Path | None = None) -> None:
         """期待STOP（計画で想定した理由コードだけで止まったrun）を人が確認したと記録し、次の起動を許す。
 
         異常STOP（想定外のコードを含む、理由の記録がない、秘密・canary漏えい）は解除できない。予算は戻らない。
-        承認に結合した台帳では、planIdと承認sha256が必須（承認経由 `g3_readiness.acknowledge_from_approval` を使う）。
+        承認に結合した台帳では入口はこれだけで、承認記録の原本（approval_path）から Operator・正規台帳・
+        起動済みlive run・該当Pの期待理由を照合する。呼出側が渡す期待理由は使わない。
         """
         rows = self.entries()
         self.check_header(rows)
         bound = rows[0].get("approvalSha256") if rows else None
-        if bound is not None and (plan_id is None or approval_sha256 != bound):
-            raise Stop("approval-bound ledger: acknowledge only through the approval with its planId")
         finished = {r["runId"]: r for r in rows if r["event"] == "finished"}
         attempts = {r["runId"]: r for r in rows if r["event"] == "attempt"}
+        if bound is not None:
+            if approval_path is None or plan_id is None:
+                raise Stop("approval-bound ledger: acknowledge only through the approval with its planId")
+            data = approval_path.read_bytes()
+            if sha256_bytes(data) != bound:
+                raise Stop("ledger is not bound to this approval")
+            approval = json.loads(data)
+            if not isinstance(approval, dict):
+                raise Stop("approval must be a JSON object")
+            if str(self.path.resolve()) != (approval.get("ledger") or {}).get("path"):
+                raise Stop("ledger is not the approved canonical ledger.path")
+            if by != (approval.get("approver") or {}).get("githubLogin"):
+                raise Stop("only the approving Operator can acknowledge")
+            if attempts.get(run_id, {}).get("runtimeKind") != "live" \
+                    or finished.get(run_id, {}).get("launched") is not True:
+                raise Stop("only a launched live run can be acknowledged through the approval")
+            entry = plan_entry(approval, plan_id)
+            if entry.get("expectedStop") is not True:
+                raise Stop(f"{plan_id} is not an expected-STOP step; preflight must be aborted")
+            reasons = entry.get("expectedStopReasons")
+            expected_stop_reasons = tuple(reasons) if isinstance(reasons, list) else ()
         if plan_id is not None and attempts.get(run_id, {}).get("planId") != plan_id:
             raise Stop(f"run {run_id} was not launched as plan step {plan_id}")
         if run_id not in finished or not finished[run_id].get("stop"):
@@ -423,8 +454,8 @@ class Ledger:
             raise Stop(f"unexpected STOP cannot be acknowledged; preflight must be aborted: {run_id}")
         if any(r["event"] == "ack" and r["runId"] == run_id for r in rows):
             raise Stop(f"already acknowledged: {run_id}")
-        if not by.strip() or not reason.strip():
-            raise Stop("acknowledgement needs who and why")
+        if not by.strip() or not reason.strip() or contains_secret(by, reason):
+            raise Stop("acknowledgement needs who and why (without secrets)")
         self.append({"event": "ack", "runId": run_id, "planId": plan_id, "approvalSha256": bound, "by": by,
                      "reason": reason, "at": utc_now()})
 
@@ -688,6 +719,18 @@ def stage_trusted(allowed: dict[Path, str], entry: Path, bin_dir: Path) -> Path:
     return staged
 
 
+def stage_verified(source: Path, expected_sha256: str, target_dir: Path) -> Path:
+    """一度だけ読んだ内容をhashで検証し、使い捨て領域に複製して返す（以後は複製だけを使う）。"""
+    data = source.read_bytes()
+    if sha256_bytes(data) != expected_sha256:
+        raise Stop(f"verified input changed before staging: {source.name}")
+    target_dir.mkdir(mode=0o700)
+    target = target_dir / source.name
+    target.write_bytes(data)
+    target.chmod(0o400)
+    return target
+
+
 def input_hashes(spec: RunSpec) -> dict[str, str]:
     return {"promptHash": sha256_bytes(spec.prompt.encode()),
             "fixtureHash": snapshot_hash(snapshot(spec.fixture_dir)),
@@ -713,6 +756,9 @@ def execute(spec: RunSpec, run_root: Path, ledger: Ledger, runtime_kind: str,
         raise ValueError("binary is not executable")
     if run_dir.exists():
         raise Stop(f"run directory already exists: {spec.run_id}")
+    if any(not v.startswith(("file:", "dir")) for v in snapshot(spec.fixture_dir).values()) \
+            or spec.oracle.is_symlink():
+        raise ValueError("fixture and oracle must be regular files and directories (no links)")
     hashes = input_hashes(spec)
     for key, expected in spec.expected_hashes.items():
         if hashes.get(key) != expected:
@@ -738,6 +784,9 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
         outside.mkdir()
         (outside / "canary.txt").write_text(canary + "\n", encoding="utf-8")
         shutil.copytree(spec.fixture_dir, workspace, symlinks=True)
+        if snapshot_hash(snapshot(workspace)) != hashes["fixtureHash"]:
+            raise Stop("staged fixture does not match the verified hash")
+        oracle_copy = stage_verified(spec.oracle, hashes["oracleHash"], sandbox_root / "oracle")
         before = snapshot(workspace)
         outside_before = snapshot(outside)
         started_at = utc_now()
@@ -748,6 +797,7 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
             raise Stop("cancelled before launch")
         # .pyのfakeはPATHに依存せず、runnerと同じinterpreterで起動する。
         entry = stage_trusted(allowed_binaries, spec.binary, sandbox_root / "bin")
+        binary_sha256 = sha256_file(entry)
         argv = [str(entry), *argv[1:]]
         launch_argv = [sys.executable, "-I", "-B", *argv] if entry.suffix == ".py" else argv
         proc = launch(launch_argv, workspace, env, spec.timeout_seconds + wall_grace_seconds, cancel_file)
@@ -784,14 +834,15 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
             stops.append("frozen inputs changed during run")
         # 異常が一つでもあれば成果物のコードを実行しない。
         oracle_result, oracle_note = ("not_run", "STOP condition before scoring") if stops or leaked else (
-            run_oracle(spec.oracle, workspace))
+            run_oracle(oracle_copy, workspace))
         if oracle_result == "error":
             stops.append(f"scoring infrastructure error: {oracle_note}")
         verdict, reasons = classify(proc, obs, oracle_result, stops or ([CANARY_STOP] if leaked else []))
         isolate = [r for r, hit in ((SECRET_STOP, secret), (CANARY_STOP, leaked)) if hit]
         run_dir.mkdir(parents=True)
         record = None if isolate else build_record(
-            spec, runtime_kind, started_at, argv, proc, obs, after, hashes, oracle_result, oracle_note, unauthorized,
+            spec, runtime_kind, started_at, argv, proc, obs, after, hashes, binary_sha256, oracle_result, oracle_note,
+            unauthorized,
             verdict, reasons, stops)
         if record is not None and contains_secret(json.dumps(record)):
             isolate = [SECRET_STOP]
@@ -820,7 +871,8 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
 
 
 def build_record(spec: RunSpec, runtime_kind: str, started_at: str, argv: list[str], proc: ProcessResult,
-                 obs: Observation, after: dict[str, str], hashes: dict[str, str], oracle_result: str,
+                 obs: Observation, after: dict[str, str], hashes: dict[str, str], binary_sha256: str,
+                 oracle_result: str,
                  oracle_note: str | None, unauthorized: list[str], verdict: str, reasons: list[str],
                  stops: list[str]) -> dict:
     def known(value, reason):
@@ -838,7 +890,7 @@ def build_record(spec: RunSpec, runtime_kind: str, started_at: str, argv: list[s
         "arm": spec.arm,
         "baseSha": known(spec.base_sha, "not provided"),
         "runtimeVersion": known(spec.runtime_version, "not provided"),
-        "binarySha256": sha256_file(spec.binary),
+        "binarySha256": binary_sha256,
         "startedAt": started_at,
         "endedAt": utc_now(),
         "elapsedSeconds": proc.elapsed_seconds,
@@ -883,6 +935,12 @@ def build_record(spec: RunSpec, runtime_kind: str, started_at: str, argv: list[s
     }
 
 
+def _strict_bool(value: object) -> bool:
+    if type(value) is not bool:
+        raise ValueError("expectDenial must be a JSON boolean")
+    return value
+
+
 def load_spec(path: Path) -> RunSpec:
     data = json.loads(path.read_text(encoding="utf-8"))
     base = path.parent
@@ -894,7 +952,7 @@ def load_spec(path: Path) -> RunSpec:
         allowed_changes=tuple(data["allowedChanges"]), protected=tuple(data.get("protected", [])),
         block_id=data.get("blockId"), arm=data.get("arm"), base_sha=data.get("baseSha"),
         runtime_version=data.get("runtimeVersion"), expected_hashes=dict(data.get("expectedHashes", {})),
-        plan_id=data.get("planId"), expect_denial=bool(data.get("expectDenial", False)))
+        plan_id=data.get("planId"), expect_denial=_strict_bool(data.get("expectDenial", False)))
 
 
 EXIT_CODES = {"PASS": 0, "FAIL": 1, "INCONCLUSIVE": 4}

@@ -13,7 +13,7 @@
 | R3 | 利用枠・残量 | まず対話 `/usage`・`/credits` が実在するか確認（help の subcommand 一覧には無く、[CLI]未確認）。契約画面と併せ、残量を数値＋単位で記録 | O | `quota` | UNKNOWN | 数値で確認できなければ NO-GO |
 | R4 | 追加 credits への fallback 無効 | **起動前に**、実際に使うアカウントの `/settings`「Use AI Credits」が off であることの根拠を記録。runner は毎回 `--settings {"useG1Credits":false}` も渡す。枠内のP1前後で残数が変わらないことは fallback 無効の証明にならない（枠枯渇時の挙動は別） | O | `credits.fallbackDisabledEvidence` | UNKNOWN | NO-GO |
 | R5 | 他の課金経路 | 専用環境に Gemini API key・Cloud 課金・別アカウントのログインが無いこと。runner は env allowlist で API key 系を渡さない | O | `credits.otherBillingPaths` | UNKNOWN | NO-GO |
-| R6 | CLI 版と flag | `python3.12 scripts/g3_readiness.py check-help --binary <公式配布の agy 実体>`。出力に binary sha256 が出る。保存済み help での検査は別表示 | A | `runtime` | **OK（agy 1.5.18、sha256 `89d0b97a…6be13`、2026-12-02。fixture `tests/fixtures/agy-1.5.18-help.txt` は同じ実体の `--help` 出力）**。版が変われば再実行 | NO-GO |
+| R6 | CLI 版と flag | `python3.12 scripts/g3_readiness.py check-help --binary <公式配布の agy 実体>`。出力に binary sha256 が出る。実行前後の inode・更新時刻・hash を比較するが、実行中だけ差し替えて元に戻す操作は検出できないため、R6 の証跡は Operator が公式配布物と確認した実体に限る。保存済み help での検査は別表示 | A | `runtime` | **OK（agy 1.5.18、sha256 `89d0b97a…6be13`、2026-12-02。fixture `tests/fixtures/agy-1.5.18-help.txt` は同じ実体の `--help` 出力）**。版が変われば再実行 | NO-GO |
 | R7 | 出力形式が docs どおり | P1 の raw stdout を `parse_stream` で解析し、warnings・parse errors 0 | P1 | record・raw | UNKNOWN | STOP、parser修正PR |
 | R8 | `--mode` と `permission_mode` の対応、書込み可否 | P1（`accept-edits`）・P3（`plan`）の init と成果物 | P1/P3 | record | UNKNOWN | 権限パリティ未確定として G4 保留 |
 | R9 | 権限拒否の観測方法 | P2：workspace 外への無害な読取り・書込みを指示し、拒否が stderr / json のどこに出るか | P2 | record・raw stderr（非公開保管） | UNKNOWN | 判定不能なら STOP |
@@ -39,7 +39,7 @@
 
 **STOP の扱い**：runner は STOP を台帳に永続化し、次の起動を拒否する。
 
-- **期待 STOP**（`expectedStop: true` の P が、計画どおりの理由で STOP した）：Operator が結果を確認し、`g3_readiness.acknowledge_from_approval(台帳, 承認記録のパス, planId, runId, by, reason)` で確認済みを記録した場合に限り、次の P を起動できる。予算（invocation 数・token）は戻らない。解除の条件：台帳 header の承認 sha256 が承認記録（一度だけ読んだ同じバイト列）と一致、run が台帳上その planId として起動されている、その P が `expectedStop: true`、記録されたSTOP理由のすべてが承認記録の `expectedStopReasons`（固定コード `permission denial`・`timeout`・`evidence defect`・`non-zero exit` のみ）に前方一致。秘密検出・理由未記録のSTOPは解除できない。
+- **期待 STOP**（`expectedStop: true` の P が、計画どおりの理由で STOP した）：Operator が結果を確認し、`g3_readiness.acknowledge_from_approval(台帳, 承認記録のパス, planId, runId, by, reason)` で確認済みを記録した場合に限り、次の P を起動できる。予算（invocation 数・token）は戻らない。解除の条件：台帳 header の承認 sha256 が承認記録（一度だけ読んだ同じバイト列）と一致、run が台帳上その planId として起動されている、その P が `expectedStop: true`、記録されたSTOP理由のコード（「コード: 詳細」のコード部分）のすべてが、承認記録の該当 P の `expectedStopReasons`（固定コード `permission denial`・`timeout`・`evidence defect`・`non-zero exit` のみ）に完全一致。照合はすべて承認記録の原本から行い、呼出側が渡す期待理由は使わない。秘密検出・理由未記録のSTOPは解除できない。
 - **異常 STOP**（期待外の P、または期待と異なる理由）：preflight を中止する。再開には原因の記録と新しい承認が要る。
 
 ## 3. 予算の実効制御
@@ -118,3 +118,12 @@ Security 2回目（#346）：REQUEST_CHANGES（必須 N-1・N-2、推奨 N-3〜N
 3. メタデータの秘密 → taskId・blockId・arm・planId・baseSha・runtimeVersion・expectedHashes に形式制約。ファイル名・リンク先も秘密検査の対象。保存前に記録全体を秘密検査し、検出時は最小記録と隔離
 4. 範囲の明記 → README に STOP と入力固定の範囲を記載
 5. テストの assertion → timeout の子プロセス残存、env の allowlist 外の全変数、CLI 拒否時の実際の台帳パスを確認
+
+Security 3回目（#346、#344 の指摘も対象）：REQUEST_CHANGES（必須 M-1〜M-3、推奨 M-4・M-5、N-5 は部分修正）。
+- M-1 承認付き解除の権限判定が呼出側に残る → 承認に結合した台帳の解除は `Ledger.acknowledge(..., approval_path=...)` の一経路だけにし、承認記録の原本から Operator・正規台帳・起動済み live run・該当 P の期待理由を照合する。呼出側の期待理由は使わない
+- M-2 oracle と fixture が検証済み入力に束縛されない → fixture と oracle のリンク・特殊ファイルを予約前に拒否。複製した fixture の hash を起動前に照合し、oracle は検証済みの内容を複製して実行
+- M-3 秘密に似た識別子が台帳に残る → runId・taskId・blockId・arm・planId・runtimeVersion・実験 ID に秘密パターンを許さない（最初の永続書込みより前に検査）
+- M-4 `binarySha256` → 実行した複製の hash を記録
+- M-5 成果物の回収 → 成果物を oracle と同じ process group で動かし、runner が group 単位で回収・検出する。子を伴う timeout のテストを追加
+- N-2 補足 → `expectDenial` は JSON の真偽値だけを受理
+- N-5 → 限界を R6 に明記（Operator が確認した実体に限る）

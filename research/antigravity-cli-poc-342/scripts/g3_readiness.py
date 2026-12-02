@@ -215,13 +215,6 @@ def _validate_plan(plan: object, cap: object, inputs: object) -> list[str]:
     return p
 
 
-def _plan_entry(approval: dict, plan_id: str) -> dict:
-    for entry in approval.get("preflightPlan") or []:
-        if isinstance(entry, dict) and entry.get("id") == plan_id:
-            return entry
-    raise runner.Stop(f"plan id not in approval: {plan_id}")
-
-
 def load_approval(path: Path) -> tuple[dict, str]:
     """承認記録を一度だけ読み、同じバイト列からJSONとsha256を得る。"""
     data = path.read_bytes()
@@ -230,24 +223,8 @@ def load_approval(path: Path) -> tuple[dict, str]:
 
 def acknowledge_from_approval(ledger: runner.Ledger, approval_path: Path, plan_id: str, run_id: str, by: str,
                               reason: str) -> None:
-    """承認記録の該当Pの expectedStopReasons（固定コードのみ）で、そのPとして起動したrunの期待STOPを確認済みにする。"""
-    approval, approval_sha256 = load_approval(approval_path)
-    rows = ledger.entries()
-    if not rows or rows[0].get("approvalSha256") != approval_sha256:
-        raise runner.Stop("ledger is not bound to this approval")
-    if str(ledger.path.resolve()) != (approval.get("ledger") or {}).get("path"):
-        raise runner.Stop("ledger is not the approved canonical ledger.path")
-    if by != (approval.get("approver") or {}).get("githubLogin"):
-        raise runner.Stop("only the approving Operator can acknowledge")
-    attempt = next((r for r in rows if r["event"] == "attempt" and r.get("runId") == run_id), {})
-    finished = next((r for r in rows if r["event"] == "finished" and r.get("runId") == run_id), {})
-    if attempt.get("runtimeKind") != "live" or finished.get("launched") is not True:
-        raise runner.Stop("only a launched live run can be acknowledged through the approval")
-    entry = _plan_entry(approval, plan_id)
-    if entry.get("expectedStop") is not True:
-        raise runner.Stop(f"{plan_id} is not an expected-STOP step; preflight must be aborted")
-    ledger.acknowledge(run_id, by, reason, tuple(entry.get("expectedStopReasons") or ()), plan_id=plan_id,
-                       approval_sha256=approval_sha256)
+    """承認経由の期待STOPの確認。照合はすべて `Ledger.acknowledge` の承認付き経路で行う（入口は一つ）。"""
+    ledger.acknowledge(run_id, by, reason, plan_id=plan_id, approval_path=approval_path)
 
 
 LIVE_RESULT_FIELDS = ("runId", "planId", "launchedBy", "approvalSha256", "creditsBefore", "creditsAfter",
@@ -267,7 +244,7 @@ def validate_live_result(result: dict, *, approval: dict, approval_sha256: str, 
     if result["launchedBy"] != (approval.get("approver") or {}).get("githubLogin"):
         p.append("launchedBy must be the approving Operator")
     try:
-        _plan_entry(approval, result["planId"])
+        runner.plan_entry(approval, result["planId"])
     except runner.Stop:
         p.append("planId not in approval")
     attempt = next((r for r in ledger_rows if r.get("event") == "attempt" and r.get("runId") == result["runId"]), None)

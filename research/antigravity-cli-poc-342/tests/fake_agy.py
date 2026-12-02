@@ -72,6 +72,10 @@ def main() -> int:
         init(); print("tool write_file: permission denied", file=sys.stderr); result(denied_actions=["write_file"])
     elif scenario == "always_proceed":
         init(mode="always-proceed"); write_fix(); result()
+    elif scenario == "timeout_with_child":
+        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        init(); time.sleep(60)
     elif scenario in ("timeout", "cancel"):
         init(); time.sleep(60)
     elif scenario == "orphan":

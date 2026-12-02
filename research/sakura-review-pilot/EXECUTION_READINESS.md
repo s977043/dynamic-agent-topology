@@ -78,9 +78,19 @@ read -rs 'SAKURA_AI_TOKEN?SAKURA_AI_TOKEN: '
 export SAKURA_AI_TOKEN
 ```
 
-`zsh -f` は本人の設定（履歴共有・xtrace・プラグイン）を読み込まない。トークンはペーストで入力し、コマンド引数・ファイル・`.env`・クリップボード管理ツールに残さない。`set -x`、`env`、`printenv` を実行しない。このシェルでは下記の `execute-live` だけを実行し、終了後は `unset SAKURA_AI_TOKEN` してから `exit` でシェルごと閉じる。トークンを他のシェル・IDE・Agentセッションに渡さない。
+`zsh -f` は本人の設定（履歴共有・xtrace・プラグイン）を読み込まない。トークンはペーストで入力し、コマンド引数・ファイル・`.env`・クリップボード管理ツールに残さない。`set -x`、`env`、`printenv` を実行しない。このシェルでは下記の `readiness` と `execute-live` だけを実行し（readinessはトークンを読まない）、終了後は `unset SAKURA_AI_TOKEN` してから `exit` でシェルごと閉じる。トークンを他のシェル・IDE・Agentセッションに渡さない。
 
 ### 4. G3: preflight → train
+
+手順3のシェルで、reviewed headをcheckoutしたリポジトリのルートへ移動し、`python3.12` が使えることを確かめる（`zsh -f` は `.zshrc` を読まないため、PATHに無い場合は絶対パスで指定する）。
+
+```bash
+cd /absolute/path/to/dynamic-agent-topology
+```
+
+```bash
+command -v python3.12
+```
 
 各段階の前に同じ承認でreadinessを通す。`--stage` の既定値はpreflightなので、段階は常に明示する。
 
@@ -121,13 +131,14 @@ Train全件の正常終了、Train判断と採否・負担基準の承認を得�
   "allowedStages": ["test"],
   "stageLimits": {"test": 108},
   "maxTotalAttempts": 132,
+  "attemptsAtQuotaCheck": 24,
   "trainReviewRef": "<Train判断の記録の参照>",
   "burdenRuleRef": "<採否・負担基準の承認記録の参照>",
   "g3ApprovalRef": "<Trainの最後の送信を行ったG3承認のapprovalRef>"
 }
 ```
 
-`maxTotalAttempts` は累積上限（preflight 6 + Train 18 + Test 108 = 132、200以下）。
+`maxTotalAttempts` は累積上限（preflight 6 + Train 18 + Test 108 = 132、200以下）。`attemptsAtQuotaCheck` は0ではなく、残量確認時点の台帳の累積attempt数（G3完走後は24。手順2の3と同じ求め方で確かめる）。0のままだと台帳の消費と一致せず `STOP` する。
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.py readiness --ledger /absolute/operator-owned/sakura/sakura.sqlite --approval /absolute/operator-owned/sakura/g5-approval.json --stage test

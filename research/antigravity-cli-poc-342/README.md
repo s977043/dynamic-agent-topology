@@ -4,6 +4,7 @@
 
 - 計画・G0/G1確認・公式仕様との照合・レビュー記録：[PLAN.md](PLAN.md)
 - T0 Runtime比較（G4候補）の事前登録案：[protocol.json](protocol.json)
+- G3 readiness（UNKNOWN解消チェックリスト、preflight計画、予算制御、Operator承認記録の形式）：[G3_READINESS.md](G3_READINESS.md)、`scripts/g3_readiness.py`、`approval.template.json`
 
 ## 構成
 
@@ -11,7 +12,7 @@
 | --- | --- |
 | `scripts/runner.py` | 1 task = 1 invocation の最小runner。固定argv（追加引数なし）・`shell=False`・使い捨てtmp workspace・env allowlist・timeout/cancel・process group停止・公式形式のNDJSON解析・terminal status判定・別processの独立oracle・台帳（起動前計上、cap、token cap、retry 0、in-flight検出、STOP永続化）・lock・秘密scan・許可外変更/保護入力/外部canaryの検出 |
 | `tests/fake_agy.py` | 公式docsの `stream-json` 例（`{"event":…, <kind>:{…}}`）に合わせた **偽CLI**。実CLIの挙動の証拠ではない |
-| `tests/test_offline.py` | Mockによる正常系・異常系57件（公式docsのサンプル行の解析を含む） |
+| `tests/test_offline.py` | Mockによる正常系・異常系66件（公式docsのサンプル行の解析を含む） |
 | `tasks/t*/` | 公開合成fixture（初期コード・可視テスト・prompt） |
 | `oracles/` | 採点用の隠しoracle。workspaceにコピーしない |
 
@@ -19,7 +20,10 @@
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3.12 research/antigravity-cli-poc-342/tests/test_offline.py
+PYTHONDONTWRITEBYTECODE=1 python3.12 research/antigravity-cli-poc-342/tests/test_g3_readiness.py
 ```
+
+台帳は1行目のheaderで実験ID・cap・token capを固定する（CLIは `--experiment-id` 必須）。
 
 CIへは配線しない（`spec-lint.yml` の変更は規則変更PRになるため）。このバージョンはlive起動を持たない。`execute()` は `runtimeKind=mock` と呼出側が列挙したfakeだけを受け付け、CLI入口は `tests/fake_agy_success.py`（runnerと同じinterpreterで起動）と同梱task/oracle以外を `STOP` で拒否する。異常が1つでもあれば成果物コードを採点しない（oracle=`not_run`）。live対応は G3 承認後に別PRで、承認・実行構成・実験単位の台帳を束ねて追加する。
 

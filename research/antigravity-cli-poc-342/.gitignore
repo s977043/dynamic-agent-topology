@@ -4,3 +4,5 @@ runs/
 *.lock
 .env*
 quarantine/
+approval.json
+approval-*.json

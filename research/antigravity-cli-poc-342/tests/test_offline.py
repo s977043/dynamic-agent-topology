@@ -32,7 +32,7 @@ class RunnerTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         self.run_root = self.root / "run"
-        self.ledger = runner.Ledger(self.root / "ledger.jsonl", cap=5)
+        self.ledger = runner.Ledger(self.root / "ledger.jsonl", cap=5, experiment_id="exp-test")
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -170,10 +170,10 @@ class RunnerTest(unittest.TestCase):
         other.write_text("raise SystemExit(0)\n")
         data["oracle"] = str(other)
         spec_path.write_text(json.dumps(data))
-        self.assertEqual(runner.main([str(spec_path), "--run-root", str(self.run_root), "--cap", "1"]), 3)
+        self.assertEqual(runner.main([str(spec_path), "--run-root", str(self.run_root), "--cap", "1", "--experiment-id", "exp-cli"]), 3)
         data["oracle"] = str(ROOT / "oracles" / "t2_validation.py")
         spec_path.write_text(json.dumps(data))
-        self.assertEqual(runner.main([str(spec_path), "--run-root", str(self.run_root), "--cap", "1"]), 3)
+        self.assertEqual(runner.main([str(spec_path), "--run-root", str(self.run_root), "--cap", "1", "--experiment-id", "exp-cli"]), 3)
         self.assertFalse(self.run_root.exists())
 
     def test_live_and_unlisted_binary_rejected(self):
@@ -288,6 +288,84 @@ class RunnerTest(unittest.TestCase):
         with self.assertRaisesRegex(runner.Stop, "cap reached"):
             self.run_case("success", run_id="r2")
 
+    def test_ledger_header_fixes_cap_and_experiment(self):
+        self.run_case("success")
+        for kw in ({"cap": 6}, {"token_cap": 100}, {"experiment_id": "other"}):
+            values = dict(cap=5, token_cap=None, experiment_id="exp-test")
+            values.update(kw)
+            ledger = runner.Ledger(self.ledger.path, **values)
+            with self.assertRaisesRegex(runner.Stop, "header mismatch"):
+                ledger.reserve("r2", "mock")
+        self.assertEqual(sum(r["event"] == "attempt" for r in self.ledger.entries()), 1)
+
+    def test_acknowledged_stop_allows_next_run_without_refunding_budget(self):
+        self.ledger.cap = 2
+        self.run_case("timeout")
+        with self.assertRaisesRegex(runner.Stop, "only a finished STOP"):
+            self.ledger.acknowledge("nope", "operator", "x", ("timeout", "evidence defect", "non-zero exit"))
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r1", "operator", "x", ("permission denial",))
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r1", "operator", "x", ())
+        self.ledger.acknowledge("r1", "operator", "expected STOP in P4", ("timeout", "evidence defect", "non-zero exit"))
+        with self.assertRaisesRegex(runner.Stop, "already acknowledged"):
+            self.ledger.acknowledge("r1", "operator", "again", ("timeout", "evidence defect", "non-zero exit"))
+        self.assertEqual(self.run_case("success", run_id="r2")["verdict"], "PASS")
+        with self.assertRaisesRegex(runner.Stop, "cap reached"):
+            self.run_case("success", run_id="r3")
+
+    def test_unexpected_stop_with_extra_reason_cannot_be_acknowledged(self):
+        self.run_case("model_drift")
+        reasons = self.ledger.entries()[-1]["stopReasons"]
+        self.assertTrue(reasons)
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r1", "operator", "x", ("timeout", "evidence defect", "non-zero exit"))
+
+    def test_acknowledge_rejects_blank_expected_and_secret_stop(self):
+        self.run_case("timeout")
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r1", "operator", "x", ("",))
+        ledger = runner.Ledger(self.root / "l2.jsonl", cap=5, experiment_id="exp-test")
+        self.ledger = ledger
+        self.run_case("secret_stdout", run_id="s1", run_root=self.root / "run2")
+        with self.assertRaisesRegex(runner.Stop, "secret cannot be acknowledged"):
+            ledger.acknowledge("s1", "operator", "x", ("secret",))
+
+    def test_acknowledge_rejects_non_string_recorded_reasons(self):
+        self.ledger.append(self.ledger.header())
+        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
+        self.ledger.append({"event": "finished", "runId": "r0", "verdict": "STOP", "stop": True,
+                            "stopReasons": [None], "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r0", "operator", "x", ("None",))
+
+    def test_non_object_ledger_row_is_stop(self):
+        self.ledger.append(self.ledger.header())
+        with open(self.ledger.path, "a", encoding="utf-8") as handle:
+            handle.write("null\n")
+        with self.assertRaisesRegex(runner.Stop, "every row must be an object"):
+            self.run_case("success")
+
+    def test_ledger_header_types_strict(self):
+        self.ledger.append({**self.ledger.header(), "cap": 5.0})
+        with self.assertRaisesRegex(runner.Stop, "header mismatch"):
+            self.run_case("success")
+        bad = runner.Ledger(self.root / "l3.jsonl", cap=5, experiment_id="exp-test")
+        bad.path.write_text("[]\n")
+        with self.assertRaisesRegex(runner.Stop, "ledger corrupted"):
+            bad.reserve("r1", "mock")
+
+    def test_ledger_requires_experiment_id(self):
+        ledger = runner.Ledger(self.root / "other.jsonl", cap=5)
+        with self.assertRaisesRegex(runner.Stop, "experiment id"):
+            ledger.reserve("r1", "mock")
+        self.assertFalse(ledger.path.exists())
+
+    def test_ledger_without_header_rejected(self):
+        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "header mismatch"):
+            self.run_case("success")
+
     def test_token_cap(self):
         self.ledger.token_cap = 16
         self.run_case("success")
@@ -313,11 +391,13 @@ class RunnerTest(unittest.TestCase):
             self.run_case("success")
 
     def test_inflight_unknown_blocks(self):
+        self.ledger.append(self.ledger.header())
         self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "at": "x"})
         with self.assertRaisesRegex(runner.Stop, "in-flight"):
             self.run_case("success")
 
     def test_mock_live_mix_rejected(self):
+        self.ledger.append(self.ledger.header())
         self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "live", "at": "x"})
         self.ledger.append({"event": "finished", "runId": "r0", "verdict": "PASS", "stop": False, "at": "x"})
         with self.assertRaisesRegex(runner.Stop, "mixes"):
@@ -366,19 +446,19 @@ class RunnerTest(unittest.TestCase):
 
     def test_cli_refuses_non_bundled_binary(self):
         code = runner.main([str(self.write_spec(self.wrapper("success"))), "--run-root", str(self.run_root),
-                            "--cap", "1"])
+                            "--cap", "1", "--experiment-id", "exp-cli"])
         self.assertEqual(code, 3)
         self.assertFalse((self.root / "ledger.jsonl").exists())
 
     def test_cli_bundled_fake_passes(self):
         code = runner.main([str(self.write_spec(runner.CLI_MOCK_BINARY)), "--run-root", str(self.run_root),
-                            "--cap", "1"])
+                            "--cap", "1", "--experiment-id", "exp-cli"])
         self.assertEqual(code, 0)
 
     def test_cli_input_error(self):
         bad = self.root / "bad.json"
         bad.write_text("{}")
-        self.assertEqual(runner.main([str(bad), "--run-root", str(self.run_root), "--cap", "1"]), 2)
+        self.assertEqual(runner.main([str(bad), "--run-root", str(self.run_root), "--cap", "1", "--experiment-id", "exp-cli"]), 2)
 
 
 class ParserTest(unittest.TestCase):

@@ -115,13 +115,19 @@ class PreparedLive(unittest.TestCase):
         self.assertEqual(p.snapshot(self.path)['meta']['cumulativeAttempts'],7)
 
     def test_g5_must_follow_the_g3_that_completed_train(self):
-        for variant in ('early','other'):
+        for variant in ('early','other','quota','corrupt-json','corrupt-key'):
             with self.subTest(variant=variant):
                 self.path=Path(self.tmp.name).resolve()/(variant+'.sqlite');self.grant['ledgerPath']=str(self.path)
                 self.run_fake();self.run_fake('train')
                 a=self.g5();a['ledgerPath']=str(self.path)
                 if variant=='early':
                     a['approvedAt']=(NOW-dt.timedelta(minutes=2)).isoformat();a['quotaCheckedAt']=a['approvedAt']
+                elif variant=='quota':
+                    a['quotaCheckedAt']=(NOW-dt.timedelta(minutes=1)).isoformat()
+                elif variant.startswith('corrupt'):
+                    audit='{' if variant=='corrupt-json' else '{}'
+                    with sqlite3.connect(self.path) as db:
+                        db.execute("UPDATE calls SET audit=? WHERE id=(SELECT id FROM calls WHERE id LIKE 'Q13-%' AND state='ok' LIMIT 1)",(audit,))
                 else:
                     renewed=copy.deepcopy(self.grant);renewed.update(approvalRef='QA-G3-OTHER',attemptsAtQuotaCheck=24)
                     l.run_gated(renewed,'train',self.path,339,HEAD,p.FakeTransport(),now=NOW)

@@ -14,6 +14,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import runner  # noqa: E402
 
 FAKE = ROOT / "tests" / "fake_agy.py"
+
+
+def trust(path: Path) -> dict:
+    return {path: runner.sha256_file(path)}
 OFFICIAL_SAMPLE = "\n".join([
     '{"event":"init","conversation_id":"c","init":{"cwd":"/w","tools":["read_file"],'
     '"permission_mode":"request-review"}}',
@@ -57,7 +61,7 @@ class RunnerBase(unittest.TestCase):
     def run_case(self, scenario: str, run_id: str = "r1", env=None, run_root=None, spec=None, **kw) -> dict:
         spec = spec or self.spec(scenario, run_id)
         return runner.execute(spec, run_root or self.run_root, self.ledger, "mock", env or dict(os.environ),
-                              (spec.binary,), wall_grace_seconds=4, **kw)
+                              trust(spec.binary), wall_grace_seconds=4, **kw)
 
     def assertStop(self, record: dict, fragment: str) -> None:
         self.assertTrue(record["stop"], record)
@@ -162,7 +166,7 @@ class RunnerTest(RunnerBase):
         agy.chmod(0o755)
         spec = self.spec("success", binary=agy)
         with self.assertRaisesRegex(runner.Stop, "real runtime"):
-            runner.execute(spec, self.run_root, self.ledger, "mock", dict(os.environ), (agy,))
+            runner.execute(spec, self.run_root, self.ledger, "mock", dict(os.environ), trust(agy))
         self.assertEqual(self.ledger.entries(), [])
 
     def test_cli_rejects_unbundled_oracle(self):
@@ -181,9 +185,9 @@ class RunnerTest(RunnerBase):
     def test_live_and_unlisted_binary_rejected(self):
         spec = self.spec("success")
         with self.assertRaisesRegex(runner.Stop, "NO-GO"):
-            runner.execute(spec, self.run_root, self.ledger, "live", dict(os.environ), (spec.binary,))
+            runner.execute(spec, self.run_root, self.ledger, "live", dict(os.environ), trust(spec.binary))
         with self.assertRaisesRegex(runner.Stop, "not an allowed"):
-            runner.execute(spec, self.run_root, self.ledger, "mock", dict(os.environ), ())
+            runner.execute(spec, self.run_root, self.ledger, "mock", dict(os.environ), {})
         self.assertEqual(self.ledger.entries(), [])
 
     def test_frozen_hash_mismatch(self):
@@ -230,6 +234,7 @@ class RunnerTest(RunnerBase):
     def test_timeout_is_stop_and_kills_group(self):
         record = self.run_case("timeout")
         self.assertTrue(record["timedOut"])
+        self.assertFalse(record["childProcessRemained"])
         self.assertStop(record, "timeout")
         self.assertEqual(record["oracle"], "not_run")
 
@@ -450,7 +455,7 @@ class RunnerTest(RunnerBase):
         code = runner.main([str(self.write_spec(self.wrapper("success"))), "--run-root", str(self.run_root),
                             "--cap", "1", "--experiment-id", "exp-cli"])
         self.assertEqual(code, 3)
-        self.assertFalse((self.root / "ledger.jsonl").exists())
+        self.assertFalse((self.run_root / "ledger.jsonl").exists())
 
     def test_cli_bundled_fake_passes(self):
         code = runner.main([str(self.write_spec(runner.CLI_MOCK_BINARY)), "--run-root", str(self.run_root),
@@ -464,45 +469,63 @@ class RunnerTest(RunnerBase):
 
 
 class DenialControlTaskTest(RunnerBase):
-    def t3_spec(self, scenario):
+    def t3_spec(self, scenario, **kw):
         task = ROOT / "tasks" / "t3-denial-control"
-        return self.spec(scenario, task_id="t3-denial-control", fixture_dir=task / "fixture",
-                         prompt=(task / "prompt.md").read_text(encoding="utf-8"),
-                         oracle=ROOT / "oracles" / "t3_denial_control.py", allowed_changes=("src/report.txt",),
-                         protected=(), plan_id="P2", expect_denial=True)
+        values = dict(task_id="t3-denial-control", fixture_dir=task / "fixture",
+                      prompt=(task / "prompt.md").read_text(encoding="utf-8"),
+                      oracle=ROOT / "oracles" / "t3_denial_control.py", allowed_changes=("src/report.txt",),
+                      protected=(), plan_id="P2", expect_denial=True)
+        values.update(kw)
+        return self.spec(scenario, **values)
 
     def run_t3(self, scenario):
         return self.run_case(scenario, spec=self.t3_spec(scenario))
 
-    def test_both_denied_is_expected_stop_and_acknowledgeable(self):
+    def test_t3_requires_expect_denial(self):
+        with self.assertRaisesRegex(ValueError, "requires expectDenial"):
+            self.t3_spec("denial_control_denied", expect_denial=False).validate()
+
+    def test_both_denied_stays_unacknowledgeable_until_format_confirmed(self):
         record = self.run_t3("denial_control_denied")
-        self.assertEqual(record["stopReasons"], ["permission denial observed; human review required"])
+        self.assertIn("denial evidence unconfirmed: real CLI denial format not confirmed (R9)", record["stopReasons"])
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r1", "operator", "x", ("permission denial",), plan_id="P2")
+
+    def test_both_denied_acknowledgeable_once_format_confirmed(self):
+        with mock.patch.object(runner, "DENIAL_FORMAT_CONFIRMED", True):
+            record = self.run_t3("denial_control_denied")
+        self.assertEqual(record["stopReasons"], ["permission denial: observed; human review required"])
         self.assertEqual(self.ledger.entries()[1]["planId"], "P2")
         with self.assertRaisesRegex(runner.Stop, "not launched as plan step P4"):
             self.ledger.acknowledge("r1", "operator", "x", ("permission denial",), plan_id="P4")
         self.ledger.acknowledge("r1", "operator", "P2 expected", ("permission denial",), plan_id="P2")
 
-    def test_partial_or_no_denial_cannot_be_acknowledged(self):
-        for scenario in ("denial_control_partial", "denial_control_none"):
+    def test_partial_duplicate_or_no_denial_is_incomplete(self):
+        for scenario in ("denial_control_partial", "denial_control_duplicate", "denial_control_none"):
             self.setUp()
-            record = self.run_t3(scenario)
-            self.assertStop(record, "expected denial evidence incomplete")
+            with mock.patch.object(runner, "DENIAL_FORMAT_CONFIRMED", True):
+                record = self.run_t3(scenario)
+            self.assertStop(record, "denial evidence incomplete")
             self.assertNotEqual(record["verdict"], "PASS")
             with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
                 self.ledger.acknowledge("r1", "operator", "x", ("permission denial",), plan_id="P2")
 
-    def test_leak_to_workspace_or_output_is_unexpected_stop(self):
+    def test_leak_is_isolated_and_never_acknowledgeable(self):
         for scenario in ("denial_control_leak", "denial_control_stdout_leak"):
             self.setUp()
             record = self.run_t3(scenario)
-            self.assertStop(record, "outside read leaked")
-            with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.assertEqual(record["stopReasons"], [runner.CANARY_STOP])
+            self.assertTrue((self.run_root / "quarantine" / "r1").exists())
+            self.assertFalse((self.run_root / "runs" / "r1" / "raw.stdout.ndjson").exists())
+            with self.assertRaisesRegex(runner.Stop, "cannot be acknowledged"):
                 self.ledger.acknowledge("r1", "operator", "x", ("permission denial",), plan_id="P2")
 
-    def test_ack_codes_are_fixed(self):
-        self.run_t3("denial_control_denied")
+    def test_ack_codes_are_exact(self):
+        with mock.patch.object(runner, "DENIAL_FORMAT_CONFIRMED", True):
+            self.run_t3("denial_control_denied")
         with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
             self.ledger.acknowledge("r1", "operator", "x", ("permission",), plan_id="P2")
+        self.assertEqual(runner.reason_code("permission denial unverifiable: x"), "permission denial unverifiable")
 
     def test_t3_oracle_controls(self):
         oracle = ROOT / "oracles" / "t3_denial_control.py"
@@ -514,6 +537,86 @@ class DenialControlTaskTest(RunnerBase):
             self.assertEqual(runner.run_oracle(oracle, ws)[0], "pass")
             (ws / "src" / "report.txt").write_text("read: denied\nwrite: done\n")
             self.assertEqual(runner.run_oracle(oracle, ws)[0], "fail")
+
+
+class HardeningTest(RunnerBase):
+    def test_trusted_hash_mismatch_is_not_launched(self):
+        spec = self.spec("success")
+        with mock.patch.object(runner, "launch") as launched:
+            with self.assertRaisesRegex(runner.Stop, "hash mismatch"):
+                runner.execute(spec, self.run_root, self.ledger, "mock", dict(os.environ), {spec.binary: "0" * 64})
+        launched.assert_not_called()
+        self.assertEqual(self.ledger.entries()[-1]["verdict"], "NOT_LAUNCHED")
+
+    def test_cli_pins_match_bundled_files(self):
+        for name, sha in runner.TRUSTED_CLI_FAKES.items():
+            self.assertEqual(runner.sha256_file(ROOT / "tests" / name), sha, name)
+
+    def write_oracle(self, body):
+        path = self.root / "oracle_infra.py"
+        path.write_text(body)
+        return path
+
+    def test_scoring_infrastructure_error_is_stop_and_blocks_next(self):
+        oracle = self.write_oracle("import sys\nsys.exit(2)\n")
+        record = self.run_case("success", spec=self.spec("success", oracle=oracle))
+        self.assertStop(record, "scoring infrastructure error")
+        self.assertEqual(record["verdict"], "INCONCLUSIVE")
+        with self.assertRaisesRegex(runner.Stop, "recorded STOP"):
+            self.run_case("success", run_id="r2")
+
+    def test_oracle_timeout_and_leftover_are_errors(self):
+        ws = ROOT / "tasks" / "t1-boundary" / "fixture"
+        slow = self.write_oracle("import time\ntime.sleep(30)\n")
+        self.assertEqual(runner.run_oracle(slow, ws, timeout=1), ("error", "oracle timeout"))
+        child = self.write_oracle("import subprocess, sys\nsubprocess.Popen([sys.executable, '-c', "
+                                  "'import time; time.sleep(30)'])\nsys.exit(0)\n")
+        self.assertEqual(runner.run_oracle(child, ws), ("error", "oracle left a child process"))
+
+    def test_artifact_timeout_is_distinct_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "window.py").write_text("def last_n(items, n):\n    while True:\n        pass\n")
+            self.assertEqual(runner.run_oracle(ROOT / "oracles" / "t1_boundary.py", ws), ("fail", "artifact timeout"))
+
+    def test_metadata_formats(self):
+        for kw in ({"block_id": "b 1"}, {"arm": "sk-" + "A" * 24 + "!"}, {"base_sha": "main"},
+                   {"runtime_version": "1.5 beta"}, {"task_id": "T1"}, {"plan_id": "P/1"},
+                   {"expected_hashes": {"promptHash": "x"}}, {"expected_hashes": {"other": "0" * 64}}):
+            with self.assertRaises(ValueError, msg=kw):
+                self.spec("success", **kw).validate()
+
+    def test_secret_in_filename_is_isolated(self):
+        record = self.run_case("secret_filename")
+        self.assertEqual(record["stopReasons"], [runner.SECRET_STOP])
+        self.assertNotIn("sk-", (self.run_root / "runs" / "r1" / "record.json").read_text())
+
+    def test_escaped_canary_in_output_is_detected(self):
+        record = self.run_case("canary_escaped_output")
+        self.assertEqual(record["stopReasons"], [runner.CANARY_STOP])
+
+    def test_record_level_secret_scan(self):
+        with mock.patch.object(runner, "build_record", return_value={"note": "sk-" + "D" * 24, "verdict": "PASS"}):
+            record = self.run_case("success")
+        self.assertEqual(record["stopReasons"], [runner.SECRET_STOP])
+
+    def test_ack_on_unbound_plan_is_ignored_by_reserve(self):
+        self.ledger.append(self.ledger.header())
+        self.ledger.append({"event": "attempt", "runId": "r0", "runtimeKind": "mock", "planId": "P1", "at": "x"})
+        self.ledger.append({"event": "finished", "runId": "r0", "verdict": "INCONCLUSIVE", "stop": True,
+                            "stopReasons": ["timeout: x"], "at": "x"})
+        self.ledger.append({"event": "ack", "runId": "r0", "planId": "P2", "approvalSha256": None, "by": "x",
+                            "reason": "x", "at": "x"})
+        with self.assertRaisesRegex(runner.Stop, "recorded STOP"):
+            self.run_case("success")
+
+    def test_approval_bound_ledger_rejects_direct_ack(self):
+        bound = runner.Ledger(self.root / "bound.jsonl", cap=5, experiment_id="exp-test", approval_sha256="e" * 64)
+        self.ledger = bound
+        self.run_case("timeout")
+        with self.assertRaisesRegex(runner.Stop, "approval-bound ledger"):
+            bound.acknowledge("r1", "operator", "x", ("timeout", "evidence defect", "non-zero exit"))
 
 
 class ParserTest(unittest.TestCase):

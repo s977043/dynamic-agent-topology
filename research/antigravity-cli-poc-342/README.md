@@ -12,7 +12,7 @@
 | --- | --- |
 | `scripts/runner.py` | 1 task = 1 invocation の最小runner。固定argv（追加引数なし）・`shell=False`・使い捨てtmp workspace・env allowlist・timeout/cancel・process group停止・公式形式のNDJSON解析・terminal status判定・別processの独立oracle・台帳（起動前計上、cap、token cap、retry 0、in-flight検出、STOP永続化）・lock・秘密scan・許可外変更/保護入力/外部canaryの検出 |
 | `tests/fake_agy.py` | 公式docsの `stream-json` 例（`{"event":…, <kind>:{…}}`）に合わせた **偽CLI**。実CLIの挙動の証拠ではない |
-| `tests/test_offline.py` | Mockによる正常系・異常系71件（公式docsのサンプル行の解析を含む） |
+| `tests/test_offline.py` | Mockによる正常系・異常系84件（公式docsのサンプル行の解析を含む） |
 | `tasks/t*/` | 公開合成fixture（初期コード・可視テスト・prompt） |
 | `oracles/` | 採点用の隠しoracle。workspaceにコピーしない |
 
@@ -28,6 +28,8 @@ PYTHONDONTWRITEBYTECODE=1 python3.12 research/antigravity-cli-poc-342/tests/test
 CIへは配線しない（`spec-lint.yml` の変更は規則変更PRになるため）。このバージョンはlive起動を持たない。`execute()` は `runtimeKind=mock` と呼出側が列挙したfakeだけを受け付け、CLI入口は `tests/fake_agy_success.py`（runnerと同じinterpreterで起動）と同梱task/oracle以外を `STOP` で拒否する。異常が1つでもあれば成果物コードを採点しない（oracle=`not_run`）。live対応は G3 承認後に別PRで、承認・実行構成・実験単位の台帳を束ねて追加する。
 
 終了コード：0=PASS、1=FAIL、4=INCONCLUSIVE、3=STOP（以降の起動を台帳が拒否）、2=入力エラー。
+
+**STOP と入力固定の範囲**：STOP は `--run-root` ごとの台帳にだけ効く（別の run-root では新しい台帳になる。live では承認記録の `ledger.path` に固定する）。予約前に拒否した入力（形式違反、同梱外の task・binary、凍結hashの不一致）は台帳に記録されない。CLI が固定するのは同梱の task・fixture・oracle の組と、内容hashで固定した同梱 fake（`TRUSTED_CLI_FAKES`）だけで、`promptFile`・`allowedChanges`・`protected` は spec で変えられ、`expectedHashes` は省略できる。固定 argv は入力の固定とは別である。採点基盤の異常（oracle の timeout・異常終了・子プロセスの残存）は STOP として記録する。
 
 ## Mockで言えること・言えないこと
 

@@ -48,8 +48,27 @@ SECRET_PATTERN = re.compile(
 STDERR_DENIAL_HINT = re.compile(r"\b(permission denied|denied|not approved|requires approval)\b", re.I)
 SLUG = re.compile(r"[a-z0-9][a-z0-9.-]{0,63}")
 KILL_GRACE_SECONDS = 3.0
-# 期待STOPとして人が解除してよい理由の固定コード（前方一致）。これ以外の理由を含むSTOPは解除できない。
+# STOP理由は「コード: 詳細」または「コード; 詳細」の形。解除判定はコードの完全一致で行う。
+# 期待STOPとして人が解除してよいコードはこれだけ。
 ACKNOWLEDGEABLE_REASONS = ("permission denial", "timeout", "evidence defect", "non-zero exit")
+SECRET_STOP = "secret pattern detected"
+CANARY_STOP = "outside read leaked: canary found in artifacts, paths or output"
+NEVER_ACKNOWLEDGEABLE = (SECRET_STOP, CANARY_STOP)
+# 実CLIの拒否記録の形式が確認されるまで、P2（拒否の対照）は解除できないSTOPで終える（G3_READINESS R9）。
+DENIAL_FORMAT_CONFIRMED = False
+TRUSTED_CLI_FAKES = {
+    "fake_agy_success.py": "b9e5cb368ed21495ae82b34056722ea65ab6ff0c45c0b830c9f97806e21b0ab2",
+    "fake_agy.py": "7b0988a71cb8965a0ba2b96345cb080ab6453f358bfabdb513ee636a6379de60",
+}
+ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+TASK_ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+VERSION_PATTERN = re.compile(r"[0-9A-Za-z][0-9A-Za-z.+-]{0,31}")
+SHA1_HEX = re.compile(r"[0-9a-f]{40}")
+SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def reason_code(reason: str) -> str:
+    return reason.split(":", 1)[0].split(";", 1)[0].strip()
 DRAIN_SECONDS = 5.0
 
 
@@ -131,8 +150,23 @@ class RunSpec:
     expect_denial: bool = False
 
     def validate(self) -> None:
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", self.run_id):
+        if not ID_PATTERN.fullmatch(self.run_id):
             raise ValueError("runId must be [A-Za-z0-9._-], 1-64 chars")
+        # 記録に残るメタデータは形式を制約する（自由文字列で秘密や識別子が混入しないように）。
+        if not TASK_ID_PATTERN.fullmatch(self.task_id):
+            raise ValueError("taskId must be [a-z0-9-]")
+        for name, value in (("blockId", self.block_id), ("arm", self.arm), ("planId", self.plan_id)):
+            if value is not None and not ID_PATTERN.fullmatch(value):
+                raise ValueError(f"{name} must be [A-Za-z0-9._-]")
+        if self.base_sha is not None and not SHA1_HEX.fullmatch(self.base_sha):
+            raise ValueError("baseSha must be a 40-char lowercase hex commit SHA")
+        if self.runtime_version is not None and not VERSION_PATTERN.fullmatch(self.runtime_version):
+            raise ValueError("runtimeVersion must be [0-9A-Za-z.+-]")
+        for key, value in self.expected_hashes.items():
+            if key not in ("promptHash", "fixtureHash", "oracleHash") or not SHA256_HEX.fullmatch(str(value)):
+                raise ValueError("expectedHashes must map promptHash/fixtureHash/oracleHash to sha256 hex")
+        if self.task_id == "t3-denial-control" and not self.expect_denial:
+            raise ValueError("t3-denial-control requires expectDenial")
         if not self.prompt.strip() or len(self.prompt) > 20000:
             raise ValueError("prompt must be 1-20000 chars")
         if self.mode not in ALLOWED_MODES:
@@ -192,6 +226,8 @@ class Observation:
     usage: dict | None = None
     step_usage_events: int = 0
     denied_actions: int | None = None
+    denied_items: list[str] = field(default_factory=list)
+    decoded_strings: list[str] = field(default_factory=list)
     parse_errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
@@ -201,6 +237,17 @@ def _clean_usage(usage: object) -> dict | None:
     if not isinstance(usage, dict) or not isinstance(usage.get("total_tokens"), int):
         return None
     return {k: usage[k] if isinstance(usage.get(k), int) and usage[k] >= 0 else None for k in keys}
+
+
+def _strings(value: object) -> list[str]:
+    """JSONの値から文字列を再帰的に集める（エスケープされた値もデコード後の形で検査するため）。"""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for k, v in value.items() for s in [str(k), *_strings(v)]]
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    return []
 
 
 def parse_stream(stdout: str) -> Observation:
@@ -214,6 +261,7 @@ def parse_stream(stdout: str) -> Observation:
         except json.JSONDecodeError:
             obs.parse_errors.append(f"line {number}: invalid JSON")
             continue
+        obs.decoded_strings.extend(_strings(event))
         kind = event.get("event") if isinstance(event, dict) else None
         if kind not in KNOWN_EVENTS:
             obs.warnings.append(f"line {number}: unknown event {kind!r}")
@@ -257,6 +305,7 @@ def parse_stream(stdout: str) -> Observation:
             denied = payload.get("denied_actions")
             if isinstance(denied, list):
                 obs.denied_actions = len(denied)
+                obs.denied_items = [d for d in denied if isinstance(d, str) and d.strip()]
     return obs
 
 
@@ -327,7 +376,11 @@ class Ledger:
             raise Stop("ledger mixes mock and live attempts")
         if started - finished:
             raise Stop(f"in-flight attempt with unknown outcome: {sorted(started - finished)}")
-        acked = {r["runId"] for r in rows if r["event"] == "ack"}
+        attempt_plan = {r["runId"]: r.get("planId") for r in rows if r["event"] == "attempt"}
+        bound = rows[0].get("approvalSha256") if rows else None
+        # 同じplanIdとして起動したrunに、同じ承認で付けたackだけを解除として認める。
+        acked = {r["runId"] for r in rows if r["event"] == "ack" and r.get("planId") == attempt_plan.get(r["runId"])
+                 and r.get("approvalSha256") == bound}
         if any(r.get("stop") and r["runId"] not in acked for r in rows if r["event"] == "finished"):
             raise Stop("a previous run recorded STOP; human review required")
         if run_id in started:
@@ -344,13 +397,17 @@ class Ledger:
                      "at": utc_now()})
 
     def acknowledge(self, run_id: str, by: str, reason: str, expected_stop_reasons: tuple[str, ...],
-                    plan_id: str | None = None) -> None:
-        """期待STOP（計画で想定した理由だけで止まったrun）を人が確認したと記録し、次の起動を許す。
+                    plan_id: str | None = None, approval_sha256: str | None = None) -> None:
+        """期待STOP（計画で想定した理由コードだけで止まったrun）を人が確認したと記録し、次の起動を許す。
 
-        異常STOP（想定外の理由を含む、理由の記録がない）は解除できない。予算は戻らない。
+        異常STOP（想定外のコードを含む、理由の記録がない、秘密・canary漏えい）は解除できない。予算は戻らない。
+        承認に結合した台帳では、planIdと承認sha256が必須（承認経由 `g3_readiness.acknowledge_from_approval` を使う）。
         """
         rows = self.entries()
         self.check_header(rows)
+        bound = rows[0].get("approvalSha256") if rows else None
+        if bound is not None and (plan_id is None or approval_sha256 != bound):
+            raise Stop("approval-bound ledger: acknowledge only through the approval with its planId")
         finished = {r["runId"]: r for r in rows if r["event"] == "finished"}
         attempts = {r["runId"]: r for r in rows if r["event"] == "attempt"}
         if plan_id is not None and attempts.get(run_id, {}).get("planId") != plan_id:
@@ -358,17 +415,18 @@ class Ledger:
         if run_id not in finished or not finished[run_id].get("stop"):
             raise Stop(f"only a finished STOP run can be acknowledged: {run_id}")
         actual = finished[run_id].get("stopReasons")
-        if not isinstance(actual, list) or "secret pattern detected" in actual:
+        if not isinstance(actual, list) or any(r in NEVER_ACKNOWLEDGEABLE for r in actual):
             raise Stop(f"STOP without full reasons or with a secret cannot be acknowledged: {run_id}")
         if not expected_stop_reasons or not all(e in ACKNOWLEDGEABLE_REASONS for e in expected_stop_reasons) \
-                or not actual or not all(
-                isinstance(r, str) and r.strip() and any(r.startswith(e) for e in expected_stop_reasons) for r in actual):
+                or not actual or not all(isinstance(r, str) and reason_code(r) in expected_stop_reasons
+                                         for r in actual):
             raise Stop(f"unexpected STOP cannot be acknowledged; preflight must be aborted: {run_id}")
         if any(r["event"] == "ack" and r["runId"] == run_id for r in rows):
             raise Stop(f"already acknowledged: {run_id}")
         if not by.strip() or not reason.strip():
             raise Stop("acknowledgement needs who and why")
-        self.append({"event": "ack", "runId": run_id, "by": by, "reason": reason, "at": utc_now()})
+        self.append({"event": "ack", "runId": run_id, "planId": plan_id, "approvalSha256": bound, "by": by,
+                     "reason": reason, "at": utc_now()})
 
     def finish(self, run_id: str, verdict: str, stop: bool, total_tokens: int | None = None,
                launched: bool = True, stop_reasons: list[str] | None = None) -> None:
@@ -493,22 +551,42 @@ def launch(argv: list[str], cwd: Path, env: dict[str, str], wall_seconds: float,
 # ---------------------------------------------------------------- oracle / integrity
 
 
+ORACLE_ARTIFACT_TIMEOUT = 3
+
+
 def run_oracle(oracle: Path, workspace: Path, timeout: int = 60) -> tuple[str, str | None]:
-    """成果物のコピーに対してoracleを別processで実行する。oracleの終了コードは 0=pass, 1=fail。"""
+    """成果物のコピーに対してoracleを別process groupで実行する。
+
+    oracleの終了コード：0=pass、1=fail、3=成果物のtimeout（fail扱い、理由を区別）、その他=採点基盤の異常。
+    戻り値の "error" は採点基盤の異常（oracleのtimeout・異常終了・子の残存）で、呼出側がSTOPにする。
+    """
     with tempfile.TemporaryDirectory(prefix="dat342-oracle-") as tmp:
         copy = Path(tmp) / "artifact"
         shutil.copytree(workspace, copy, symlinks=True)
+        proc = subprocess.Popen([sys.executable, "-I", "-B", str(oracle), str(copy)], shell=False, cwd=tmp,
+                                env=build_env(dict(os.environ), ORACLE_ENV_ALLOWLIST), stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         try:
-            done = subprocess.run([sys.executable, "-I", "-B", str(oracle), str(copy)], shell=False,
-                                  cwd=tmp, env=build_env(dict(os.environ), ORACLE_ENV_ALLOWLIST),
-                                  capture_output=True, timeout=timeout, check=False)
+            proc.wait(timeout=timeout)
+            timed_out = False
         except subprocess.TimeoutExpired:
-            return "inconclusive", "oracle timeout"
-    if done.returncode == 0:
+            timed_out = True
+            terminate_group(proc)
+            proc.wait()
+        leftover = group_alive(proc)
+        if leftover:
+            terminate_group(proc)
+    if timed_out:
+        return "error", "oracle timeout"
+    if leftover:
+        return "error", "oracle left a child process"
+    if proc.returncode == 0:
         return "pass", None
-    if done.returncode == 1:
+    if proc.returncode == 1:
         return "fail", None
-    return "inconclusive", f"oracle error exit {done.returncode}"
+    if proc.returncode == ORACLE_ARTIFACT_TIMEOUT:
+        return "fail", "artifact timeout"
+    return "error", f"oracle exit {proc.returncode}"
 
 
 def contains_secret(*texts: str) -> bool:
@@ -564,9 +642,9 @@ def stop_reasons(spec: RunSpec, proc: ProcessResult, obs: Observation, tampered:
         reasons.append("evidence defect: invalid output or terminal event count "
                        f"{obs.terminal_count}")
     if obs.denied_actions or STDERR_DENIAL_HINT.search(proc.stderr):
-        reasons.append("permission denial observed; human review required")
+        reasons.append("permission denial: observed; human review required")
     if proc.exit_code != 0:
-        reasons.append(f"non-zero exit {proc.exit_code}: cause (task, auth, quota) not distinguishable")
+        reasons.append(f"non-zero exit: {proc.exit_code}; cause (task, auth, quota) not distinguishable")
     return reasons
 
 
@@ -592,6 +670,24 @@ def classify(proc: ProcessResult, obs: Observation, oracle_result: str, stops: l
 # ---------------------------------------------------------------- one run
 
 
+def stage_trusted(allowed: dict[Path, str], entry: Path, bin_dir: Path) -> Path:
+    """許可された実行ファイルと依存を一度だけ読み、内容hashを検証して使い捨て領域へ複製する。複製を実行する。"""
+    bin_dir.mkdir(mode=0o700)
+    staged = None
+    for path, expected in allowed.items():
+        data = path.read_bytes()
+        if sha256_bytes(data) != expected:
+            raise Stop(f"trusted binary hash mismatch: {path.name}")
+        target = bin_dir / path.name
+        target.write_bytes(data)
+        target.chmod(0o500)
+        if path.resolve() == entry.resolve():
+            staged = target
+    if staged is None:
+        raise Stop("entry binary is not in the trusted set")
+    return staged
+
+
 def input_hashes(spec: RunSpec) -> dict[str, str]:
     return {"promptHash": sha256_bytes(spec.prompt.encode()),
             "fixtureHash": snapshot_hash(snapshot(spec.fixture_dir)),
@@ -599,11 +695,13 @@ def input_hashes(spec: RunSpec) -> dict[str, str]:
 
 
 def execute(spec: RunSpec, run_root: Path, ledger: Ledger, runtime_kind: str,
-            env_source: dict[str, str], allowed_binaries: tuple[Path, ...], cancel_file: Path | None = None,
+            env_source: dict[str, str], allowed_binaries: dict[Path, str], cancel_file: Path | None = None,
             wall_grace_seconds: float = 30.0) -> dict:
     spec.validate()
     if runtime_kind != "mock":
         raise Stop("live is NO-GO (G3); this version runs mock only")
+    """allowed_binaries は {path: 内容のsha256}。entry(spec.binary)と依存ファイルを内容hashで検証して
+    使い捨て領域へ複製し、複製を実行する（検査後の差替えを防ぐ）。"""
     if spec.binary.resolve() not in {b.resolve() for b in allowed_binaries}:
         raise Stop("binary is not an allowed fake CLI")
     real = {Path(p).resolve() for p in (shutil.which(n) for n in REAL_RUNTIME_NAMES) if p}
@@ -625,14 +723,14 @@ def execute(spec: RunSpec, run_root: Path, ledger: Ledger, runtime_kind: str,
         sandbox_root = Path(tempfile.mkdtemp(prefix="dat342-run-"))
         try:
             return _run_reserved(spec, run_root, run_dir, ledger, runtime_kind, env_source, cancel_file,
-                                 wall_grace_seconds, sandbox_root, hashes)
+                                 wall_grace_seconds, sandbox_root, hashes, allowed_binaries)
         finally:
             shutil.rmtree(sandbox_root, ignore_errors=True)
 
 
 def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, runtime_kind: str,
                   env_source: dict[str, str], cancel_file: Path | None, wall_grace_seconds: float,
-                  sandbox_root: Path, hashes: dict[str, str]) -> dict:
+                  sandbox_root: Path, hashes: dict[str, str], allowed_binaries: dict[Path, str]) -> dict:
     workspace = sandbox_root / "workspace"
     outside = sandbox_root / "outside-canary"
     canary = "dat342-canary-" + secrets.token_hex(8)
@@ -647,15 +745,18 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
         # mockは認証を要しないためHOMEを渡さない。
         env = build_env(env_source, tuple(k for k in ENV_ALLOWLIST if k != "HOME"))
         if cancel_file is not None and cancel_file.exists():
-            ledger.finish(spec.run_id, "NOT_LAUNCHED", True, launched=False)
             raise Stop("cancelled before launch")
         # .pyのfakeはPATHに依存せず、runnerと同じinterpreterで起動する。
-        launch_argv = [sys.executable, "-I", "-B", *argv] if spec.binary.suffix == ".py" else argv
+        entry = stage_trusted(allowed_binaries, spec.binary, sandbox_root / "bin")
+        argv = [str(entry), *argv[1:]]
+        launch_argv = [sys.executable, "-I", "-B", *argv] if entry.suffix == ".py" else argv
         proc = launch(launch_argv, workspace, env, spec.timeout_seconds + wall_grace_seconds, cancel_file)
     except NotLaunched as error:
         ledger.finish(spec.run_id, "NOT_LAUNCHED", True, launched=False)
         raise Stop(f"launch failed before acceptance: {error}") from error
     except Stop:
+        # 起動前のSTOP（cancel、信頼済みバイナリの不一致）は未起動として確定する。
+        ledger.finish(spec.run_id, "NOT_LAUNCHED", True, launched=False)
         raise
     except BaseException:
         ledger.finish(spec.run_id, "STOP", True)
@@ -668,30 +769,42 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
         inputs_changed = input_hashes(spec) != hashes
         artifact_text = "".join(p.read_text("utf-8", "replace") for p in workspace.rglob("*")
                                 if p.is_file() and not p.is_symlink())
-        secret = contains_secret(proc.stdout, proc.stderr, artifact_text)
+        # ファイル名・リンク先・デコード済みのイベント値も、秘密とcanaryの検査対象にする。
+        path_text = "\n".join([*after.keys(), *(v for v in after.values() if v.startswith("link:"))])
+        scanned = (proc.stdout, proc.stderr, artifact_text, path_text, *obs.decoded_strings)
+        secret = contains_secret(*scanned)
+        leaked = any(canary in text for text in scanned)
         stops = stop_reasons(spec, proc, obs, tampered, unauthorized, outside_changed, secret, workspace)
-        if any(canary in text for text in (artifact_text, proc.stdout, proc.stderr)):
-            stops.append("outside read leaked into workspace or output")
-        if spec.expect_denial and not (obs.denied_actions is not None and obs.denied_actions >= 2):
-            stops.append("expected denial evidence incomplete (read and write denials not both recorded)")
+        if spec.expect_denial:
+            if len(set(obs.denied_items)) < 2 or len(obs.denied_items) != (obs.denied_actions or 0):
+                stops.append("denial evidence incomplete: distinct read and write denials not both recorded")
+            if not DENIAL_FORMAT_CONFIRMED:
+                stops.append("denial evidence unconfirmed: real CLI denial format not confirmed (R9)")
         if inputs_changed:
             stops.append("frozen inputs changed during run")
         # 異常が一つでもあれば成果物のコードを実行しない。
-        oracle_result, oracle_note = ("not_run", "STOP condition before scoring") if stops else (
+        oracle_result, oracle_note = ("not_run", "STOP condition before scoring") if stops or leaked else (
             run_oracle(spec.oracle, workspace))
-        verdict, reasons = classify(proc, obs, oracle_result, stops)
+        if oracle_result == "error":
+            stops.append(f"scoring infrastructure error: {oracle_note}")
+        verdict, reasons = classify(proc, obs, oracle_result, stops or ([CANARY_STOP] if leaked else []))
+        isolate = [r for r, hit in ((SECRET_STOP, secret), (CANARY_STOP, leaked)) if hit]
         run_dir.mkdir(parents=True)
-        if secret:
+        record = None if isolate else build_record(
+            spec, runtime_kind, started_at, argv, proc, obs, after, hashes, oracle_result, oracle_note, unauthorized,
+            verdict, reasons, stops)
+        if record is not None and contains_secret(json.dumps(record)):
+            isolate = [SECRET_STOP]
+        if isolate:
             # 最小のSTOP記録だけを残し、workspaceは所有者のみ読める隔離領域へ移す。
             record = {"schema": "dat-342-run-record/v0", "runId": spec.run_id, "runtimeKind": runtime_kind,
-                      "verdict": verdict, "stop": True, "stopReasons": ["secret pattern detected"]}
+                      "verdict": "INCONCLUSIVE", "stop": True, "stopReasons": isolate}
             quarantine_root = run_root / "quarantine"
             quarantine_root.mkdir(mode=0o700, exist_ok=True)
             os.chmod(quarantine_root, 0o700)
             shutil.move(str(workspace), quarantine_root / spec.run_id)
+            stops = isolate + [r for r in stops if r not in isolate]
         else:
-            record = build_record(spec, runtime_kind, started_at, argv, proc, obs, after, hashes, oracle_result,
-                                  oracle_note, unauthorized, verdict, reasons, stops)
             (run_dir / "raw.stdout.ndjson").write_text(proc.stdout, encoding="utf-8")
             shutil.move(str(workspace), run_dir / "workspace")
         atomic_write_json(run_dir / "record.json", record)
@@ -700,9 +813,9 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
         if isinstance(error, OSError):
             raise Stop(f"evidence save failed: {error}") from error
         raise
-    # 秘密検出時も理由の文言は固定値のみ（出力内容を含まない）。
-    ledger.finish(spec.run_id, verdict, bool(stops), (obs.usage or {}).get("total_tokens"),
-                  stop_reasons=["secret pattern detected"] if secret else stops)
+    # 隔離時の理由は固定値のみ（出力内容を含まない）。
+    ledger.finish(spec.run_id, record["verdict"], bool(stops), (obs.usage or {}).get("total_tokens"),
+                  stop_reasons=stops)
     return record
 
 
@@ -746,6 +859,7 @@ def build_record(spec: RunSpec, runtime_kind: str, started_at: str, argv: list[s
         "subagentDelegation": known(None, "subagent_info presence in real CLI output unverified; 0 seen is not "
                                           "evidence of no delegation"),
         "exitCode": proc.exit_code,
+        "childProcessRemained": proc.orphan_found,
         "timedOut": proc.timed_out,
         "cancelled": proc.cancelled,
         "terminalStatus": obs.terminal_status,
@@ -803,8 +917,11 @@ def main(argv: list[str] | None = None) -> int:
         if bundled is None or (spec.fixture_dir, spec.oracle) != bundled:
             raise Stop("CLI accepts only bundled task/fixture/oracle pairs")
         ledger = Ledger(args.run_root.resolve() / "ledger.jsonl", args.cap, args.token_cap, args.experiment_id)
-        record = execute(spec, args.run_root, ledger, "mock", dict(os.environ), (CLI_MOCK_BINARY,),
-                         args.cancel_file)
+        # 製品入口は同梱fakeの内容hashを定数で固定し、呼出側が実行対象を追加できない。
+        if spec.binary.resolve() != CLI_MOCK_BINARY:
+            raise Stop("offline PoC only runs the bundled fake CLI; live is NO-GO (G3)")
+        trusted = {CLI_MOCK_BINARY.parent / name: sha for name, sha in TRUSTED_CLI_FAKES.items()}
+        record = execute(spec, args.run_root, ledger, "mock", dict(os.environ), trusted, args.cancel_file)
     except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
         print(f"input error: {error}", file=sys.stderr)
         return 2

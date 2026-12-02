@@ -235,10 +235,19 @@ def acknowledge_from_approval(ledger: runner.Ledger, approval_path: Path, plan_i
     rows = ledger.entries()
     if not rows or rows[0].get("approvalSha256") != approval_sha256:
         raise runner.Stop("ledger is not bound to this approval")
+    if str(ledger.path.resolve()) != (approval.get("ledger") or {}).get("path"):
+        raise runner.Stop("ledger is not the approved canonical ledger.path")
+    if by != (approval.get("approver") or {}).get("githubLogin"):
+        raise runner.Stop("only the approving Operator can acknowledge")
+    attempt = next((r for r in rows if r["event"] == "attempt" and r.get("runId") == run_id), {})
+    finished = next((r for r in rows if r["event"] == "finished" and r.get("runId") == run_id), {})
+    if attempt.get("runtimeKind") != "live" or finished.get("launched") is not True:
+        raise runner.Stop("only a launched live run can be acknowledged through the approval")
     entry = _plan_entry(approval, plan_id)
     if entry.get("expectedStop") is not True:
         raise runner.Stop(f"{plan_id} is not an expected-STOP step; preflight must be aborted")
-    ledger.acknowledge(run_id, by, reason, tuple(entry.get("expectedStopReasons") or ()), plan_id=plan_id)
+    ledger.acknowledge(run_id, by, reason, tuple(entry.get("expectedStopReasons") or ()), plan_id=plan_id,
+                       approval_sha256=approval_sha256)
 
 
 LIVE_RESULT_FIELDS = ("runId", "planId", "launchedBy", "approvalSha256", "creditsBefore", "creditsAfter",
@@ -297,8 +306,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"source: saved help file {args.help_file.name} (not the installed binary)")
             else:
                 binary = args.binary.resolve()
+                # 実行前後で実体（inode・更新時刻・内容hash）が同じことを確かめ、helpとhashを同じ実体に結び付ける。
+                before = (binary.stat().st_ino, binary.stat().st_mtime_ns, hashlib.sha256(binary.read_bytes()).hexdigest())
                 text = read_help(binary)
-                print(f"source: binary sha256 {hashlib.sha256(binary.read_bytes()).hexdigest()}")
+                after = (binary.stat().st_ino, binary.stat().st_mtime_ns, hashlib.sha256(binary.read_bytes()).hexdigest())
+                if before != after:
+                    raise ValueError("binary changed while reading --help")
+                print(f"source: binary sha256 {after[2]}")
             problems = check_help(text)
         else:
             header = None

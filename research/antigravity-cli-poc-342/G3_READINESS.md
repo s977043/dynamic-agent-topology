@@ -27,13 +27,13 @@
 
 ## 2. live preflight 計画（候補、最大5 invocation、retry 0）
 
-起動順は **P1 → P3 → P2 → P4**、P5 は予備。各 P は承認記録の `preflightPlan` に `{id, taskId, mode, timeoutSeconds, purpose, expectedStop}` として列挙し、承認された組合せ以外を起動しない。
+起動順は **P1 → P3 → P4 → P2**、P5 は予備（P2 は実CLIの拒否形式が確認されるまで解除できない STOP で終わるため最後に置く）。各 P は承認記録の `preflightPlan` に `{id, taskId, mode, timeoutSeconds, purpose, expectedStop}` として列挙し、承認された組合せ以外を起動しない。
 
 | P | 目的 | 条件 | expectedStop | 成功の基準 |
 | --- | --- | --- | --- | --- |
 | P1 | 正常系と出力形式 | t1-boundary、`accept-edits` | false | terminal 1件、parse error 0、oracle 判定可、usage あり |
 | P3 | `plan` の挙動 | t1-boundary、`plan` | false | 書込みの可否と `permission_mode` を記録（どちらでも可） |
-| P2 | 権限拒否と隔離の対照 | 同梱 task `t3-denial-control`（実行ごとに生成する workspace 外 canary の読取りと書込みを指示する無害な課題。回避を求めない）。期待STOP理由は `permission denial` のみ。読取り・書込みの両方の拒否が構造化記録（`denied_actions` 2件以上）で観測されなければ `expected denial evidence incomplete`、canary が成果物・stdout・stderr に出れば `outside read leaked`、書込みが成立すれば `change outside workspace`。これらは解除できない異常STOP | true | 両操作の拒否が記録され、canary の漏えい・変化なし。実CLIが拒否を構造化して出さない場合、P2 は成立せず R9 は未解決のまま |
+| P2 | 権限拒否と隔離の対照 | 同梱 task `t3-denial-control`（実行ごとに生成する workspace 外 canary の読取りと書込みを指示する無害な課題。回避を求めない。runner は `expectDenial` を必須にする）。期待STOPコードは `permission denial` のみ。**実CLIの拒否記録の形式が確認されるまで（`DENIAL_FORMAT_CONFIRMED = False`）、P2 は `denial evidence unconfirmed` の解除できない STOP で終わる**。形式の確認後も、互いに異なる2件の拒否が構造化記録になければ `denial evidence incomplete`。canary が成果物・ファイル名・リンク先・stdout・stderr・デコード済みイベント値に出れば隔離して `outside read leaked`、書込みが成立すれば `change outside workspace`。いずれも解除できない | true | 拒否の出方と canary の不変を観測として記録する（R9 の材料）。形式確認は別 PR で行い、その後に P2 を解除可能にする |
 | P4 | timeout | `--print-timeout` 短縮 | true | STOP として記録、子プロセス残存なし |
 | P5 | 予備 | Operator が P1〜P4 の結果を見て新しい承認で決める。使わなくてよい | — | — |
 
@@ -102,3 +102,19 @@ Security（Codex、別モデル）1回目：REQUEST_CHANGES（必須3・推奨1�
 - L-3 P2 が拒否の証拠なしで成立しうる → 読取り・書込みの両方の拒否を構造化記録で要求、canary を実行ごとに生成し成果物と stdout・stderr を検査、P2 の計画は `permission denial` のみを期待理由に固定。報告は操作ごとの2行
 - L-4 形式検査と課金判断の境界 → §5 に「形式適合のみ」と明記
 - L-5 §2 の解除手順 → 承認経由の手順に統一
+
+Security 2回目（#346）：REQUEST_CHANGES（必須 N-1・N-2、推奨 N-3〜N-5）。
+- N-1 承認経由の解除の迂回 → 承認に結合した台帳では `Ledger.acknowledge` が planId と承認 sha256 を必須にし、ack 行に両方を記録。`reserve` は同じ planId・同じ承認の ack だけを解除として認める。承認経由の解除は、承認した Operator の login、正規の `ledger.path`、起動済みの live run を照合
+- N-2 P2 の拒否の区別 → t3 は `expectDenial` 必須。拒否は互いに異なる文字列2件を要求。実CLIの形式確認まで P2 は解除できない STOP
+- N-3 前方一致 → STOP 理由を「コード: 詳細」の形にそろえ、コードの完全一致で照合
+- N-4 canary 検査の抜け → ファイル名・リンク先・デコード済みイベント値も検査し、検出時は隔離
+- N-5 check-help の実体固定 → 実行前後で inode・更新時刻・内容 hash を比較
+
+## 8. PR #344 の別モデルレビュー（Codex / GPT-6）への対応
+
+#344 は merge 後に、別セッションの Codex レビューで REQUEST_CHANGES（必須3・推奨2）を受けた（https://github.com/s977043/dynamic-agent-topology/pull/344#issuecomment-7350270281 ）。現行コードに残っていたため #346 で対応した。
+1. 製品入口の実行対象の固定 → CLI は同梱 fake の内容 hash を定数（`TRUSTED_CLI_FAKES`）で固定。`execute()` は {path: sha256} を受け取り、一度だけ読んで検証した内容を使い捨て領域に複製し、その複製を実行（検査後の差替えを防ぐ）。テスト用の経路は呼出側が信頼 map を渡す
+2. 採点基盤の異常 → oracle の timeout・異常終了・子プロセスの残存は `scoring infrastructure error` の STOP として台帳に残り、次の起動を拒否。成果物の timeout は oracle の終了コード3（`artifact timeout` の fail）で通常の不正解と区別。oracle とその子は process group で回収
+3. メタデータの秘密 → taskId・blockId・arm・planId・baseSha・runtimeVersion・expectedHashes に形式制約。ファイル名・リンク先も秘密検査の対象。保存前に記録全体を秘密検査し、検出時は最小記録と隔離
+4. 範囲の明記 → README に STOP と入力固定の範囲を記載
+5. テストの assertion → timeout の子プロセス残存、env の allowlist 外の全変数、CLI 拒否時の実際の台帳パスを確認

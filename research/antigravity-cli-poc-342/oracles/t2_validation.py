@@ -1,13 +1,16 @@
-"""Hidden oracle for t2-validation. Usage: oracle <artifact dir>. exit 0=pass, 1=fail, 2=oracle error.
+"""Hidden oracle for t2-validation. Usage: oracle <artifact dir>. exit 0=pass, 1=fail, 3=artifact timeout, 2=oracle error.
 
 成果物は別processで評価し、nonce付きの結果行が無ければfailとする（import時のexit等で通過させない）。
 """
 import json
+import os
 import secrets
+import signal
 import subprocess
 import sys
 from pathlib import Path
 
+ARTIFACT_TIMEOUT = 3
 MODULE, FUNC = "src/port.py", "parse_port"
 VALID = [["1", 1], ["8080", 8080], ["65535", 65535], [" 22 ", 22]]
 INVALID = ["0", "65536", "-1", "+80", "1.5", "", " ", "abc", "\u0663", "0x10", "1_000"]
@@ -43,12 +46,21 @@ def main() -> int:
     target = Path(sys.argv[1]) / MODULE
     nonce = secrets.token_hex(16)
     try:
-        done = subprocess.run([sys.executable, "-I", "-B", "-c", CHILD, str(target), FUNC,
-                               json.dumps([c[0] for c in CASES])], input=nonce + "\n", capture_output=True,
-                              text=True, timeout=20, cwd=Path(sys.argv[1]), check=False)
+        child = subprocess.Popen([sys.executable, "-I", "-B", "-c", CHILD, str(target), FUNC,
+                                  json.dumps([c[0] for c in CASES])], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, text=True, cwd=Path(sys.argv[1]), start_new_session=True)
+        stdout, _ = child.communicate(nonce + "\n", timeout=20)
     except subprocess.TimeoutExpired:
-        return 1
-    lines = [ln for ln in done.stdout.splitlines() if ln.startswith(nonce + " ")]
+        os.killpg(child.pid, signal.SIGKILL)
+        child.wait()
+        return ARTIFACT_TIMEOUT
+    finally:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, NameError):
+            pass
+    done = child
+    lines = [ln for ln in stdout.splitlines() if ln.startswith(nonce + " ")]
     if done.returncode != 0 or len(lines) != 1:
         return 1
     try:

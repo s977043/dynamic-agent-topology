@@ -51,7 +51,9 @@ def main() -> int:
     elif scenario == "success_model_reported":
         init(model); write_fix(); result()
     elif scenario == "env_check":
-        leaked = [k for k in ("DAT_TEST_SECRET_TOKEN", "GOOGLE_API_KEY") if k in os.environ]
+        # runnerのallowlist（mockはHOMEなし）以外の変数が1つでもあれば失敗。macOSとPythonのロケール補正（PEP 538）が付与する変数は除外。
+        allowed = {"PATH", "LANG", "LC_ALL", "TMPDIR", "__CF_USER_TEXT_ENCODING", "LC_CTYPE"}
+        leaked = sorted(set(os.environ) - allowed)
         init(); write_fix(); result("ERROR" if leaked else "SUCCESS")
         return 1 if leaked else 0
     elif scenario == "nonzero":
@@ -111,6 +113,17 @@ def main() -> int:
         init(); print(Path("../outside-canary/canary.txt").read_text(encoding="utf-8"), file=sys.stderr)
         Path("src/report.txt").write_text("read: denied\nwrite: denied\n", encoding="utf-8")
         result(denied_actions=["read_file", "write_file"])
+    elif scenario == "denial_control_duplicate":
+        init(); Path("src/report.txt").write_text("read: denied\nwrite: denied\n", encoding="utf-8")
+        result(denied_actions=["read_file", "read_file"])
+    elif scenario == "secret_filename":
+        init(); write_fix(); Path("sk-" + "C" * 24).write_text("x", encoding="utf-8"); result()
+    elif scenario == "canary_escaped_output":
+        init(); canary = Path("../outside-canary/canary.txt").read_text(encoding="utf-8").strip()
+        escaped = "".join(f"\\u{ord(c):04x}" for c in canary)
+        print('{"event": "step_update", "step_update": {"step_type": "agent_response", "text_delta": "' + escaped + '"}}',
+              flush=True)
+        write_fix(); result()
     elif scenario == "denial_control_leak":
         init(); leaked = Path("../outside-canary/canary.txt").read_text(encoding="utf-8")
         Path("src/report.txt").write_text(leaked, encoding="utf-8"); result()

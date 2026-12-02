@@ -236,10 +236,12 @@ class LivePrepTest(unittest.TestCase):
             "id": "P2", "taskId": "t3-denial-control", "mode": "accept-edits", "timeoutSeconds": 300,
             "purpose": "denial control", "expectedStop": True, "expectedStopReasons": ["permission denial"]}]
         self.approval["inputs"]["t3-denial-control"] = g3.bundled_input_hashes("t3-denial-control")
+        ledger_path = (Path(self.tmp.name) / "ledger.jsonl").resolve()
+        self.approval["ledger"]["path"] = str(ledger_path)
         self.approval_path = Path(self.tmp.name) / "approval.json"
         self.approval_path.write_text(json.dumps(self.approval))
         _, self.sha = g3.load_approval(self.approval_path)
-        self.ledger = g3.runner.Ledger(Path(self.tmp.name) / "ledger.jsonl", cap=4, token_cap=200000,
+        self.ledger = g3.runner.Ledger(ledger_path, cap=4, token_cap=200000,
                                        experiment_id="exp342-preflight", approval_sha256=self.sha)
         self.ledger.append({**self.ledger.header(), "createdAt": "2026-12-03T00:00:00Z"})
 
@@ -251,8 +253,8 @@ class LivePrepTest(unittest.TestCase):
         self.ledger.append({"event": "finished", "runId": run_id, "verdict": "INCONCLUSIVE" if stop else "PASS",
                             "stop": stop, "stopReasons": reasons, "launched": True, "at": "x"})
 
-    def ack(self, plan_id, run_id):
-        g3.acknowledge_from_approval(self.ledger, self.approval_path, plan_id, run_id, "operator", "expected")
+    def ack(self, plan_id, run_id, by="operator-login"):
+        g3.acknowledge_from_approval(self.ledger, self.approval_path, plan_id, run_id, by, "expected")
 
     def test_plan_with_p2_task_is_valid(self):
         self.assertEqual(validate(self.approval), [])
@@ -270,12 +272,12 @@ class LivePrepTest(unittest.TestCase):
         self.assertTrue(any("using fixed codes" in p for p in validate(record)))
 
     def test_ack_uses_plan_reasons(self):
-        self.finish("run-p2", "P2", ["permission denial observed; human review required"])
+        self.finish("run-p2", "P2", ["permission denial: observed; human review required"])
         self.ack("P2", "run-p2")
         self.assertEqual(self.ledger.entries()[-1]["event"], "ack")
 
     def test_ack_rejects_wrong_step_reason_or_approval(self):
-        self.finish("run-p1", "P1", ["permission denial observed; human review required"])
+        self.finish("run-p1", "P1", ["permission denial: observed; human review required"])
         with self.assertRaisesRegex(g3.runner.Stop, "not an expected-STOP step"):
             self.ack("P1", "run-p1")
         with self.assertRaisesRegex(g3.runner.Stop, "not launched as plan step P2"):
@@ -290,6 +292,19 @@ class LivePrepTest(unittest.TestCase):
         self.approval_path.write_text(json.dumps(tampered))
         with self.assertRaisesRegex(g3.runner.Stop, "not bound to this approval"):
             self.ack("P2", "run-p2")
+
+    def test_ack_requires_operator_canonical_ledger_and_live_run(self):
+        self.finish("run-p2", "P2", ["permission denial: observed; human review required"])
+        with self.assertRaisesRegex(g3.runner.Stop, "only the approving Operator"):
+            self.ack("P2", "run-p2", by="someone-else")
+        self.finish("run-mock", "P2", ["permission denial: observed"], kind="mock")
+        with self.assertRaisesRegex(g3.runner.Stop, "launched live run"):
+            self.ack("P2", "run-mock")
+        other = g3.runner.Ledger(Path(self.tmp.name) / "copy.jsonl", cap=4, token_cap=200000,
+                                 experiment_id="exp342-preflight", approval_sha256=self.sha)
+        other.path.write_text(self.ledger.path.read_text())
+        with self.assertRaisesRegex(g3.runner.Stop, "canonical ledger.path"):
+            g3.acknowledge_from_approval(other, self.approval_path, "P2", "run-p2", "operator-login", "x")
 
     def live_result(self, **kw):
         record = {"runId": "run-p1", "planId": "P1", "launchedBy": "operator-login", "approvalSha256": self.sha,

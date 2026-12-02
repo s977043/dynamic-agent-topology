@@ -193,6 +193,22 @@ class ApprovalTest(unittest.TestCase):
             finally:
                 os.chdir(cwd)
 
+    def test_cli_ledger_must_be_approved_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            binary = tmp / "agy"
+            binary.write_bytes(b"x")
+            ledger = tmp / "other.jsonl"
+            ledger.write_text(json.dumps(HEADER) + "\n")
+            out = tmp / "approval.json"
+            out.write_text(json.dumps(VALID))
+            import io
+            from contextlib import redirect_stdout
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                g3.main(["check-approval", str(out), "--binary", str(binary), "--ledger", str(ledger)])
+            self.assertIn("--ledger is not the approved ledger.path", buf.getvalue())
+
     def test_wrong_nested_types_do_not_crash(self):
         self.assertEqual(validate(modified(("credits",), "yes")), ["credits must be an object"])
         self.assertEqual(validate([]), ["approval must be a JSON object"])

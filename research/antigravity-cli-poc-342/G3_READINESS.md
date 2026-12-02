@@ -89,3 +89,5 @@ runner の live 経路は未実装のまま。Operator が §1 の O 項目を�
 再レビュー結果は PR に記録する。
 
 再レビュー：Evaluation/Architecture は **APPROVE**（参考 N-1 は §5 に反映後、コードでも理由照合を実装）。Security（Codex）は S-1〜S-3・S-5・S-7・S-8 解消、S-4・S-6 部分解消、新規必須4件（異常 STOP の解除、`null` や型違いの台帳 header、help 実行対象と hash 対象の不一致、計画 ID の型）→ 台帳への STOP 理由記録と期待理由照合、header の object・厳密型検査、実体の絶対パスで実行とhash、ID の型検査を先に実施、で対応。
+
+Security 3回目：REQUEST_CHANGES（必須3・要修正1）→ 空文字の期待理由を拒否、秘密検出STOPと理由未記録（例外経路の `null`）のSTOPは解除不可、`check-approval --ledger` は承認記録の `ledger.path` と一致必須、runner の header 検査も object・厳密型、で対応。

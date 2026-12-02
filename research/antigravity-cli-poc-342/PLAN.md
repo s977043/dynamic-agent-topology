@@ -96,7 +96,7 @@ Offlineテスト全PASS（3.12）、既存validator・freeze検査PASS、独立�
 | --- | --- | --- |
 | G0 | GO | main・関連作業・既存資産を確認済み |
 | G1 | PARTIAL | CLI版・help・設定ファイル有無は確認。認証・契約残量・fallback実効値・Claude/Codex課金経路はUNKNOWN |
-| G2 | GO（独立レビュー条件付き） | Offline runner・57テストPASS（3.12、#344時点。G3 readiness PRで62件）。レビュー結果は下記 |
+| G2 | GO（独立レビュー条件付き） | Offline runner・57テストPASS（3.12、#344時点。G3 readiness PRで64件）。レビュー結果は下記 |
 | G3 | **NO-GO** | 規約適合のOperator判断、残量・追加課金なしの根拠、実効権限・隔離確認、Operator承認が未了 |
 | G4 | NO-GO | G3未通過。arm A/Bのrunner未実装 |
 

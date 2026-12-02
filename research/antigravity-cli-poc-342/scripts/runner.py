@@ -275,8 +275,10 @@ class Ledger:
             raise Stop("ledger requires an experiment id")
         if not rows:
             return
-        first = {k: v for k, v in rows[0].items() if k != "createdAt"}
-        if first != self.header():
+        first = {k: v for k, v in rows[0].items() if k != "createdAt"} if isinstance(rows[0], dict) else None
+        expected = self.header()
+        # True と 1、5.0 と 5 を同一視しないよう型も比べる。
+        if first != expected or any(type(first.get(k)) is not type(v) for k, v in expected.items()):
             raise Stop("ledger header mismatch: experiment id, cap and token cap are fixed at creation")
         if any(r.get("event") == "header" for r in rows[1:]):
             raise Stop("ledger has more than one header")
@@ -336,7 +338,10 @@ class Ledger:
         if run_id not in finished or not finished[run_id].get("stop"):
             raise Stop(f"only a finished STOP run can be acknowledged: {run_id}")
         actual = finished[run_id].get("stopReasons")
-        if not expected_stop_reasons or not isinstance(actual, list) or not actual or not all(
+        if not isinstance(actual, list) or "secret pattern detected" in actual:
+            raise Stop(f"STOP without full reasons or with a secret cannot be acknowledged: {run_id}")
+        if not expected_stop_reasons or not all(isinstance(e, str) and e.strip() for e in expected_stop_reasons) \
+                or not actual or not all(
                 any(str(r).startswith(e) for e in expected_stop_reasons) for r in actual):
             raise Stop(f"unexpected STOP cannot be acknowledged; preflight must be aborted: {run_id}")
         if any(r["event"] == "ack" and r["runId"] == run_id for r in rows):

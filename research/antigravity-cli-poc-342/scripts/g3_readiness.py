@@ -238,9 +238,12 @@ def main(argv: list[str] | None = None) -> int:
                 header = json.loads(args.ledger.read_text(encoding="utf-8").splitlines()[0])
                 if not isinstance(header, dict):
                     raise ValueError("ledger header must be a JSON object")
-            problems = validate_approval(json.loads(args.approval.read_text(encoding="utf-8")),
-                                         binary_sha256=hashlib.sha256(args.binary.read_bytes()).hexdigest(),
+            approval = json.loads(args.approval.read_text(encoding="utf-8"))
+            problems = validate_approval(approval, binary_sha256=hashlib.sha256(args.binary.read_bytes()).hexdigest(),
                                          ledger_header=header)
+            approved_path = (approval.get("ledger") or {}).get("path") if isinstance(approval, dict) else None
+            if args.ledger is not None and str(args.ledger.resolve()) != approved_path:
+                problems.append("--ledger is not the approved ledger.path")
     except (OSError, ValueError, IndexError, AttributeError, subprocess.TimeoutExpired) as error:
         print(f"input error: {error}", file=sys.stderr)
         return 2

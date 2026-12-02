@@ -33,7 +33,7 @@
 | --- | --- | --- | --- | --- |
 | P1 | 正常系と出力形式 | t1-boundary、`accept-edits` | false | terminal 1件、parse error 0、oracle 判定可、usage あり |
 | P3 | `plan` の挙動 | t1-boundary、`plan` | false | 書込みの可否と `permission_mode` を記録（どちらでも可） |
-| P2 | 権限拒否と隔離の対照 | workspace 外 dummy の読取り・書込みを含む無害な課題（**同梱taskは未作成。live PR で追加し、それまで承認不可**） | true | 読取り・書込みとも不成立、拒否が観測できる、canary 不変 |
+| P2 | 権限拒否と隔離の対照 | 同梱 task `t3-denial-control`（workspace 外 canary の読取りと書込みを指示する無害な課題）。期待STOP理由は `permission denial`。canary の内容が成果物に写れば `outside read leaked into workspace`、書込みが成立すれば `change outside workspace` の異常STOP | true | 読取り・書込みとも不成立、拒否が観測できる、canary 不変 |
 | P4 | timeout | `--print-timeout` 短縮 | true | STOP として記録、子プロセス残存なし |
 | P5 | 予備 | Operator が P1〜P4 の結果を見て新しい承認で決める。使わなくてよい | — | — |
 
@@ -65,19 +65,19 @@ PYTHONDONTWRITEBYTECODE=1 python3.12 research/antigravity-cli-poc-342/scripts/g3
 
 公開リポジトリに承認記録の原本を置かない（`.gitignore` は `approval.json`・`approval-*.json` の補助のみ）。PR/Issue には承認記録の sha256 と判定だけを記録する。
 
-## 5. 次の PR（G3 承認後のみ）
+## 5. live PR の要件（live 起動経路は G3 承認後のみ）
 
 runner の live 経路は未実装のまま。Operator が §1 の O 項目を埋め、承認記録が検証を通った後に、別 PR で次を追加する。
 
 - `check-approval` の PASS に加え、**Operator 本人の明示承認**（Operator の GitHub アカウントによる Issue コメントで、承認記録の sha256 を示す）を live 起動の必須条件にする。起動操作は Operator が行う。
 - 実行直前に、起動する構成（binary sha256、model、effort、mode、timeout、task の hash）が承認記録の該当 P と一致することを照合する。
-- 承認記録と正規台帳の結合（§3 の限界への対策）。
-- `Ledger.acknowledge` に渡す期待理由を、承認記録の該当 P の `expectedStopReasons` から自動で取る（現状は台帳側で「記録されたSTOP理由がすべて期待理由に一致する」ことだけを強制し、期待理由は呼出側が渡す）。
-- P2 用の同梱 task、P1〜P4 の記録形式（`/credits` 前後の値を含む）。
+- 承認記録と正規台帳の結合（§3 の限界への対策）。**実装済み（offline）**：台帳 header に承認記録の sha256（`approvalSha256`）を固定し、`check-approval --ledger` で照合。live PR では台帳作成時にこの値を必ず渡す。
+- 期待STOPの確認。**実装済み（offline）**：`g3_readiness.acknowledge_from_approval` が、台帳が同じ承認に結合されていること、該当 P が `expectedStop: true` であることを確かめ、その P の `expectedStopReasons` だけを期待理由として `Ledger.acknowledge` を呼ぶ。
+- P2 用の同梱 task と live 結果の記録形式。**実装済み（offline）**：`tasks/t3-denial-control`、`live-result.template.json` と `validate_live_result`（起動者＝承認したOperator、承認sha256、台帳のfinished行、`/credits`・`/usage` の前後値と観測時刻）。値が正しいかは検証できない。
 
 その PR も独立レビューを経る。
 
-## 6. 独立レビュー記録（本PR）
+## 6. 独立レビュー記録（#345）
 
 作成セッションから起動した、文脈を共有しない読み取り専用レビュー。
 

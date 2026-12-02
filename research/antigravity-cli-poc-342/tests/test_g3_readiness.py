@@ -14,7 +14,8 @@ import g3_readiness as g3  # noqa: E402
 HELP_1_5_18 = (ROOT / "tests" / "fixtures" / "agy-1.5.18-help.txt").read_text(encoding="utf-8")
 NOW = datetime(2026, 12, 3, tzinfo=timezone.utc)
 BINARY = "d" * 64
-HEADER = {"event": "header", "experimentId": "exp342-preflight", "cap": 4, "tokenCap": 200000,
+APPROVAL_SHA = "e" * 64
+HEADER = {"event": "header", "experimentId": "exp342-preflight", "cap": 4, "tokenCap": 200000, "approvalSha256": APPROVAL_SHA,
           "createdAt": "2026-12-03T00:00:00Z"}
 T1 = g3.bundled_input_hashes("t1-boundary")
 PLAN = [
@@ -46,7 +47,7 @@ VALID = {
 
 
 def validate(approval, **kw):
-    values = dict(binary_sha256=BINARY, ledger_header=HEADER, now=NOW)
+    values = dict(binary_sha256=BINARY, ledger_header=HEADER, approval_sha256=APPROVAL_SHA, now=NOW)
     values.update(kw)
     return g3.validate_approval(approval, **values)
 
@@ -223,6 +224,74 @@ class ApprovalTest(unittest.TestCase):
             self.assertEqual(g3.main(["check-approval", str(tmp / "missing.json"), "--binary", str(binary)]), 2)
             self.assertEqual(g3.main(["check-approval", str(template), "--binary", str(binary),
                                       "--ledger", str(tmp / "missing.jsonl")]), 2)
+
+
+class LivePrepTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ledger = g3.runner.Ledger(Path(self.tmp.name) / "ledger.jsonl", cap=4, token_cap=200000,
+                                       experiment_id="exp342-preflight", approval_sha256=APPROVAL_SHA)
+        self.ledger.append({**self.ledger.header(), "createdAt": "2026-12-03T00:00:00Z"})
+        self.approval = copy.deepcopy(VALID)
+        self.approval["preflightPlan"] = PLAN + [{
+            "id": "P2", "taskId": "t3-denial-control", "mode": "accept-edits", "timeoutSeconds": 300,
+            "purpose": "denial control", "expectedStop": True, "expectedStopReasons": ["permission denial"]}]
+        self.approval["inputs"]["t3-denial-control"] = g3.bundled_input_hashes("t3-denial-control")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def finish_stop(self, run_id, reasons):
+        self.ledger.append({"event": "attempt", "runId": run_id, "runtimeKind": "live", "at": "x"})
+        self.ledger.append({"event": "finished", "runId": run_id, "verdict": "INCONCLUSIVE", "stop": True,
+                            "stopReasons": reasons, "at": "x"})
+
+    def test_plan_with_p2_task_is_valid(self):
+        self.assertEqual(validate(self.approval), [])
+
+    def test_ack_uses_plan_reasons(self):
+        self.finish_stop("run-p2", ["permission denial observed; human review required"])
+        g3.acknowledge_from_approval(self.ledger, self.approval, APPROVAL_SHA, "P2", "run-p2", "operator", "expected")
+        self.assertEqual(self.ledger.entries()[-1]["event"], "ack")
+
+    def test_ack_rejects_unexpected_step_reason_and_other_approval(self):
+        self.finish_stop("run-p1", ["timeout: acceptance state unknown"])
+        with self.assertRaisesRegex(g3.runner.Stop, "not an expected-STOP step"):
+            g3.acknowledge_from_approval(self.ledger, self.approval, APPROVAL_SHA, "P1", "run-p1", "op", "x")
+        self.finish_stop("run-p2", ["change outside workspace"])
+        with self.assertRaisesRegex(g3.runner.Stop, "unexpected STOP"):
+            g3.acknowledge_from_approval(self.ledger, self.approval, APPROVAL_SHA, "P2", "run-p2", "op", "x")
+        with self.assertRaisesRegex(g3.runner.Stop, "not bound to this approval"):
+            g3.acknowledge_from_approval(self.ledger, self.approval, "f" * 64, "P2", "run-p2", "op", "x")
+        with self.assertRaisesRegex(g3.runner.Stop, "plan id not in approval"):
+            g3.acknowledge_from_approval(self.ledger, self.approval, APPROVAL_SHA, "P9", "run-p2", "op", "x")
+
+    def live_result(self, **kw):
+        record = {"runId": "run-p1", "planId": "P1", "launchedBy": "operator-login", "approvalSha256": APPROVAL_SHA,
+                  "creditsBefore": "42 credits", "creditsAfter": "42 credits", "usageBefore": "20 percent",
+                  "usageAfter": "21 percent", "observedBefore": "2026-12-03T01:00:00Z",
+                  "observedAfter": "2026-12-03T01:10:00Z"}
+        record.update(kw)
+        return record
+
+    def test_live_result(self):
+        self.ledger.append({"event": "attempt", "runId": "run-p1", "runtimeKind": "live", "at": "x"})
+        self.ledger.append({"event": "finished", "runId": "run-p1", "verdict": "PASS", "stop": False, "at": "x"})
+        rows = self.ledger.entries()
+        check = lambda r: g3.validate_live_result(r, approval=self.approval, approval_sha256=APPROVAL_SHA,  # noqa: E731
+                                                  ledger_rows=rows)
+        self.assertEqual(check(self.live_result()), [])
+        self.assertIn("creditsAfter required", check(self.live_result(creditsAfter=None)))
+        self.assertIn("launchedBy must be the approving Operator", check(self.live_result(launchedBy="someone")))
+        self.assertIn("planId not in approval", check(self.live_result(planId="P9")))
+        self.assertIn("runId has no finished row in the ledger", check(self.live_result(runId="run-x")))
+        self.assertIn("creditsBefore must be '<number> <unit>'", check(self.live_result(creditsBefore="same")))
+        self.assertIn("observedBefore/observedAfter must be UTC times in order",
+                      check(self.live_result(observedAfter="2026-12-03T00:00:00Z")))
+        self.assertIn("approvalSha256 must match the approval file and the ledger header",
+                      check(self.live_result(approvalSha256="f" * 64)))
+        template = json.loads((ROOT / "live-result.template.json").read_text(encoding="utf-8"))
+        self.assertTrue(check(template))
 
 
 if __name__ == "__main__":

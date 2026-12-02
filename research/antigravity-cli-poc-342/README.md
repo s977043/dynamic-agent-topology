@@ -12,7 +12,7 @@
 | --- | --- |
 | `scripts/runner.py` | 1 task = 1 invocation の最小runner。固定argv（追加引数なし）・`shell=False`・使い捨てtmp workspace・env allowlist・timeout/cancel・process group停止・公式形式のNDJSON解析・terminal status判定・別processの独立oracle・台帳（起動前計上、cap、token cap、retry 0、in-flight検出、STOP永続化）・lock・秘密scan・許可外変更/保護入力/外部canaryの検出 |
 | `tests/fake_agy.py` | 公式docsの `stream-json` 例（`{"event":…, <kind>:{…}}`）に合わせた **偽CLI**。実CLIの挙動の証拠ではない |
-| `tests/test_offline.py` | Mockによる正常系・異常系66件（公式docsのサンプル行の解析を含む） |
+| `tests/test_offline.py` | Mockによる正常系・異常系69件（公式docsのサンプル行の解析を含む） |
 | `tasks/t*/` | 公開合成fixture（初期コード・可視テスト・prompt） |
 | `oracles/` | 採点用の隠しoracle。workspaceにコピーしない |
 

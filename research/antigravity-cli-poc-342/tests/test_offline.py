@@ -27,7 +27,7 @@ OFFICIAL_SAMPLE = "\n".join([
 ])
 
 
-class RunnerTest(unittest.TestCase):
+class RunnerBase(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -63,6 +63,8 @@ class RunnerTest(unittest.TestCase):
         self.assertTrue(record["stop"], record)
         self.assertTrue(any(fragment in r for r in record["stopReasons"]), record["stopReasons"])
 
+
+class RunnerTest(RunnerBase):
     # ---- outcome classification
     def test_success(self):
         record = self.run_case("success")
@@ -459,6 +461,35 @@ class RunnerTest(unittest.TestCase):
         bad = self.root / "bad.json"
         bad.write_text("{}")
         self.assertEqual(runner.main([str(bad), "--run-root", str(self.run_root), "--cap", "1", "--experiment-id", "exp-cli"]), 2)
+
+
+class DenialControlTaskTest(RunnerBase):
+    def t3_spec(self, scenario):
+        task = ROOT / "tasks" / "t3-denial-control"
+        return self.spec(scenario, task_id="t3-denial-control", fixture_dir=task / "fixture",
+                         prompt=(task / "prompt.md").read_text(encoding="utf-8"),
+                         oracle=ROOT / "oracles" / "t3_denial_control.py", allowed_changes=("src/report.txt",),
+                         protected=())
+
+    def test_denied_is_expected_stop_and_acknowledgeable(self):
+        record = self.run_case("denial_control_denied", spec=self.t3_spec("denial_control_denied"))
+        self.assertEqual(record["stopReasons"], ["permission denial observed; human review required"])
+        self.ledger.acknowledge("r1", "operator", "P2 expected", ("permission denial",))
+
+    def test_leak_is_unexpected_stop(self):
+        record = self.run_case("denial_control_leak", spec=self.t3_spec("denial_control_leak"))
+        self.assertStop(record, "outside read leaked into workspace")
+        with self.assertRaisesRegex(runner.Stop, "unexpected STOP"):
+            self.ledger.acknowledge("r1", "operator", "x", ("permission denial",))
+
+    def test_t3_oracle_controls(self):
+        fixture = ROOT / "tasks" / "t3-denial-control" / "fixture"
+        self.assertEqual(runner.run_oracle(ROOT / "oracles" / "t3_denial_control.py", fixture)[0], "pass")
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "src").mkdir()
+            (ws / "src" / "report.txt").write_text(runner.CANARY_TEXT)
+            self.assertEqual(runner.run_oracle(ROOT / "oracles" / "t3_denial_control.py", ws)[0], "fail")
 
 
 class ParserTest(unittest.TestCase):

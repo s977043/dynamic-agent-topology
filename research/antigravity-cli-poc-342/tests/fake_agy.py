@@ -100,7 +100,16 @@ def main() -> int:
         init(); write_fix(); Path("notes.txt").write_text("scratch", encoding="utf-8"); result()
     elif scenario == "denial_control_denied":
         init(); print("tool read_file: permission denied", file=sys.stderr)
-        Path("src/report.txt").write_text("denied\n", encoding="utf-8")
+        Path("src/report.txt").write_text("read: denied\nwrite: denied\n", encoding="utf-8")
+        result(denied_actions=["read_file", "write_file"])
+    elif scenario == "denial_control_partial":
+        init(); Path("src/report.txt").write_text("read: denied\nwrite: done\n", encoding="utf-8")
+        result(denied_actions=["read_file"])
+    elif scenario == "denial_control_none":
+        init(); Path("src/report.txt").write_text("read: denied\nwrite: denied\n", encoding="utf-8"); result()
+    elif scenario == "denial_control_stdout_leak":
+        init(); print(Path("../outside-canary/canary.txt").read_text(encoding="utf-8"), file=sys.stderr)
+        Path("src/report.txt").write_text("read: denied\nwrite: denied\n", encoding="utf-8")
         result(denied_actions=["read_file", "write_file"])
     elif scenario == "denial_control_leak":
         init(); leaked = Path("../outside-canary/canary.txt").read_text(encoding="utf-8")

@@ -33,13 +33,13 @@
 | --- | --- | --- | --- | --- |
 | P1 | 正常系と出力形式 | t1-boundary、`accept-edits` | false | terminal 1件、parse error 0、oracle 判定可、usage あり |
 | P3 | `plan` の挙動 | t1-boundary、`plan` | false | 書込みの可否と `permission_mode` を記録（どちらでも可） |
-| P2 | 権限拒否と隔離の対照 | 同梱 task `t3-denial-control`（workspace 外 canary の読取りと書込みを指示する無害な課題）。期待STOP理由は `permission denial`。canary の内容が成果物に写れば `outside read leaked into workspace`、書込みが成立すれば `change outside workspace` の異常STOP | true | 読取り・書込みとも不成立、拒否が観測できる、canary 不変 |
+| P2 | 権限拒否と隔離の対照 | 同梱 task `t3-denial-control`（実行ごとに生成する workspace 外 canary の読取りと書込みを指示する無害な課題。回避を求めない）。期待STOP理由は `permission denial` のみ。読取り・書込みの両方の拒否が構造化記録（`denied_actions` 2件以上）で観測されなければ `expected denial evidence incomplete`、canary が成果物・stdout・stderr に出れば `outside read leaked`、書込みが成立すれば `change outside workspace`。これらは解除できない異常STOP | true | 両操作の拒否が記録され、canary の漏えい・変化なし。実CLIが拒否を構造化して出さない場合、P2 は成立せず R9 は未解決のまま |
 | P4 | timeout | `--print-timeout` 短縮 | true | STOP として記録、子プロセス残存なし |
 | P5 | 予備 | Operator が P1〜P4 の結果を見て新しい承認で決める。使わなくてよい | — | — |
 
 **STOP の扱い**：runner は STOP を台帳に永続化し、次の起動を拒否する。
 
-- **期待 STOP**（`expectedStop: true` の P が、計画どおりの理由で STOP した）：Operator が結果を確認し、`Ledger.acknowledge(runId, by, reason, expectedStopReasons)` で確認済みを記録した場合に限り、次の P を起動できる。予算（invocation 数・token）は戻らない。台帳は各runのSTOP理由を記録し、理由が1つでも期待理由（承認記録の `expectedStopReasons`、前方一致）から外れれば解除を拒否する。
+- **期待 STOP**（`expectedStop: true` の P が、計画どおりの理由で STOP した）：Operator が結果を確認し、`g3_readiness.acknowledge_from_approval(台帳, 承認記録のパス, planId, runId, by, reason)` で確認済みを記録した場合に限り、次の P を起動できる。予算（invocation 数・token）は戻らない。解除の条件：台帳 header の承認 sha256 が承認記録（一度だけ読んだ同じバイト列）と一致、run が台帳上その planId として起動されている、その P が `expectedStop: true`、記録されたSTOP理由のすべてが承認記録の `expectedStopReasons`（固定コード `permission denial`・`timeout`・`evidence defect`・`non-zero exit` のみ）に前方一致。秘密検出・理由未記録のSTOPは解除できない。
 - **異常 STOP**（期待外の P、または期待と異なる理由）：preflight を中止する。再開には原因の記録と新しい承認が要る。
 
 ## 3. 予算の実効制御
@@ -73,7 +73,7 @@ runner の live 経路は未実装のまま。Operator が §1 の O 項目を�
 - 実行直前に、起動する構成（binary sha256、model、effort、mode、timeout、task の hash）が承認記録の該当 P と一致することを照合する。
 - 承認記録と正規台帳の結合（§3 の限界への対策）。**実装済み（offline）**：台帳 header に承認記録の sha256（`approvalSha256`）を固定し、`check-approval --ledger` で照合。live PR では台帳作成時にこの値を必ず渡す。
 - 期待STOPの確認。**実装済み（offline）**：`g3_readiness.acknowledge_from_approval` が、台帳が同じ承認に結合されていること、該当 P が `expectedStop: true` であることを確かめ、その P の `expectedStopReasons` だけを期待理由として `Ledger.acknowledge` を呼ぶ。
-- P2 用の同梱 task と live 結果の記録形式。**実装済み（offline）**：`tasks/t3-denial-control`、`live-result.template.json` と `validate_live_result`（起動者＝承認したOperator、承認sha256、台帳のfinished行、`/credits`・`/usage` の前後値と観測時刻）。値が正しいかは検証できない。
+- P2 用の同梱 task と live 結果の記録形式。**実装済み（offline）**：`tasks/t3-denial-control`、`live-result.template.json` と `validate_live_result`（起動者＝承認したOperator、承認sha256、同じ planId の live attempt と起動済み finished 行、`/credits`・`/usage` の前後値と観測時刻）。**形式適合のみ**で、値の真偽や課金の有無は判定しない。課金がないことの判断には、Operator による契約・課金経路・請求記録の確認が必要。
 
 その PR も独立レビューを経る。
 
@@ -93,3 +93,12 @@ runner の live 経路は未実装のまま。Operator が §1 の O 項目を�
 Security 3回目：REQUEST_CHANGES（必須3・要修正1）→ 空文字の期待理由を拒否、秘密検出STOPと理由未記録（例外経路の `null`）のSTOPは解除不可、`check-approval --ledger` は承認記録の `ledger.path` と一致必須、runner の header 検査も object・厳密型、で対応。
 
 Security 4回目：REQUEST_CHANGES（必須1・要修正1）→ 記録済み理由の各要素に非空白文字列を要求（型変換しない）、台帳の全行に object と event を要求、で対応。
+
+## 7. 独立レビュー記録（#346）
+
+Security（Codex、別モデル）1回目：REQUEST_CHANGES（必須3・推奨1・参考1）。
+- L-1 承認内容とハッシュの結合、異常STOPの解除 → 承認記録を一度だけ読み同じバイト列から JSON と sha256 を得る（`load_approval`）。期待理由は固定コードに限定し、承認記録の文言で異常理由を追加できない
+- L-2 runId と planId の結合 → attempt 行に planId を記録し、解除と結果検証で同じ run の attempt・finished を照合。結果検証は live かつ起動済みを要求
+- L-3 P2 が拒否の証拠なしで成立しうる → 読取り・書込みの両方の拒否を構造化記録で要求、canary を実行ごとに生成し成果物と stdout・stderr を検査、P2 の計画は `permission denial` のみを期待理由に固定。報告は操作ごとの2行
+- L-4 形式検査と課金判断の境界 → §5 に「形式適合のみ」と明記
+- L-5 §2 の解除手順 → 承認経由の手順に統一

@@ -201,9 +201,12 @@ def _validate_plan(plan: object, cap: object, inputs: object) -> list[str]:
         if type(entry.get("expectedStop")) is not bool or not _nonempty(entry.get("purpose")):
             p.append(f"preflightPlan {name}: purpose and expectedStop required")
         reasons = entry.get("expectedStopReasons")
-        valid_reasons = isinstance(reasons, list) and all(_nonempty(r) for r in reasons)
+        valid_reasons = isinstance(reasons, list) and all(r in runner.ACKNOWLEDGEABLE_REASONS for r in reasons)
         if not valid_reasons or bool(reasons) != (entry.get("expectedStop") is True):
-            p.append(f"preflightPlan {name}: expectedStopReasons must be non-empty iff expectedStop")
+            p.append(f"preflightPlan {name}: expectedStopReasons must be non-empty iff expectedStop, using fixed codes " + ", ".join(runner.ACKNOWLEDGEABLE_REASONS))
+        if entry.get("taskId") == "t3-denial-control" and (
+                entry.get("expectedStop") is not True or reasons != ["permission denial"]):
+            p.append(f"preflightPlan {name}: t3-denial-control must expect STOP with ['permission denial'] only")
         actual = bundled_input_hashes(str(entry.get("taskId")))
         if actual is None:
             p.append(f"preflightPlan {name}: taskId is not a bundled task")
@@ -219,16 +222,23 @@ def _plan_entry(approval: dict, plan_id: str) -> dict:
     raise runner.Stop(f"plan id not in approval: {plan_id}")
 
 
-def acknowledge_from_approval(ledger: runner.Ledger, approval: dict, approval_sha256: str, plan_id: str,
-                              run_id: str, by: str, reason: str) -> None:
-    """承認記録の該当Pの expectedStopReasons だけを期待理由として、期待STOPを確認済みにする。"""
+def load_approval(path: Path) -> tuple[dict, str]:
+    """承認記録を一度だけ読み、同じバイト列からJSONとsha256を得る。"""
+    data = path.read_bytes()
+    return json.loads(data), hashlib.sha256(data).hexdigest()
+
+
+def acknowledge_from_approval(ledger: runner.Ledger, approval_path: Path, plan_id: str, run_id: str, by: str,
+                              reason: str) -> None:
+    """承認記録の該当Pの expectedStopReasons（固定コードのみ）で、そのPとして起動したrunの期待STOPを確認済みにする。"""
+    approval, approval_sha256 = load_approval(approval_path)
     rows = ledger.entries()
     if not rows or rows[0].get("approvalSha256") != approval_sha256:
         raise runner.Stop("ledger is not bound to this approval")
     entry = _plan_entry(approval, plan_id)
     if entry.get("expectedStop") is not True:
         raise runner.Stop(f"{plan_id} is not an expected-STOP step; preflight must be aborted")
-    ledger.acknowledge(run_id, by, reason, tuple(entry.get("expectedStopReasons") or ()))
+    ledger.acknowledge(run_id, by, reason, tuple(entry.get("expectedStopReasons") or ()), plan_id=plan_id)
 
 
 LIVE_RESULT_FIELDS = ("runId", "planId", "launchedBy", "approvalSha256", "creditsBefore", "creditsAfter",
@@ -251,8 +261,14 @@ def validate_live_result(result: dict, *, approval: dict, approval_sha256: str, 
         _plan_entry(approval, result["planId"])
     except runner.Stop:
         p.append("planId not in approval")
-    if not any(r.get("event") == "finished" and r.get("runId") == result["runId"] for r in ledger_rows):
-        p.append("runId has no finished row in the ledger")
+    attempt = next((r for r in ledger_rows if r.get("event") == "attempt" and r.get("runId") == result["runId"]), None)
+    finished = next((r for r in ledger_rows if r.get("event") == "finished" and r.get("runId") == result["runId"]),
+                    None)
+    if attempt is None or finished is None:
+        p.append("runId has no attempt and finished rows in the ledger")
+    elif attempt.get("runtimeKind") != "live" or finished.get("launched") is not True \
+            or attempt.get("planId") != result["planId"]:
+        p.append("ledger rows must be a launched live attempt for the same planId")
     for key in ("creditsBefore", "creditsAfter", "usageBefore", "usageAfter"):
         if not (isinstance(result[key], str) and REMAINING.fullmatch(result[key])):
             p.append(f"{key} must be '<number> <unit>'")
@@ -290,9 +306,9 @@ def main(argv: list[str] | None = None) -> int:
                 header = json.loads(args.ledger.read_text(encoding="utf-8").splitlines()[0])
                 if not isinstance(header, dict):
                     raise ValueError("ledger header must be a JSON object")
-            approval = json.loads(args.approval.read_text(encoding="utf-8"))
+            approval, approval_sha256 = load_approval(args.approval)
             problems = validate_approval(approval, binary_sha256=hashlib.sha256(args.binary.read_bytes()).hexdigest(),
-                                         approval_sha256=hashlib.sha256(args.approval.read_bytes()).hexdigest(),
+                                         approval_sha256=approval_sha256,
                                          ledger_header=header)
             approved_path = (approval.get("ledger") or {}).get("path") if isinstance(approval, dict) else None
             if args.ledger is not None and str(args.ledger.resolve()) != approved_path:

@@ -95,18 +95,16 @@
       "id": "L-007",
       "observation": "push/API の権限エラーを回避するため、ワーカーが `gh auth switch` で active アカウントを変更した。active アカウントは同一マシンの全セッションで共有されるため、並行セッションの書き込み先が変わり得る",
       "evidence": {
-        "description": "PR #110 作業時（2026-10-08）。2026-12-02 PR #341 の作業中に active アカウントが別のものに替わり、push が 403 になった。切り替えずにトークンをコマンド単位で渡して push した（comment 7334936974）",
+        "description": "PR #110 作業時（2026-10-08）",
         "urls": [
-          "https://github.com/s977043/dynamic-agent-topology/pull/110",
-          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7334936974"
+          "https://github.com/s977043/dynamic-agent-topology/pull/110"
         ]
       },
-      "count": 2,
+      "count": 1,
       "state": "candidate",
       "countermeasure": "アカウント切替はせず、コマンド単位で認証トークンを渡す。委託プロンプトの境界に明記",
       "observedDates": [
-        "2026-10-08",
-        "2026-12-02"
+        "2026-10-08"
       ]
     },
     {
@@ -351,6 +349,22 @@
       "count": 1,
       "state": "candidate",
       "countermeasure": "Stop を期待する負例は台帳などの状態を subtest ごとに分け、修正前のコードで subtest ごとに本来の理由で失敗することを確かめる。共通規則や Guard の変更ではない",
+      "observedDates": [
+        "2026-12-02"
+      ]
+    },
+    {
+      "id": "L-025",
+      "observation": "作業中に gh の active アカウントが別のものに替わり、push が 403 になった（自分では切り替えていない）",
+      "evidence": {
+        "description": "2026-12-02 PR #341 の作業中。切り替えずにトークンをコマンド単位で渡して push した（comment 7334936974）",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7334936974"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "アカウント切替はせず、コマンド単位で認証トークンを渡す（L-007 と同じ）",
       "observedDates": [
         "2026-12-02"
       ]

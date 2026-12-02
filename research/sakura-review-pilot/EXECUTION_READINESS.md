@@ -33,7 +33,9 @@ templateの未確認値はnull/falseで、実行可能な承認を生成しな�
 | publicSyntheticDataOnly | 採択済みの公開合成入力と正規化final findingsだけを送る確認 |
 | trainReviewRef / burdenRuleRef / g3ApprovalRef | G5だけで必須。Train判断・採否/負担基準・既存G3承認に対応 |
 
-G3へTestを混ぜない。G5はpreflight/Trainが全件正常終了し、既知のG3承認を参照するまで実行できない。G3のTrain結果をTestの実行許可に読み替えない。各送信直前に期限・残量・累積/段階上限・freezeを再検査する。承認JSONはローカルの本人申告であり電子署名・身元確認システムではない。公開Issue/PR等の根拠と本人判断をOperatorが照合する。
+G3へTestを混ぜない。G5はpreflight/Trainが全件正常終了し、Trainの最後の送信を行ったG3承認を参照し、その送信の終了後に承認された場合に限り実行できる。
+
+残量確認は1時間で失効し送信ごとに再検査するため、Train 18件は途中で `quota check stale` により停止し得る。予約前の停止で安全側であり、残量を確認し直して新しい承認（`attemptsAtQuotaCheck` は台帳の累積数）を作れば、成功済みcallを再送せずに続きから再開できる。G3のTrain結果をTestの実行許可に読み替えない。各送信直前に期限・残量・累積/段階上限・freezeを再検査する。承認JSONはローカルの本人申告であり電子署名・身元確認システムではない。公開Issue/PR等の根拠と本人判断をOperatorが照合する。
 
 ## 通信と証跡
 

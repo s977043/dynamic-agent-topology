@@ -32,6 +32,7 @@ class PreparedLive(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.path=Path(self.tmp.name).resolve()/'execution.sqlite'
+        clock=patch.object(l,'utc_now',lambda:(NOW-dt.timedelta(minutes=1)).isoformat());clock.start();self.addCleanup(clock.stop)
         self.grant=l.template(self.path,339,HEAD)
         self.grant.update(approvalRef='QA-G3',operator='QA_ONLY',environment='QA_FAKE',executionId='QA_EXECUTION',
             independentReviewRef='QA_ONLY_REVIEW',caseAcceptanceRef='QA_ONLY_CASES',ciPassed=True,remainingRequests=200,
@@ -112,6 +113,22 @@ class PreparedLive(unittest.TestCase):
         with self.assertRaises(p.Stop):l.run_gated(self.grant,'train',self.path,339,HEAD,t,now=NOW)
         self.assertEqual(t.requests,[])
         self.assertEqual(p.snapshot(self.path)['meta']['cumulativeAttempts'],7)
+
+    def test_g5_must_follow_the_g3_that_completed_train(self):
+        for variant in ('early','other'):
+            with self.subTest(variant=variant):
+                self.path=Path(self.tmp.name).resolve()/(variant+'.sqlite');self.grant['ledgerPath']=str(self.path)
+                self.run_fake();self.run_fake('train')
+                a=self.g5();a['ledgerPath']=str(self.path)
+                if variant=='early':
+                    a['approvedAt']=(NOW-dt.timedelta(minutes=2)).isoformat();a['quotaCheckedAt']=a['approvedAt']
+                else:
+                    renewed=copy.deepcopy(self.grant);renewed.update(approvalRef='QA-G3-OTHER',attemptsAtQuotaCheck=24)
+                    l.run_gated(renewed,'train',self.path,339,HEAD,p.FakeTransport(),now=NOW)
+                    a['g3ApprovalRef']='QA-G3-OTHER'
+                t=p.FakeTransport()
+                with self.assertRaises(p.Stop):l.run_gated(a,'test',self.path,339,HEAD,t,now=NOW)
+                self.assertEqual(t.requests,[])
 
     def test_marker_rejects_replaced_empty_ledger(self):
         self.run_fake()

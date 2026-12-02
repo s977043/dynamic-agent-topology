@@ -227,6 +227,15 @@ def run_gated(approval, stage, ledger, seed, head, transport, now=None, root=ROO
                 raise Stop('Train incomplete or failed; G5 not executable')
             if db.execute("SELECT COUNT(*) FROM approvals WHERE ref=? AND gate='G3'",(approval['g3ApprovalRef'],)).fetchone()[0]!=1:
                 raise Stop('G5 refers to an unknown G3 approval')
+            train_audits=sorted((json.loads(r['audit']) for r in rows if r['id'].startswith(('Q13-','Q14-','Q15-'))),
+                                key=lambda a:a['attemptId'])
+            g3_refs={r['ref'] for r in db.execute("SELECT ref FROM approvals WHERE gate='G3'")}
+            if any(a['approvalRef'] not in g3_refs for a in train_audits):
+                raise Stop('Train ran under a non-G3 approval')
+            if train_audits[-1]['approvalRef']!=approval['g3ApprovalRef']:
+                raise Stop('G5 must refer to the G3 approval that completed Train')
+            if timestamp(approval['approvedAt'])<timestamp(train_audits[-1]['endedAt']):
+                raise Stop('G5 approved before Train completed')
         used=len(reservations)
         if used>min(200,approval['maxTotalAttempts']): raise Stop('ledger already exceeds approval cap')
         if not 0<=approval['attemptsAtQuotaCheck']<=used: raise Stop('quota baseline differs from ledger')

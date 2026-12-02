@@ -53,7 +53,7 @@ PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.p
 ### 2. `remainingRequests` と `quotaEvidenceRef` の埋め方
 
 1. 承認作成の直前（1時間以内）に、さくらのクラウドのコントロールパネルでAI Engineの利用状況（無償枠のリクエスト残量・上限、料金）を表示する。画面名・項目名は確認時点の実画面に従い、そのまま記録する。
-2. 残量が数値で表示される場合だけ、その値を `remainingRequests`（整数、1以上）に入れ、`quotaReliable=true` とする。`quotaCheckedAt` に表示を確認したUTC offset付き時刻を入れる（`approvedAt` 以前、1時間以内）。
+2. 残量が数値で表示される場合だけ、その値を `remainingRequests`（整数）に入れ、`quotaReliable=true` とする。readinessは1以上しか検査しないが、その承認で送る予定数（G3は24、G5は108、再承認では残りの件数）以上でないと途中で上限到達の `STOP` になるため、不足なら承認しない。`quotaCheckedAt` に表示を確認したUTC offset付き時刻を入れる。条件は `quotaCheckedAt` ≤ `approvedAt` < `validUntil` ≤ `approvedAt`+24時間で、さらに**各送信の時点で**「現在時刻 − `quotaCheckedAt`」が1時間以内であること（超えると次の送信前に `STOP`、手順5）。
 3. `attemptsAtQuotaCheck` には確認時点の台帳の累積attempt数を入れる。初回は0。再承認時は、正常終了時の出力の `cumulativeAttempts`、または停止時は読み取り専用で `sqlite3 -readonly /absolute/operator-owned/sakura/sakura.sqlite 'SELECT COUNT(*) FROM attempts'` の値。
 4. `quotaEvidenceRef` には、確認した画面名・項目名・表示値・確認時刻を本人が記録した場所の参照（非公開メモのIDや公開Issueコメントの URL など。トークン・アカウントIDを含めない）を入れる。スクリーンショットを公開物に載せる場合は識別情報を伏せる。
 5. **残量表示が「-」・空欄・料金0円のみ等で数値の残量を判断できない場合は `quotaReliable=false` のままとし、readinessは `STOP` になる。これはNO-GOであり、推定値を入れて通さない。** サポート回答等で残量を確定できた場合だけ、その記録を `quotaEvidenceRef` に示して再判断する。
@@ -102,7 +102,11 @@ PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.p
 PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.py execute-live --ledger /absolute/operator-owned/sakura/sakura.sqlite --approval /absolute/operator-owned/sakura/g3-approval.json --stage preflight --operator-confirm-live
 ```
 
-preflight 6件が全件正常終了し、応答のJSON/model/finish/usageを確認してからTrainへ進む。
+preflight 6件が全件正常終了し、応答のJSON/model/finish/usageを確認してからTrainへ進む。`execute-live` の出力は状態と件数・usage小計だけなので、各callの中身は台帳を読み取り専用で確かめる。
+
+```bash
+sqlite3 -readonly /absolute/operator-owned/sakura/sakura.sqlite 'SELECT id,state,result,usage,audit FROM preflight ORDER BY id'
+```
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.py readiness --ledger /absolute/operator-owned/sakura/sakura.sqlite --approval /absolute/operator-owned/sakura/g3-approval.json --stage train
@@ -119,9 +123,11 @@ PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/live.p
 1. 台帳は消さず、そのまま保持する。
 2. 手順2で残量を確認し直す。
 3. 新しい承認ファイル（例 `g3-approval-2.json`）を作る。`approvalRef`・`quotaEvidenceRef`・`remainingRequests`・`quotaCheckedAt`・`approvedAt`・`validUntil` を更新し、`attemptsAtQuotaCheck` を台帳の現在の累積attempt数にする。`executionId`・`ledgerPath`・`planHash`・`reviewedHead` は変えない。
-4. 新しい承認で `readiness --stage train` → `execute-live --stage train --operator-confirm-live` を再実行する。受理後は古い承認では予約できない。
+4. トークン用シェルを閉じていれば手順3と§4冒頭をやり直し、新しい承認で `readiness --stage train` → `execute-live --stage train --operator-confirm-live` を再実行する。受理後は古い承認では予約できない。
 
 ### 6. G5: test（別承認）
+
+手順3の最後でシェルを閉じているため、G5の実行（手順5の再承認後の再開も同じ）では手順3をやり直してトークンを設定し、§4冒頭の `cd` と `command -v python3.12` を行ってから実行する。
 
 Train全件の正常終了、Train判断と採否・負担基準の承認を得た後、Trainの最後の送信の終了より後に残量を確認して別ファイルで承認する。G5承認の差分例（他の必須項目はG3と同様に埋める）:
 

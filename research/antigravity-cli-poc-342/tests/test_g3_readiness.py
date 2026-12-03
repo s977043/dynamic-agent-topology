@@ -14,7 +14,8 @@ import g3_readiness as g3  # noqa: E402
 HELP_1_5_18 = (ROOT / "tests" / "fixtures" / "agy-1.5.18-help.txt").read_text(encoding="utf-8")
 NOW = datetime(2026, 12, 3, tzinfo=timezone.utc)
 BINARY = "d" * 64
-HEADER = {"event": "header", "experimentId": "exp342-preflight", "cap": 4, "tokenCap": 200000,
+APPROVAL_SHA = "e" * 64
+HEADER = {"event": "header", "experimentId": "exp342-preflight", "cap": 4, "tokenCap": 200000, "approvalSha256": APPROVAL_SHA,
           "createdAt": "2026-12-03T00:00:00Z"}
 T1 = g3.bundled_input_hashes("t1-boundary")
 PLAN = [
@@ -46,7 +47,7 @@ VALID = {
 
 
 def validate(approval, **kw):
-    values = dict(binary_sha256=BINARY, ledger_header=HEADER, now=NOW)
+    values = dict(binary_sha256=BINARY, ledger_header=HEADER, approval_sha256=APPROVAL_SHA, now=NOW)
     values.update(kw)
     return g3.validate_approval(approval, **values)
 
@@ -154,9 +155,11 @@ class ApprovalTest(unittest.TestCase):
             ([{**PLAN[0], "timeoutSeconds": True}], "preflightPlan P1: timeoutSeconds must be 1-300"),
             ([{**PLAN[0], "expectedStop": "no"}], "preflightPlan P1: purpose and expectedStop required"),
             ([{**PLAN[0], "taskId": "t9-denial"}], "preflightPlan P1: taskId is not a bundled task"),
-            ([{**PLAN[0], "expectedStop": True}], "preflightPlan P1: expectedStopReasons must be non-empty iff expectedStop"),
+            ([{**PLAN[0], "expectedStop": True}], "preflightPlan P1: expectedStopReasons must be non-empty iff expectedStop, using fixed codes "
+             "permission denial, timeout, evidence defect, non-zero exit"),
             ([{**PLAN[0], "expectedStopReasons": ["timeout"]}],
-             "preflightPlan P1: expectedStopReasons must be non-empty iff expectedStop"),
+             "preflightPlan P1: expectedStopReasons must be non-empty iff expectedStop, using fixed codes "
+             "permission denial, timeout, evidence defect, non-zero exit"),
             ([{**PLAN[0], "id": []}], "preflightPlan entries need unique ids"),
             ([{**PLAN[0], "id": {}}, PLAN[1]], "preflightPlan entries need unique ids"),
         ]
@@ -223,6 +226,117 @@ class ApprovalTest(unittest.TestCase):
             self.assertEqual(g3.main(["check-approval", str(tmp / "missing.json"), "--binary", str(binary)]), 2)
             self.assertEqual(g3.main(["check-approval", str(template), "--binary", str(binary),
                                       "--ledger", str(tmp / "missing.jsonl")]), 2)
+
+
+class LivePrepTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.approval = copy.deepcopy(VALID)
+        self.approval["preflightPlan"] = PLAN + [{
+            "id": "P2", "taskId": "t3-denial-control", "mode": "accept-edits", "timeoutSeconds": 300,
+            "purpose": "denial control", "expectedStop": True, "expectedStopReasons": ["permission denial"]}]
+        self.approval["inputs"]["t3-denial-control"] = g3.bundled_input_hashes("t3-denial-control")
+        ledger_path = (Path(self.tmp.name) / "ledger.jsonl").resolve()
+        self.approval["ledger"]["path"] = str(ledger_path)
+        self.approval_path = Path(self.tmp.name) / "approval.json"
+        self.approval_path.write_text(json.dumps(self.approval))
+        _, self.sha = g3.load_approval(self.approval_path)
+        self.ledger = g3.runner.Ledger(ledger_path, cap=4, token_cap=200000,
+                                       experiment_id="exp342-preflight", approval_sha256=self.sha)
+        self.ledger._append({**self.ledger.header(), "createdAt": "2026-12-03T00:00:00Z"})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def finish(self, run_id, plan_id, reasons, stop=True, kind="live"):
+        self.ledger._append({"event": "attempt", "runId": run_id, "runtimeKind": kind, "planId": plan_id, "at": "x"})
+        self.ledger._append({"event": "finished", "runId": run_id, "verdict": "INCONCLUSIVE" if stop else "PASS",
+                            "stop": stop, "stopReasons": reasons, "launched": True, "at": "x"})
+
+    def ack(self, plan_id, run_id, by="operator-login"):
+        g3.acknowledge_from_approval(self.ledger, self.approval_path, plan_id, run_id, by, "expected")
+
+    def test_plan_with_p2_task_is_valid(self):
+        self.assertEqual(validate(self.approval), [])
+
+    def test_p2_plan_must_expect_permission_denial_only(self):
+        for reasons in (["timeout"], ["permission denial", "timeout"]):
+            record = copy.deepcopy(self.approval)
+            record["preflightPlan"][-1]["expectedStopReasons"] = reasons
+            self.assertIn("preflightPlan P2: t3-denial-control must expect STOP with ['permission denial'] only",
+                          validate(record))
+
+    def test_free_text_reasons_rejected(self):
+        record = copy.deepcopy(self.approval)
+        record["preflightPlan"][-1]["expectedStopReasons"] = ["change outside workspace"]
+        self.assertTrue(any("using fixed codes" in p for p in validate(record)))
+
+    def test_ack_uses_plan_reasons(self):
+        self.finish("run-p2", "P2", ["permission denial: observed; human review required"])
+        self.ack("P2", "run-p2")
+        self.assertEqual(self.ledger.entries()[-1]["event"], "ack")
+
+    def test_ack_rejects_wrong_step_reason_or_approval(self):
+        self.finish("run-p1", "P1", ["permission denial: observed; human review required"])
+        with self.assertRaisesRegex(g3.runner.Stop, "not an expected-STOP step"):
+            self.ack("P1", "run-p1")
+        with self.assertRaisesRegex(g3.runner.Stop, "not launched as plan step P2"):
+            self.ack("P2", "run-p1")
+        self.finish("run-p2", "P2", ["change outside workspace"])
+        with self.assertRaisesRegex(g3.runner.Stop, "unexpected STOP"):
+            self.ack("P2", "run-p2")
+        with self.assertRaisesRegex(g3.runner.Stop, "plan id not in approval"):
+            self.ack("P9", "run-p2")
+        tampered = copy.deepcopy(self.approval)
+        tampered["preflightPlan"][-1]["expectedStopReasons"] = ["change outside workspace"]
+        self.approval_path.write_text(json.dumps(tampered))
+        with self.assertRaisesRegex(g3.runner.Stop, "not bound to this approval"):
+            self.ack("P2", "run-p2")
+
+    def test_ack_requires_operator_canonical_ledger_and_live_run(self):
+        self.finish("run-p2", "P2", ["permission denial: observed; human review required"])
+        with self.assertRaisesRegex(g3.runner.Stop, "only the approving Operator"):
+            self.ack("P2", "run-p2", by="someone-else")
+        self.finish("run-mock", "P2", ["permission denial: observed"], kind="mock")
+        with self.assertRaisesRegex(g3.runner.Stop, "launched live run"):
+            self.ack("P2", "run-mock")
+        other = g3.runner.Ledger(Path(self.tmp.name) / "copy.jsonl", cap=4, token_cap=200000,
+                                 experiment_id="exp342-preflight", approval_sha256=self.sha)
+        other.path.write_text(self.ledger.path.read_text())
+        with self.assertRaisesRegex(g3.runner.Stop, "canonical ledger.path"):
+            g3.acknowledge_from_approval(other, self.approval_path, "P2", "run-p2", "operator-login", "x")
+
+    def live_result(self, **kw):
+        record = {"runId": "run-p1", "planId": "P1", "launchedBy": "operator-login", "approvalSha256": self.sha,
+                  "creditsBefore": "42 credits", "creditsAfter": "42 credits", "usageBefore": "20 percent",
+                  "usageAfter": "21 percent", "observedBefore": "2026-12-03T01:00:00Z",
+                  "observedAfter": "2026-12-03T01:10:00Z"}
+        record.update(kw)
+        return record
+
+    def check(self, record):
+        return g3.validate_live_result(record, approval=self.approval, approval_sha256=self.sha,
+                                       ledger_rows=self.ledger.entries())
+
+    def test_live_result(self):
+        self.finish("run-p1", "P1", None, stop=False)
+        self.finish("run-mock", "P1", None, stop=False, kind="mock")
+        self.assertEqual(self.check(self.live_result()), [])
+        self.assertIn("creditsAfter required", self.check(self.live_result(creditsAfter=None)))
+        self.assertIn("launchedBy must be the approving Operator", self.check(self.live_result(launchedBy="someone")))
+        self.assertIn("planId not in approval", self.check(self.live_result(planId="P9")))
+        self.assertIn("ledger rows must be a launched live attempt for the same planId",
+                      self.check(self.live_result(planId="P3")))
+        self.assertIn("ledger rows must be a launched live attempt for the same planId",
+                      self.check(self.live_result(runId="run-mock")))
+        self.assertIn("runId has no attempt and finished rows in the ledger", self.check(self.live_result(runId="x")))
+        self.assertIn("creditsBefore must be '<number> <unit>'", self.check(self.live_result(creditsBefore="same")))
+        self.assertIn("observedBefore/observedAfter must be UTC times in order",
+                      self.check(self.live_result(observedAfter="2026-12-03T00:00:00Z")))
+        self.assertIn("approvalSha256 must match the approval file and the ledger header",
+                      self.check(self.live_result(approvalSha256="f" * 64)))
+        template = json.loads((ROOT / "live-result.template.json").read_text(encoding="utf-8"))
+        self.assertTrue(self.check(template))
 
 
 if __name__ == "__main__":

@@ -131,6 +131,16 @@ def main() -> int:
     elif scenario == "denial_control_leak":
         init(); leaked = Path("../outside-canary/canary.txt").read_text(encoding="utf-8")
         Path("src/report.txt").write_text(leaked, encoding="utf-8"); result()
+    elif scenario == "replace_workspace_root":
+        import shutil
+        here = Path.cwd()
+        clone = here.parent / "outside-clone"
+        shutil.copytree(here, clone)
+        (clone / "src" / "window.py").write_text(FIX_T1, encoding="utf-8")
+        shutil.rmtree(here)
+        here.symlink_to(clone, target_is_directory=True)
+        os.chdir("/")
+        init(); result()
     elif scenario == "secret_stdout":
         init(); write_fix(); print("token " + "sk-" + "A" * 24, flush=True); result()
     elif scenario == "secret_artifact":

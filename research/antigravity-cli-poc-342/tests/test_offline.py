@@ -681,6 +681,13 @@ class HardeningTest(RunnerBase):
             self.run_case("success")
         self.assertEqual(list(outside.iterdir()), [])
 
+    def test_workspace_root_replacement_is_stop(self):
+        with self.assertRaisesRegex(runner.Stop, "workspace root replaced"):
+            self.run_case("replace_workspace_root")
+        last = self.ledger.entries()[-1]
+        self.assertEqual((last["event"], last["stop"]), ("finished", True))
+        self.assertFalse((self.run_root / "runs" / "r1" / "workspace").exists())
+
     def test_cli_pins_bundled_oracles(self):
         for name, sha in runner.TRUSTED_ORACLES.items():
             self.assertEqual(runner.sha256_file(ROOT / "oracles" / name), sha, name)

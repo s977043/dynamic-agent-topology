@@ -134,3 +134,8 @@ Security 4回目（#346）：REQUEST_CHANGES（必須 K-1〜K-3、推奨 K-4）�
 - K-3 保存先のリンク → `runs`・run ディレクトリ・`quarantine` をリンクを辿らずに確認し、run ディレクトリと隔離先は排他的に作成
 - K-4 oracle の回収 → 割込み・例外でも `finally` で group を回収
 - 同じ OS ユーザーによる改ざんへの耐性は、この PoC の対象外と README に明記した（脅威モデル）
+
+Security 5回目（#346、ループ上限の最終回）：REQUEST_CHANGES（必須 J-1、推奨 J-2）。
+- J-1 CLI による workspace ルートの差替え → CLI 終了直後、走査・採点・保存の前に、workspace がリンクでない同一ディレクトリ（device・inode が起動前と一致）であることを確認し、違えば STOP。回帰テストを追加
+- J-2 README の脅威モデル → 現行の R14〜R16 では同じユーザーの改ざんへの耐性を担保しないと訂正
+- J-1 修正後の確認レビューは、ループ上限のため未実施

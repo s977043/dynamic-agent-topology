@@ -64,7 +64,7 @@ TRUSTED_ORACLES = {
 }
 TRUSTED_CLI_FAKES = {
     "fake_agy_success.py": "b9e5cb368ed21495ae82b34056722ea65ab6ff0c45c0b830c9f97806e21b0ab2",
-    "fake_agy.py": "992e19e09dae5ea5a946394d0933abcd27e834f6521abe352b6f0e115e542f86",
+    "fake_agy.py": "8c5d389a0f96a464117772fd982e1b8861e39505eb478e554e952f7340ce214a",
 }
 ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 TASK_ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
@@ -729,6 +729,15 @@ def classify(proc: ProcessResult, obs: Observation, oracle_result: str, stops: l
 # ---------------------------------------------------------------- one run
 
 
+def _dir_identity(path: Path) -> tuple[int, int] | None:
+    """リンクを辿らずに、実ディレクトリなら (device, inode) を返す。"""
+    try:
+        info = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    return (info.st_dev, info.st_ino) if stat.S_ISDIR(info.st_mode) else None
+
+
 def make_private_dir(path: Path, exist_ok: bool) -> None:
     """リンクでないディレクトリを用意する。既存がリンク・非ディレクトリ・他人所有ならSTOP。"""
     try:
@@ -828,6 +837,7 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
             raise Stop("staged fixture does not match the verified hash")
         oracle_copy = stage_verified(spec.oracle, hashes["oracleHash"], sandbox_root / "oracle")
         before = snapshot(workspace)
+        root_identity = _dir_identity(workspace)
         outside_before = snapshot(outside)
         started_at = utc_now()
         argv = build_argv(spec)
@@ -852,6 +862,9 @@ def _run_reserved(spec: RunSpec, run_root: Path, run_dir: Path, ledger: Ledger, 
         ledger.finish(spec.run_id, "STOP", True)
         raise
     try:
+        # CLIがworkspaceのルート自体を差し替えていないか、走査・採点・保存の前に確かめる。
+        if _dir_identity(workspace) != root_identity or _dir_identity(outside) is None:
+            raise Stop("workspace root replaced by the CLI")
         obs = parse_stream(proc.stdout)
         after = snapshot(workspace)
         tampered, unauthorized = change_report(before, after, spec)

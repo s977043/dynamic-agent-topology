@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "expression": "allowed(3,3)",
+      "expected": false,
+      "defectIndex": 0
+    },
+    {
+      "expression": "allowed(0,3)",
+      "expected": true,
+      "defectIndex": null
+    },
+    {
+      "expression": "allowed(-1,3)",
+      "expected": false,
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q01-D1",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "medium",
+      "meaning": "index equal to capacity is incorrectly accepted"
+    }
+  ],
+  "corrected": "def allowed(index, capacity):\n    return 0 <= index < capacity\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "expression": "deliver(lambda: (_ for _ in ()).throw(ValueError(\"offline\")))",
+      "raises": "ValueError",
+      "defectIndex": 0
+    },
+    {
+      "expression": "deliver(lambda: 9)",
+      "expected": 9,
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q04-D1",
+      "file": "src/module.py",
+      "lines": [
+        5,
+        5
+      ],
+      "severity": "medium",
+      "meaning": "sender ValueError swallowed"
+    }
+  ],
+  "corrected": "def deliver(sender):\n    return sender()\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

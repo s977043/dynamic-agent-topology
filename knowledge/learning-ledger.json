@@ -338,6 +338,38 @@
       ]
     },
     {
+      "id": "L-022",
+      "observation": "Offline比較PoCで採点時freeze照合が抜け、出力形式エラー時に観測済みusageも捨てていた",
+      "evidence": {
+        "description": "2026-12-01 PR #341 head 2309ca8 の別セッション独立レビュー。変更oracleでoperationalFN 6→8、truncation応答のusage60がNoneになる再現を確認（comment 7284546108）",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7284546108"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "候補PoCの採点/盲検も実行時freezeへ拘束し、usage抽出をfindings検証と独立させる。負例と再レビューで確認する。共通規則やGuardの変更ではない",
+      "observedDates": [
+        "2026-12-01"
+      ]
+    },
+    {
+      "id": "L-023",
+      "observation": "API比較候補のretry0実装が429後の別callへの連続送信を止めず、後続予算を消費し得た",
+      "evidence": {
+        "description": "2026-12-01 PR #341 head 6336d45 の別セッションレビュー（comment 7285045129）で、fake Train先頭429後の15追加送信を再現。実APIは0",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/341#issuecomment-7285045129"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "候補runnerで429/5xx後の全送信と再開を停止し、Train/Testの一次/二次で後続0件の負例を追加する。共通規則やGuardの変更ではない",
+      "observedDates": [
+        "2026-12-01"
+      ]
+    },
+    {
       "id": "L-024",
       "observation": "負例テストの「修正前のコードで失敗する」確認が、subtest 間で共有した状態のせいで偽の失敗になり得た",
       "evidence": {

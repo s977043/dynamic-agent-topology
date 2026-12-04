@@ -1,0 +1,7 @@
+{
+  "specification": "Task completion. finish must await the supplied coroutine and return its result; propagate its exceptions.",
+  "files": {
+    "src/module.py": "async def finish(task):\n    return task\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,2 @@\n async def finish(task):\n-    return await task\n+    return task\n"
+}

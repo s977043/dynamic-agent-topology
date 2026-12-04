@@ -55,8 +55,12 @@ with tempfile.TemporaryDirectory() as tmp:
     expect(run("save", str(first), "--store", str(store)), 1, "already recorded", "duplicate observationId")
 
     unknown = variant("interrupted-no-merge-unknown-values.yaml", work, "obs-0002", "project-a")
-    result = run("save", str(unknown), "--store", str(store))
+    expect(run("save", str(unknown), "--store", str(store)), 1, "endedAt: unknown", "endedAt unknown refused")
+    if (store / "project-a" / "obs-0002.yaml").exists():
+        failures.append("record with endedAt: unknown must not be stored without --allow-unknown-ended")
+    result = run("save", str(unknown), "--store", str(store), "--allow-unknown-ended")
     expect(result, 0, "rework.count", "save reports unknown fields")
+    expect(result, 0, "taskDifficulty is not recorded", "missing taskDifficulty warned")
 
     invalid = FIXTURES / "invalid" / "redaction-absolute-path-users.yaml"
     result = run("save", str(invalid), "--store", str(store))

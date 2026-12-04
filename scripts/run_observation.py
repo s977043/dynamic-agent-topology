@@ -87,8 +87,9 @@ def save(path, store, allow_unknown_ended=False):
             print(f"- {error}")
         return 1
     if record["endedAt"] == "unknown" and not allow_unknown_ended:
-        print("NG\n- endedAt: unknown cannot be placed in a period; record the save time "
-              "(date -u +%Y-%m-%dT%H:%M:%SZ) or pass --allow-unknown-ended")
+        print("NG\n- endedAt: unknown cannot be placed in a period; record the end time "
+              "(the save time if there is no better one) or, only when the end time cannot "
+              "be determined (e.g. importing past records), pass --allow-unknown-ended")
         return 1
     meta = record["metadata"]
     bad = [key for key in ("project", "observationId") if not PATH_ELEMENT.fullmatch(meta[key])]
@@ -133,7 +134,8 @@ def save(path, store, allow_unknown_ended=False):
     for warning in vro.record_warnings(record):
         print(f"warning: {warning}")
     if "taskDifficulty" not in record:
-        print("warning: taskDifficulty is not recorded; difficulty cannot be balanced when comparing topologies")
+        print("warning: taskDifficulty is not recorded; difficulty cannot be balanced when comparing topologies; "
+              "do not fill it in afterwards from the outcome")
     return 0
 
 

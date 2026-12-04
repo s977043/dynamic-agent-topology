@@ -6,6 +6,10 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 
 ## Unreleased
 
+### Breaking
+
+- `scripts/run_observation.py save` now refuses a record with `endedAt: unknown` (exit 1, nothing stored) unless `--allow-unknown-ended` is given, so input that was accepted before is rejected (#349, #350). It also prints a warning when `taskDifficulty` is absent; the exit code is unchanged in that case. Migration: record the end time (the save time when there is no better one), or pass `--allow-unknown-ended` only when the end time cannot be determined, such as when importing past records. The schema and the validator are unchanged.
+
 ## 0.7.0 — 2026-11-13
 
 Content candidate: `b9c791f69fad6776f5161376a7957e432d2ba082`.

@@ -375,6 +375,8 @@
       "evidence": {
         "description": "2026-12-02 PR #344 merge 後の Codex（GPT-6）レビューで REQUEST_CHANGES（必須3: 実行対象を同梱コードに束縛していない、採点基盤の異常が STOP にならない、メタデータの秘密検査がない）。直前の Claude 独立レビューは必須1〜3を見落としていた（comment 7350270281）。修正は PR #346",
         "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/pull/344#issuecomment-7346355803",
+          "https://github.com/s977043/dynamic-agent-topology/pull/344#issuecomment-7346368788",
           "https://github.com/s977043/dynamic-agent-topology/pull/344#issuecomment-7350270281",
           "https://github.com/s977043/dynamic-agent-topology/pull/346"
         ]
@@ -388,7 +390,7 @@
     },
     {
       "id": "L-027",
-      "observation": "Security レビュー（Codex）が、同じ OS ユーザーによる改ざんを前提とした指摘を回ごとに深め、REQUEST_CHANGES が5回続いた。脅威モデル（対象外とする範囲）を README に書いたのは往復の途中だった",
+      "observation": "Security レビュー（Codex）で REQUEST_CHANGES が5回続いた。第4回の対応で、同じ OS ユーザーによる改ざんへの耐性を対象外と README に明記し、第5回でその説明の訂正が指摘された。脅威モデル（対象外とする範囲）を書いたのは往復の途中だった",
       "evidence": {
         "description": "2026-12-03 merge の PR #346。Security 2〜5回目の指摘と、途中で README に「同じ OS ユーザーによる改ざんへの耐性は対象外」と明記した経緯は `research/antigravity-cli-poc-342/G3_READINESS.md` §7・§8。merge 判断は comment 7368927131",
         "urls": [

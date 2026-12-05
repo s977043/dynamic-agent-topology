@@ -26,7 +26,7 @@ description: 1 回の作業単位（ウェーブ）の完了時に、実際の�
    - `metadata.datVersion` は記録時に参照した DAT 仕様（リポジトリ）の版で、プラグインのルートにある `CITATION.cff` の `version`（導入先に `.dat/dat.lock.yaml` があればその版）。plugin manifest の `version`（プラグインの版）とは別の契約なので使わない
    - `topologyEquivalent` と `topologyBasis`（`independentReview` を含む）は設計 [§5.2](../../docs/RUN_OBSERVATION_DESIGN.md#52-topologyequivalent-の判定基準) に従って決める
    - `verification` が `yes` 以外のときの `verifierKind` の扱いは設計 §5.4 を読む（検証なしの形は [adapters/codex/examples/run-observation.yaml](../../adapters/codex/examples/run-observation.yaml)）
-   - `taskDifficulty` は構成を選ぶ前に控えておく。任意項目の扱いは [docs/OBSERVATION_MEASUREMENT.md §7](../../docs/OBSERVATION_MEASUREMENT.md#7-任意項目)、値は schema に従う
+   - `taskDifficulty` は構成を選ぶ前に控えておく。`dat-select` の引き継ぎファイル（`~/.dat/pending/` など）があれば、その `startedAt` と `taskDifficulty` をそのまま使い、結果を見て書き換えない。なければ `taskDifficulty` を後から付けずに省く。任意項目の扱いは [docs/OBSERVATION_MEASUREMENT.md §7](../../docs/OBSERVATION_MEASUREMENT.md#7-任意項目)、値は schema に従う
    - 中断したウェーブ（`outcome: interrupted`）では、同 §7 に沿って `interruptionKind` を書く
    - 手戻りの出どころ別の回数（`rework.sources`）と `apiVersion`・`rework.triggers` との関係は設計 [§5.5](../../docs/RUN_OBSERVATION_DESIGN.md#55-reworksources出どころ別の回数321) を読む
    - `model[].effort` と `usage`（`totalTokens`・`costUsd`）は確認できた値だけ書き、分からなければ `unknown`

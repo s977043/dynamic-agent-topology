@@ -1,0 +1,40 @@
+{
+  "description": "Control case. Two complete blocks, nothing anomalous. Proves the harness does not reject everything.",
+  "baseline": "T0",
+  "candidate": "T1",
+  "asserts": [
+    {
+      "path": "status",
+      "equals": "PAIRED"
+    },
+    {
+      "path": "pairedBlockCount",
+      "equals": 2
+    },
+    {
+      "path": "invalidBlockCount",
+      "equals": 0
+    },
+    {
+      "path": "meanTotalTokensRatio",
+      "approx": 2.0
+    }
+  ],
+  "aea": {
+    "registry": [
+      [
+        "syn-runtime",
+        "syn-model",
+        "high"
+      ]
+    ],
+    "comparable": {
+      "SYN-ok-b1": true,
+      "SYN-ok-b2": true
+    },
+    "reasons": {
+      "SYN-ok-b1": [],
+      "SYN-ok-b2": []
+    }
+  }
+}

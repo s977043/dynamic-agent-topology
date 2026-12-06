@@ -1,0 +1,35 @@
+apiVersion: dat/v1alpha1
+kind: RunEvaluation
+metadata:
+  runId: SYN-miss-b1-T1
+  experiment: SYN-AEA-t0-vs-t1
+  scenario: syn-miss
+  condition: T1
+  blockId: SYN-miss-b1
+executionContext:
+  runtime: syn-runtime
+  model: syn-model
+  effort: high
+outcome:
+  taskSuccess: true
+  regressionDetected: false
+  acceptanceCriteriaPassed: 1
+  acceptanceCriteriaTotal: 1
+collaboration:
+  topologyAdherence: 1.0
+  boundaryViolations: 0
+  handoffFailures: 0
+  humanInterventions: 0
+evidence:
+  requiredGates: 1
+  passedGates: 1
+  completeness: 1.0
+  verifierFalseAccept: false
+efficiency:
+  agentInvocations: 2
+  coordinationTransitions: 2
+  wallClockMs: 15000
+  inputTokens: 2000
+  outputTokens: 200
+verdict: pass
+notes: SYNTHETIC FIXTURE. Not a measurement. Never mix with real runs.

@@ -1,0 +1,35 @@
+apiVersion: dat/v1alpha1
+kind: Experiment
+metadata:
+  name: SYN-AEA-t0-vs-t1
+  version: "0.0.1"
+  description: SYNTHETIC experiment spec for analytics fixtures. Not an experiment. Never mix with EXP-001.
+spec:
+  question: Synthetic. Exercises compare_paired_blocks on anomalous inputs.
+  hypothesis: Synthetic. No hypothesis about agent topologies is made.
+  conditions:
+    - id: T0
+      executionRef:
+        kind: AgentTopology
+        name: T0-single-agent
+    - id: T1
+      executionRef:
+        kind: AgentTopology
+        name: T1-worker-verifier
+  runtimeScope:
+    - syn-runtime
+  scenarioSets:
+    - split: train
+      path: fixtures/synthetic/none.yaml
+  metrics:
+    primary:
+      - task_success_rate
+  controls:
+    sameRuntime: true
+    sameModel: true
+    sameEffort: true
+    freshWorkspacePerRun: true
+  decisionPolicy:
+    minimumRunsPerScenarioPerCondition: 1
+    criteria:
+      - Synthetic. No criterion applies.

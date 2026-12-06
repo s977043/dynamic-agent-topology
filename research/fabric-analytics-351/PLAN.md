@@ -1,0 +1,101 @@
+# #351 計画・契約・検証設計（PR-A）
+
+**PROPOSED / LOCAL ONLY / G2 未通過 / G3 NO-GO。** 正本は [#351](https://github.com/s977043/dynamic-agent-topology/issues/351) と実行計画 v1.0（2026-12-05 コメント）。本書は W01 の残りと W03 のローカル成果物の記録で、計画レビューを通過したとは主張しない。
+
+区分: **[実測]** 実行して得た出力、**[設計]** 本 PR で決めた案、**[未確認]** 確認していないこと。
+
+## 1. 境界（変更しないもの）
+
+- EXP-001 の凍結データ（`experiments/EXP-001-t0-vs-t1/**`）、`scripts/`、`schemas/`、`docs/`、`.github/`、AGENTS.md / CLAUDE.md / `.claude` / `.codex`。差分 0 は `tests/test_plan_contracts.py` の E8 が基準 commit との `git diff` / `git status` で検査する。
+- Fabric・クラウドへの接続、サインアップ、実 API、秘密情報の読み取り、新規依存、新規有料モデル実行は行っていない。
+- 検証スクリプトは Python 3.12 + `requirements-ci.txt`（PyYAML・jsonschema）のみ。CI（`spec-lint.yml`）へは配線しない（変更すると規則変更 PR になる）。
+
+## 2. W01 実測ログ（基準 commit での読み取り専用監査）
+
+基準: `origin/main` = `d7586e399583fa822c7ba061731bc7715f0ef4b7`、作業ツリーは開始時にクリーン。Python 3.12.13、`requirements-ci.txt` の固定版（check-jsonschema 0.39.0 / jsonschema 4.26.0 / PyYAML 6.0.4）を使い捨て venv に導入。すべて `python -B` で実行（`__pycache__` を作らない）。
+
+| コマンド | exit | 出力（要点） |
+| --- | --- | --- |
+| `scripts/validate_experiment_freeze.py` | 0 | `Freeze completed: revision=3` |
+| `scripts/audit_exp001_completed_snapshot.py` | 0 | `EXP-001 reviewed original snapshot: 33 blobs intact` |
+| `scripts/validate_pilot.py --pilot .../pilot.yaml --matrix .../run-matrix.yaml --require-complete` | 0 | `Pilot validation passed: complete artifacts, expected_runs=18.` |
+| `scripts/validate_experiments.py` | 0 | `Experiment semantic validation passed: 1 experiments, 4 topologies, 1 baselines, 3 scenarios, 2 traces, 2 evaluations.` |
+| `scripts/summarize_experiment.py` 18 件 | 0 | T0 9 / T1 9。meanTotalTokens 68022.0 / 150080.666…、meanWallClockMs 44540.111… / 55777.777…（DECISION.md の表示値と一致） |
+| 同 16 件（`train-normalize-name-r01-*` を除く） | 0 | 8 / 8。65642.125 / 145717.0、40625.0 / 56375.0 |
+| `scripts/compare_paired_blocks.py` 18 件 | 0 | `PAIRED`、9 ペア、invalid 0、meanTotalTokensRatio 2.2063548…、meanWallClockMsRatio 1.2523044… |
+| 同 `--exclude EXP-001-train-normalize-name-r01=...` | 0 | `PAIRED`、8 ペア、excluded 1、2.2198702…、1.3876923… |
+
+- 取り込み可能なファイル（許可リスト基準）は 192 ファイル中 37。内訳と分類は [contracts/source-inventory.tsv](contracts/source-inventory.tsv)。
+- 実データの evaluation.yaml 18 件は許可リストの型・範囲・パターンをすべて満たし、`notes` だけが拒否される（`tests/` C）。
+- 観測: 全 18 Run が成功 true・回帰 false・介入 0・適合 1.0 の天井値。品質指標だけでは T0/T1 を判断できない、という Issue の問題設定がデータ上でも確認できる。これは既存 DECISION の再確認で、新規発見ではない。
+
+**正式な実行方法の確認結果**: 上の 4 本が「正式な Pilot validation / snapshot audit」。Issue 本文の V01 が求める `validate_pilot` と snapshot audit は exit 0 を確認した。ただし CI 全体（`spec-lint.yml` の全ステップ）はローカルで再実行していない（[未確認]。本 PR は CI の対象外ファイルのみを追加するため影響しない想定だが、PR の CI 結果で確認する）。
+
+## 3. W03 成果物と Issue 要件の対応
+
+| 要件（実行計画 v1.0 §3〜§5） | 成果物 |
+| --- | --- |
+| snapshot / run / attempt / pair / decision のデータ辞書 | [contracts/data-dictionary.md](contracts/data-dictionary.md) |
+| 公開フィールド許可リスト（fail-closed）、送信禁止 | [contracts/public-field-allowlist.json](contracts/public-field-allowlist.json)、辞書 §6 |
+| 18 件 evaluation.yaml のフィールド別 公開可/不可 | [contracts/evaluation-field-inventory.md](contracts/evaluation-field-inventory.md) |
+| 比較スコープ・除外理由・attempt・既存判断の人手確認済み転記 | [contracts/curated-seed.json](contracts/curated-seed.json) |
+| 固定 commit のデータ一覧・出典・分類（W01） | [contracts/source-inventory.tsv](contracts/source-inventory.tsv) |
+| V01〜V11 検証設計 | [verification/V01-V11.md](verification/V01-V11.md) |
+| float 許容誤差と正本一致テスト設計 | [verification/canonical-match-test-design.md](verification/canonical-match-test-design.md) |
+| 異常系 synthetic fixture（実測と分離） | [fixtures/](fixtures/README.md) |
+| ローカル検証 | `tests/test_plan_contracts.py`、`scripts/aea_contract.py` |
+
+## 4. 設計判断と理由
+
+| 判断 | 選んだ案 | 理由・退けた案 |
+| --- | --- | --- |
+| 許可の単位 | ファイル種別 + フィールドの二段、既定は拒否 | 「禁止リスト」は新しい種別を素通しする。未知フィールドは落とさずエラーにして、スキーマ追加に気づく |
+| `notes` | 送信しない。除外理由は人手確認済みの理由コードで付ける | 自由文は内容を保証できない（UUID が検出されなくても送ってよいとはしない） |
+| `DECISION.md` | 本文は送らず、path と blob SHA の参照 + 人手転記の 9 行 | 本文の再解析は判断記録の意味を変えるリスクがある。転記は出典アンカー付きでレビューできる |
+| attempt の識別子 | 明示的な `ATT-<runId>-<連番>`。退避ディレクトリ名は使わない | `infrastructure-failures/<runId>/<session ID>/` の**ディレクトリ名が session ID**。path を出典に使うと session ID が送信される |
+| `trace.yaml` | v1 は丸ごと送信禁止 | raw trace・session ID を含む。fork_turns 等の層別は DECISION が n の小ささで見送っており、v1 の必須ではない（必要なら curated 化を別途レビュー） |
+| 物理テーブル | 5 つ（view で experiments・evidence・snapshot_source を代替） | 計画 §4 の「最小化」。Issue 候補の 6 テーブルのうち 2 つを view にした |
+| 環境の正当性 | 人手登録のレジストリ。外は `UNKNOWN_ENVIRONMENT` で比較不可 | 正本は「両側が同じ」しか見ないため、未登録の環境でも `PAIRED` にする（fixture `unknown-environment` で実証）。正本にない判断を分析側が足す |
+| 正本のメッセージの扱い | 理由コードに対応づけ、未対応は `UNMAPPED_PROBLEM` で拒否 | 正本の文言が変わったときに黙って通さない |
+| 配置 | `research/fabric-analytics-351/`（既存 `research/antigravity-cli-poc-342/` の型） | DAT 本体と隔離。CI 非配線、PROPOSED 表記 |
+
+## 5. Gate の状態
+
+| Gate | 状態 | 備考 |
+| --- | --- | --- |
+| G0 scope | 通過済み | Issue 登録済み |
+| G1 data | 一部（W01 の監査実行とデータ棚卸しは完了）。**許可リストの承認は未** | 許可リスト・棚卸しは DRAFT。G2 のレビュー対象 |
+| G2 plan | **未通過（独立レビュー待ち）** | 本書・契約・検証設計・fixture・テストが対象。著者セッションは通過を宣言しない |
+| G3 Fabric | **NO-GO のまま** | 試用の可否・期限・権限・費用は未確認（W02、本人のみ） |
+| G4 / G5 | 未着手 | |
+
+## 6. 独立レビューに渡す論点
+
+1. **許可リストの網羅性**: `trace.yaml` を丸ごと拒否、`workspaceId` / `promptSha256` を拒否としたことは妥当か。許可した 29 − 1 フィールドのうち、公開しても問題のあるものはないか。型・範囲・パターンは十分に厳しいか。
+2. **fail-closed の抜け**: 未分類・未知フィールド・不正パスの扱いに抜けがないか（`tests/` D の 36 件で足りるか、シンボリックリンクや大文字小文字の差など未試験の経路）。
+3. **attempt の設計**: `attempt_id` を session ID と切り離す方針、`mention_only`（`safe-divide-r03-T0` の selftest STOP）を attempt に数えるか（`counts_as_attempt: UNDECIDED`）。
+4. **UNKNOWN_ENVIRONMENT の位置づけ**: 正本が通すものを分析側が拒否することの是非。レジストリ登録の根拠（ラベル一致と実行環境の同一は別、`train-normalize-name-r01` の環境差はスコープで扱う）。
+5. **許容誤差 1e-9 の妥当性**: 整数を float として比較しない規則と、Fabric 側（Spark）の型割り当て案。
+6. **scope と decision の結び付き**: 16 件の図に 18 件版の判断を併記する規則（`decision_scope_match`）で誤読を防げるか。
+7. **fixture の十分性**: 7 ケースが H2（片側欠測・重複・control 不一致・未知の環境・N/A）と V04（分母 0 を含む）を覆うか。足りない異常（例: run 行の重複 snapshot、スキーマ違反の YAML）があるか。
+8. **V 番号の対応**: 実行計画 v1.0 §5 の V01〜V03 の記述と Issue 本文の V01〜V03 の定義が一致しない（後述）。どちらを正とするか。
+9. 本 PR が「規則変更 PR」に当たらないことの確認（`.github/`・AGENTS.md・scripts・schemas を変更していない）。
+
+## 7. 未決事項・既知の限界
+
+- **V 番号**: 実行計画 v1.0 §5 は「V01–V03: 18/18 Run、9/9 ペア、16 件/8 ペア」と読めるが、Issue 本文は V01 = validate_pilot / snapshot audit + 取り込み、V02 = canonical 照合、V03 = 18/16 分離。本書は Issue 本文に従った。計画コメントの言い換えを訂正するかは Coordinator の判断。
+- **`mention_only` attempt**: `safe-divide-r03-T0` の selftest STOP は DECISION.md の言及だけで退避ファイルがない。attempt に数えるかはレビューで決める。それまで V05 の母数は「記録済み 3 件（うち artifact あり 2 件）」と書く。
+- **16 件の取り込み経路**: `summarize_experiment.py` は 16 ファイル入力、`compare_paired_blocks.py` は 18 ファイル + `--exclude`。入力が異なる（設計書 §4）。
+- **wallClockMs の精度**: run-kit-g の Run は秒精度の近似（DECISION.md 開示事項 6）。比較は可能だが精度の注記が必要。
+- **PR-B/PR-C に持ち越す実装**: 取り込み・正規化・Delta 化・Notebook・Fabric 実行（V08）・エクスポート（V09）。本 PR は設計と、設計を機械検査する試作のみ。
+- **CI 未配線**: 本テストを CI に載せるのは `spec-lint.yml` の変更（規則変更 PR）。載せるかは別判断。
+- 基準 commit が shallow clone に存在しない環境では、`tests/` E は SKIP される（それ以外は実行される）。
+
+## 8. 実行方法
+
+```bash
+python -m pip install -r requirements-ci.txt   # Python 3.12
+PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_plan_contracts.py
+```
+
+`--regen-inventory` で `contracts/source-inventory.tsv` を基準 commit から再生成する（許可リストを変えたときだけ）。

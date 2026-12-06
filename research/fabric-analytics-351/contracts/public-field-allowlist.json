@@ -1,0 +1,170 @@
+{
+  "allowlistVersion": "0.1.0-draft",
+  "status": "DRAFT: G2 plan review pending. Not approved for any upload.",
+  "pinnedCommit": "d7586e399583fa822c7ba061731bc7715f0ef4b7",
+  "policy": {
+    "default": "deny",
+    "failClosed": true,
+    "rules": [
+      "A source path is eligible only if it matches exactly one entry in `sources` and no entry in `denyAlways`.",
+      "denyAlways is evaluated first and always wins.",
+      "A path that matches nothing is rejected as UNCLASSIFIED (a new file kind is never sent by default).",
+      "Inside an eligible file only the listed `fields` may be extracted. An unlisted field is a hard error, not silently dropped, so that schema drift is noticed.",
+      "Every extracted value must satisfy its type, range and pattern. A violation rejects the whole record.",
+      "Paths must be repository-relative, normalized, without `..`, without a leading `/`, and must not be symlinks.",
+      "free-text fields (notes, question, hypothesis, description, prompts) are never extracted, even if they look harmless.",
+      "The allowlist is data. Changing it after G2 approval requires a new allowlistVersion and a new snapshot_id."
+    ]
+  },
+  "denyAlways": {
+    "comment": "Basename or path-segment patterns. Matching files must never be read for upload, even for counting.",
+    "basenameGlobs": [
+      "evidence.txt",
+      "prompt.md",
+      "patch.diff",
+      "trace.yaml",
+      "execution-attestation.yaml",
+      "STOP-REPORT.md",
+      "SHA256SUMS",
+      "event-summary.json",
+      "*.jsonl",
+      "*.log",
+      "*.env",
+      ".env*",
+      "*.pem",
+      "*.key"
+    ],
+    "pathSegmentGlobs": [
+      "infrastructure-failures",
+      "quarantine*",
+      "notes",
+      ".git",
+      ".claude",
+      ".codex"
+    ],
+    "valuePatterns": {
+      "comment": "A string value matching any of these is rejected in every field.",
+      "uuid": "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+      "absolutePath": "(^|\\s)/(Users|home|tmp|work|private|var)/",
+      "whitespaceOrControl": "[\\s\\x00-\\x1f]"
+    }
+  },
+  "sources": [
+    {
+      "id": "run-evaluation",
+      "pathGlob": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/*/evaluation.yaml",
+      "mode": "fields",
+      "feeds": ["run"],
+      "fields": {
+        "apiVersion": {"type": "string", "const": "dat/v1alpha1", "store": false},
+        "kind": {"type": "string", "const": "RunEvaluation", "store": false},
+        "metadata.runId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "metadata.experiment": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+        "metadata.scenario": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+        "metadata.condition": {"type": "string", "pattern": "^[A-Za-z0-9]{1,16}$"},
+        "metadata.blockId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "executionContext.runtime": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"},
+        "executionContext.model": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+        "executionContext.effort": {"type": "string", "pattern": "^[a-z]{1,16}$", "optional": true},
+        "outcome.taskSuccess": {"type": "boolean"},
+        "outcome.regressionDetected": {"type": "boolean"},
+        "outcome.acceptanceCriteriaPassed": {"type": "integer", "minimum": 0},
+        "outcome.acceptanceCriteriaTotal": {"type": "integer", "minimum": 0},
+        "collaboration.topologyAdherence": {"type": "number", "nullable": true, "minimum": 0, "maximum": 1},
+        "collaboration.boundaryViolations": {"type": "integer", "minimum": 0},
+        "collaboration.handoffFailures": {"type": "integer", "minimum": 0},
+        "collaboration.humanInterventions": {"type": "integer", "minimum": 0},
+        "evidence.requiredGates": {"type": "integer", "minimum": 0},
+        "evidence.passedGates": {"type": "integer", "minimum": 0},
+        "evidence.completeness": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence.verifierFalseAccept": {"type": "boolean", "nullable": true, "optional": true},
+        "efficiency.agentInvocations": {"type": "integer", "minimum": 0},
+        "efficiency.coordinationTransitions": {"type": "integer", "minimum": 0},
+        "efficiency.inputTokens": {"type": "integer", "minimum": 0, "optional": true},
+        "efficiency.outputTokens": {"type": "integer", "minimum": 0, "optional": true},
+        "efficiency.wallClockMs": {"type": "integer", "minimum": 0},
+        "verdict": {"type": "string", "enum": ["pass", "fail", "inconclusive"]}
+      },
+      "explicitlyDeniedFields": {
+        "notes": "Free text. Contains per-run observation detail, timestamps and cross references. Never extracted."
+      }
+    },
+    {
+      "id": "run-meta",
+      "pathGlob": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/*/run-meta.yaml",
+      "mode": "fields",
+      "feeds": ["run"],
+      "fields": {
+        "apiVersion": {"type": "string", "const": "dat/v1alpha1", "store": false},
+        "kind": {"type": "string", "const": "PilotRunMetadata", "store": false},
+        "metadata.runId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "metadata.blockId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+        "metadata.scenario": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+        "metadata.condition": {"type": "string", "pattern": "^[A-Za-z0-9]{1,16}$"},
+        "spec.repetition": {"type": "integer", "minimum": 1},
+        "spec.executionOrder": {"type": "integer", "minimum": 1},
+        "spec.freshWorkspace": {"type": "boolean"}
+      },
+      "explicitlyDeniedFields": {
+        "spec.workspaceId": "Opaque but encodes date and kit name. Not needed.",
+        "spec.promptSha256": "Digest of the prompt. Not needed, and ties the cloud copy to prompt content."
+      }
+    },
+    {
+      "id": "experiment-spec",
+      "pathGlob": "experiments/EXP-001-t0-vs-t1/experiment.yaml",
+      "mode": "fields",
+      "feeds": ["snapshot", "pair"],
+      "fields": {
+        "apiVersion": {"type": "string", "const": "dat/v1alpha1", "store": false},
+        "kind": {"type": "string", "const": "Experiment", "store": false},
+        "metadata.name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+        "metadata.version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "spec.conditions[].id": {"type": "string", "pattern": "^[A-Za-z0-9]{1,16}$"},
+        "spec.conditions[].executionRef.kind": {"type": "string", "enum": ["AgentTopology", "ExecutionBaseline"]},
+        "spec.conditions[].executionRef.name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+        "spec.runtimeScope[]": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"},
+        "spec.controls.sameRuntime": {"type": "boolean"},
+        "spec.controls.sameModel": {"type": "boolean"},
+        "spec.controls.sameEffort": {"type": "boolean"},
+        "spec.controls.freshWorkspacePerRun": {"type": "boolean"},
+        "spec.decisionPolicy.minimumRunsPerScenarioPerCondition": {"type": "integer", "minimum": 1}
+      },
+      "explicitlyDeniedFields": {
+        "metadata.description": "Free text.",
+        "spec.question": "Free text.",
+        "spec.hypothesis": "Free text.",
+        "spec.conditions[].description": "Free text.",
+        "spec.scenarioSets[]": "Scenario definitions are not needed; scenario ids come from RunEvaluation.",
+        "spec.metrics": "Not needed for the analysis tables.",
+        "spec.decisionPolicy.criteria[]": "Free text. Criteria are represented by curated decision rows."
+      }
+    },
+    {
+      "id": "curated-reference",
+      "pathGlob": "experiments/EXP-001-t0-vs-t1/DECISION.md",
+      "mode": "reference-only",
+      "feeds": ["decision", "pair"],
+      "comment": "The file text is never sent. Only its path and blob SHA are recorded as source_ref, together with human-reviewed rows from contracts/curated-seed.json whose every row carries a section anchor."
+    }
+  ],
+  "curatedOnlyReferences": [
+    "docs/EXP-001_RETRY_51_ATTEMPTS.md",
+    "docs/EXP-001_RETRY_T1_R01.md"
+  ],
+  "forbiddenToSend": [
+    "runs/**/evidence.txt",
+    "runs/**/prompt.md",
+    "runs/**/patch.diff",
+    "runs/**/trace.yaml",
+    "runs/**/execution-attestation.yaml",
+    "runs/infrastructure-failures/**",
+    "evaluation.yaml#notes",
+    "run-meta.yaml#spec.workspaceId",
+    "run-meta.yaml#spec.promptSha256",
+    "any session id, thread id, rollout id",
+    "any secret, token, credential, personal data",
+    "raw model output, hidden reasoning, agent messages, tool prompts",
+    "quarantined evidence (run-kit-g HANDLING: quarantine)"
+  ]
+}

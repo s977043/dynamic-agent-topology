@@ -1,0 +1,50 @@
+{
+  "description": "T0 tokens and wallClockMs are observed zeros. The deltas exist, the ratios must be null with a zero-denominator reason, and the observed 0 must stay 0.",
+  "baseline": "T0",
+  "candidate": "T1",
+  "asserts": [
+    {
+      "path": "pairedBlocks[0].baseline.totalTokens",
+      "equals": 0
+    },
+    {
+      "path": "pairedBlocks[0].delta.totalTokens",
+      "equals": 110
+    },
+    {
+      "path": "pairedBlocks[0].totalTokensRatio",
+      "equals": null
+    },
+    {
+      "path": "pairedBlocks[0].nullReasons",
+      "contains": "totalTokensRatio: zero denominator"
+    },
+    {
+      "path": "pairedBlocks[0].nullReasons",
+      "contains": "wallClockMsRatio: zero denominator"
+    },
+    {
+      "path": "meanTotalTokensRatio",
+      "equals": null
+    },
+    {
+      "path": "ratioNullReasons",
+      "contains": "meanTotalTokensRatio: zero denominator"
+    }
+  ],
+  "aea": {
+    "registry": [
+      [
+        "syn-runtime",
+        "syn-model",
+        "high"
+      ]
+    ],
+    "comparable": {
+      "SYN-zero-b1": true
+    },
+    "reasons": {
+      "SYN-zero-b1": []
+    }
+  }
+}

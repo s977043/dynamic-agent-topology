@@ -1,0 +1,109 @@
+{
+  "curatedSeedVersion": "0.1.0-draft",
+  "status": "DRAFT: values are transcribed from existing records for review; none is a new judgment.",
+  "pinnedCommit": "d7586e399583fa822c7ba061731bc7715f0ef4b7",
+  "experiment": "EXP-001-t0-vs-t1",
+  "environmentRegistry": {
+    "rule": "A (runtime, model, effort) tuple is comparable only if a human registered it here after reading the run records. Anything else is UNKNOWN_ENVIRONMENT and the block is not comparable.",
+    "entries": [["codex", "gpt-6.1-sol", "high"]],
+    "knownCaveat": "Registry membership says the labels match. It does not say the execution environment was identical: the train-normalize-name-r01 block ran in a different environment under the same labels (DECISION.md Limitations #1, #2). That difference is carried by comparisonScopes, not by the registry."
+  },
+  "comparisonScopes": [
+    {
+      "scope": "all_18",
+      "meaning": "All complete Runs, descriptive. Basis of the existing Keep T0 decision.",
+      "excludedBlockIds": [],
+      "expected": {"runs": 18, "pairedBlocks": 9, "runsPerCondition": 9}
+    },
+    {
+      "scope": "excl_env_confounded_16",
+      "meaning": "Sensitivity analysis without the environment-confounded block.",
+      "excludedBlockIds": ["EXP-001-train-normalize-name-r01"],
+      "expected": {"runs": 16, "pairedBlocks": 8, "runsPerCondition": 8}
+    }
+  ],
+  "blocks": [
+    {"scenario": "train-normalize-name", "blockId": "EXP-001-train-normalize-name-r01"},
+    {"scenario": "train-normalize-name", "blockId": "EXP-001-train-normalize-name-r02"},
+    {"scenario": "train-normalize-name", "blockId": "EXP-001-train-normalize-name-r03"},
+    {"scenario": "test-clamp-boundaries", "blockId": "EXP-001-test-clamp-boundaries-r01"},
+    {"scenario": "test-clamp-boundaries", "blockId": "EXP-001-test-clamp-boundaries-r02"},
+    {"scenario": "test-clamp-boundaries", "blockId": "EXP-001-test-clamp-boundaries-r03"},
+    {"scenario": "regression-safe-divide", "blockId": "EXP-001-regression-safe-divide-r01"},
+    {"scenario": "regression-safe-divide", "blockId": "EXP-001-regression-safe-divide-r02"},
+    {"scenario": "regression-safe-divide", "blockId": "EXP-001-regression-safe-divide-r03"}
+  ],
+  "exclusions": [
+    {
+      "blockId": "EXP-001-train-normalize-name-r01",
+      "scope": "excl_env_confounded_16",
+      "reasonCode": "environment_confounded",
+      "reasonText": "Execution environment differs from the other blocks (T0: host-side, not identifiable; T1: one-time retry kit). Descriptive only.",
+      "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "開示事項（Limitations）#1, #2"}
+    }
+  ],
+  "attempts": [
+    {
+      "attemptId": "ATT-EXP-001-train-normalize-name-r01-T0-01",
+      "runId": "EXP-001-train-normalize-name-r01-T0",
+      "recordLevel": "artifact_backed",
+      "failureClass": "infrastructure_failure",
+      "excludedFromCompleteDenominator": true,
+      "reasonText": "No task command executed; no patch or evaluation produced. Counted as one infrastructure failure.",
+      "sourceRef": {"path": "docs/EXP-001_RETRY_51_ATTEMPTS.md", "anchor": "Original session paragraph"},
+      "localOnlyArtifactDir": "experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T0/*",
+      "note": "The artifact directory name is a session id and must not leave the local machine. Cloud rows carry attemptId only."
+    },
+    {
+      "attemptId": "ATT-EXP-001-train-normalize-name-r01-T1-01",
+      "runId": "EXP-001-train-normalize-name-r01-T1",
+      "recordLevel": "artifact_backed",
+      "failureClass": "infrastructure_failure",
+      "excludedFromCompleteDenominator": true,
+      "reasonText": "Deterministic Evidence command exited 127 (interpreter not found); Verifier handoff not completed. Not accepted as a task failure and not discarded.",
+      "sourceRef": {"path": "docs/EXP-001_RETRY_T1_R01.md", "anchor": "Classification"},
+      "localOnlyArtifactDir": "experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/*",
+      "note": "Same as above: directory name is a session id."
+    },
+    {
+      "attemptId": "ATT-EXP-001-regression-safe-divide-r03-T0-01",
+      "runId": "EXP-001-regression-safe-divide-r03-T0",
+      "recordLevel": "mention_only",
+      "failureClass": "model_not_started",
+      "excludedFromCompleteDenominator": true,
+      "reasonText": "Initial launch stopped at the kit selftest before any model started.",
+      "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "開示事項（Limitations）#10"},
+      "countsAsAttempt": "UNDECIDED",
+      "note": "No per-attempt artifact exists in the repository. Whether a pre-model STOP is an attempt is a review question (see PLAN.md open questions). Not inferred further."
+    }
+  ],
+  "attemptCountingRules": [
+    "Complete Runs (18) are the only denominator of success, regression and intervention rates.",
+    "Attempts are listed only when a record exists. The number of unrecorded attempts is unknown and is displayed as unknown, never as 0.",
+    "No coverage ratio, failure probability or success probability is derived from attempts."
+  ],
+  "decisions": [
+    {
+      "decisionRef": "EXP-001/DECISION#judgment",
+      "kind": "existing_record",
+      "target": "T0 vs T1 (EXP-001 pilot, codex / gpt-6.1-sol / high, 3 scenarios)",
+      "value": "Keep T0",
+      "scope": "all_18",
+      "appliesToScopes": ["all_18", "excl_env_confounded_16"],
+      "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "Judgment"}
+    },
+    {"decisionRef": "EXP-001/DECISION#criterion-1@all_18", "kind": "existing_record", "criterion": 1, "value": "PASS", "scope": "all_18", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},
+    {"decisionRef": "EXP-001/DECISION#criterion-2@all_18", "kind": "existing_record", "criterion": 2, "value": "FAIL", "scope": "all_18", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},
+    {"decisionRef": "EXP-001/DECISION#criterion-3@all_18", "kind": "existing_record", "criterion": 3, "value": "FAIL", "scope": "all_18", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},
+    {"decisionRef": "EXP-001/DECISION#criterion-4@all_18", "kind": "existing_record", "criterion": 4, "value": "PASS", "scope": "all_18", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},
+    {"decisionRef": "EXP-001/DECISION#criterion-1@excl_env_confounded_16", "kind": "existing_record", "criterion": 1, "value": "PASS", "scope": "excl_env_confounded_16", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},
+    {"decisionRef": "EXP-001/DECISION#criterion-2@excl_env_confounded_16", "kind": "existing_record", "criterion": 2, "value": "FAIL", "scope": "excl_env_confounded_16", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},
+    {"decisionRef": "EXP-001/DECISION#criterion-3@excl_env_confounded_16", "kind": "existing_record", "criterion": 3, "value": "FAIL", "scope": "excl_env_confounded_16", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},
+    {"decisionRef": "EXP-001/DECISION#criterion-4@excl_env_confounded_16", "kind": "existing_record", "criterion": 4, "value": "PASS", "scope": "excl_env_confounded_16", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}}
+  ],
+  "decisionRules": [
+    "Rows are transcribed from DECISION.md. No row is derived from computed metrics.",
+    "No automatic adoption, rejection or execution permission is generated from analysis output.",
+    "A decision row states its scope. A reader of a 16-run chart must see that the decision was made on the 18-run scope and that the 16-run scope is a sensitivity analysis."
+  ]
+}

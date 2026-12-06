@@ -1,0 +1,193 @@
+path	blob_sha	size	class	detail
+experiments/EXP-001-t0-vs-t1/DECISION.md	f07fbff2faee5b1d3f406d6e8758f59be2bf805d	16125	CURATED_REF	curated-reference
+experiments/EXP-001-t0-vs-t1/README.md	721bed62478d4210942a59950538618a89ae1e71	3536	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/experiment.yaml	6de1f902424fe4b386b1b2ab64986a291af32b1c	1986	ALLOW_FIELDS	experiment-spec
+experiments/EXP-001-t0-vs-t1/pilot/FREEZE.md	bce0f001743e6e5fac01e9e08c38c6e8a36d8996	7407	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/OPERATOR.md	92c486c3f37b312a3562417104cef9f370181ea8	9028	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/RUNBOOK.md	3c8d7f8eea9e2c02a3626040aadae3891e81fb71	4530	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/freeze.yaml	13316b13ffd843ad00860918a89ca37b3c7a8bc9	4049	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/pilot.yaml	7f92c677d81ebf293593dbdbaefcf05a2b11a323	809	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/prompts/BASE.md	0f7168872adb70e7917976606b051283880d7e2a	638	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/prompts/T0.md	f4116986555ccc0e3ab3f1cb9cb1d2b758a19c22	199	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/prompts/T1.md	980e3a55c827ae206c775bcf5169206bfca5d8e0	546	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/build.py	c5befb0d8fe6e8f4b48af164a706b532a72a00ad	436	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/codex-bwrap-seccomp.json	52362493084a6efde10327aa48c6423c7d068893	13689	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/README.md	484c800295aa25301b0d8ede2506d29ff1666232	4568	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/SHA256SUMS	0e37dc8649d735e9a223b771aee3162ae5729cdb	1184	DENY_ALWAYS	basename SHA256SUMS
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/doc-extracted/collect-evidence.sh	83a717d2d181327c5811b51bab5bce34ec03fe6b	2016	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/doc-extracted/config-never.sh	fe0d743462a3047be40e0c2b193a470033127123	376	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/doc-extracted/host-mounts.sh	592eeea912ea5d84f404e8ac803c2da2b4e0da92	2789	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/doc-extracted/nonmodel-1-5.sh	caba14fd27cb31cbf6bbe89e0a8fe7af939d1835	3386	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/doc-extracted/preflight-d.sh	4bf75e8a20b5eee42048652a85e81d5f4bb38583	5083	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/doc-extracted/proc-check.sh	3afccd9f3c2a64614f239f43f07d3468d73ac871	7404	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/doc-extracted/prompt-copy.sh	1fb0bc8f3dbfdce2ce2ac44289c9abef51ee07d5	331	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/lib.sh	06e92b0f3c52b141b0981e12a741899aba62aa36	1321	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/rehearsal/fixture/leap.py	64dd82aba2fdb602967519016d5a4849eed7054b	57	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/rehearsal/fixture/tests/test_leap.py	e7701afa826d9b255cd6e94b7e7460d8856d720e	367	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/rehearsal/prompt.md	4c0084a9fdeb766f0ab96fe6c306faeca3654a03	334	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/pilot/retry-t1-r01/launch/rehearsal/run.sh	9e2bd4c46fd67034eb265e188e53f8c0b41b880a	6246	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/README.md	b60ad62bb72e5e45fc59bc316bbe77a81279bafe	21399	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/SHA256SUMS	0f32328073da0bf1bf39da0a40f80c4370f1666c	1748	DENY_ALWAYS	basename SHA256SUMS
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/container/config-never.sh	fe0d743462a3047be40e0c2b193a470033127123	376	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/container/g.sh	0cc853f960d7c014ae166826bf09f91610c8f947	165	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/container/nonmodel-1-5.sh.in	68d25d48ea2a1446c6eaa37b73c8f470fc47d183	3338	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/container/preflight-d.sh.in	7420a69dfce0381e9a53d7c111a65e0ba905e8bc	5036	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/container/proc-check.sh	3afccd9f3c2a64614f239f43f07d3468d73ac871	7404	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/environment.conf	37b39c47516ff13fe873dc66fdb8642b4db8ff70	1130	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/expectations/fixtures.sha256	b89bc4baff4b232798db126eb4e312a58f093c5d	814	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/expectations/gate11.tsv	2bc44e03db7f6eec7bbd88f3861dc5d78363ff8d	650	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/host/collect-evidence.sh	83a717d2d181327c5811b51bab5bce34ec03fe6b	2016	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/host/gates.py	f443842311c6faa4c77a85e853f2a2072ac202b3	19493	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/host/host-mounts.sh.in	59dc5f6688434f477f14ede6862e364a41e49d25	2742	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/host/prompt-copy.sh.in	728e19c053403e12631e4bfadcbc277d7a611db6	284	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/host/render.py	81065b5235b0bdf0bad84d3376e0adf0529cfd3f	2010	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/rehearsal/fixture/leap.py	64dd82aba2fdb602967519016d5a4849eed7054b	57	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/rehearsal/fixture/tests/test_leap.py	e7701afa826d9b255cd6e94b7e7460d8856d720e	367	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/rehearsal/prompt.md	4c0084a9fdeb766f0ab96fe6c306faeca3654a03	334	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/rehearsal/run-meta.yaml	8e78a6257ae63bdfc3c92765f9386cfe6377d67c	304	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/run.sh	2b9feb99fc7146878a9ef382e3be12e949c47cea	35699	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-kit-g/selftest.sh	7c818ab50d8f6fa1dcd99025ea3426d6bf18e3ee	10999	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/pilot/run-matrix.yaml	313419d18c79f144e51fa4e80829f91aac567110	4170	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T0/<session-dir>/STOP-REPORT.md	997d2c5aee24941a5a04d32916f79c8b45552a29	1188	DENY_ALWAYS	basename STOP-REPORT.md
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T0/<session-dir>/evidence.txt	fc88f3f5d3a090422982efd886542c4b2dcb0bee	1242	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T0/<session-dir>/execution-attestation.yaml	b218caf23198cb60c5e25b92bdaba9015f542721	462	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T0/<session-dir>/prompt.md	5c06c9dbf77e33c15494cdbdec37b544a044682d	1186	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T0/<session-dir>/run-meta.yaml	727fa2c44b881f4a74dad08bbf954aa2c9586bc0	414	DENY_ALWAYS	segment infrastructure-failures
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T0/<session-dir>/trace.yaml	f688714fd88eec4beff3e896578e4fa121622fde	1969	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/<session-dir>/SHA256SUMS	995b0183e94134690496c66e57eeefa052321987	478	DENY_ALWAYS	basename SHA256SUMS
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/<session-dir>/STOP-REPORT.md	d3bfe4bc5c7b683133555c7c135aa39fb3e40462	1894	DENY_ALWAYS	basename STOP-REPORT.md
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/<session-dir>/event-summary.json	0f205e1c9e9f4d2ba3f4787d27fa84d2e6cbc1c3	1596	DENY_ALWAYS	basename event-summary.json
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/<session-dir>/evidence.txt	f773982ea08fde4139015170f4d74401636ed877	827	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/<session-dir>/patch.diff	145c9e33e60c27cf47f8ed200d01fc2cdd9a92c5	150	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/<session-dir>/prompt.md	6e32667319485e03f426b32672464923a5f894fb	1533	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/infrastructure-failures/EXP-001-train-normalize-name-r01-T1/<session-dir>/run-meta.yaml	a5c6b0a79264d0034731c4da90d07867ad8b3c02	402	DENY_ALWAYS	segment infrastructure-failures
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T0/evaluation.yaml	62203f730eac9197b20d4ac36838f40afb32d553	1878	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T0/evidence.txt	8854d369ced9a07fbe243ab54f73f4137a67f9e2	815	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T0/execution-attestation.yaml	b419c2125965a1170a23feb08a45c4ce6d7351d4	448	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T0/patch.diff	5b6f15157fb1afdb9aa59cca862567453dd1c4ff	164	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T0/prompt.md	451d94cd759cce2c35fce29584a994189ff58b1b	1153	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T0/run-meta.yaml	07bba34861d97944d7412626211c493df1ba0e5a	417	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T0/trace.yaml	59e8ef9eec1f8c8ce4c44587234068ed1ee814cb	1597	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T1/evaluation.yaml	d20f4e396de2268cb48c107f8171f05b9ad5f3e3	3067	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T1/evidence.txt	6c51a5edeba24eb42ef9b8683f5cd904138583d4	947	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T1/execution-attestation.yaml	b377c7c9b7de3d59113c98237efb761227970f01	448	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T1/patch.diff	5b6f15157fb1afdb9aa59cca862567453dd1c4ff	164	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T1/prompt.md	a73e3ae8c2b2a544db7eb8399e0e49d404a45542	1500	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T1/run-meta.yaml	213b4df39640633f4d9ca9833ff5694f0cdc16e0	417	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r01-T1/trace.yaml	af16dbfa48fd8c0d15de7903e21f9e6957548a0e	2458	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T0/evaluation.yaml	3fc84fb0069c85a3363c0a6e7c67b64c6fc90fe5	2135	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T0/evidence.txt	f63c95998894b5f2f280a18e1b444045f90fe34a	611	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T0/execution-attestation.yaml	ab483593c297ece07509e284abef1a175f7c749f	448	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T0/patch.diff	5b6f15157fb1afdb9aa59cca862567453dd1c4ff	164	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T0/prompt.md	83065c2aa6a345fb2109a0846fb9f48bb173d90a	1153	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T0/run-meta.yaml	6ecd2c4dcca8ec6e770cdd7d920ee4d7899906f8	417	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T0/trace.yaml	8522365e87fc525864de7942528bdb192bcf4b37	1403	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T1/evaluation.yaml	43e494e60dcd3993d16a2f7033fca45701a460c0	3351	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T1/evidence.txt	6c51a5edeba24eb42ef9b8683f5cd904138583d4	947	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T1/execution-attestation.yaml	706fa44499f4f697678dd2b20a13675f7481775e	448	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T1/patch.diff	5b6f15157fb1afdb9aa59cca862567453dd1c4ff	164	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T1/prompt.md	a8b193ccf7a3815b3b5a92a492f2ae8e401237eb	1500	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T1/run-meta.yaml	aa4d1d3887b78818f563bcce9e492ad44fd41cdc	417	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r02-T1/trace.yaml	c93b702717868fff59ea7d5e81ae02224739115a	2481	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T0/evaluation.yaml	fca407637875f798b532896392d0b0a85c1d9480	2139	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T0/evidence.txt	fc9aa5d6930e120c1f4ad4e0976d57b67426d65a	611	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T0/execution-attestation.yaml	1b479bcd71106af51155f28bbb707a3d6081c4e9	448	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T0/patch.diff	5b6f15157fb1afdb9aa59cca862567453dd1c4ff	164	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T0/prompt.md	ae3decaf6b8a0fc71f02f5d0ed298c372842a11e	1153	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T0/run-meta.yaml	ab973063772a8ec4fda25a9bcc9aa0ebce00fa18	417	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T0/trace.yaml	7026ee749faeceb995f4c369057e6d705cfd17ee	1403	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T1/evaluation.yaml	c6b1e2410d5c5497c3e2d772e8cbe38065e94915	3638	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T1/evidence.txt	6c51a5edeba24eb42ef9b8683f5cd904138583d4	947	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T1/execution-attestation.yaml	5f48201a0f1f140f2235e3e047c66d0f136567cb	448	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T1/patch.diff	5b6f15157fb1afdb9aa59cca862567453dd1c4ff	164	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T1/prompt.md	e150743584d5e555703411cd7d31b417b254728f	1500	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T1/run-meta.yaml	4a77bbcba2a1d40dbf524a164254b100dfad8650	417	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-regression-safe-divide-r03-T1/trace.yaml	7519928ef3c19bd6615e682f08ddf8f773f30fc2	2470	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T0/evaluation.yaml	3d231b47ac26007b05b4489e546cebb88fb6d222	1639	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T0/evidence.txt	25ef4f314d0a133687e95fae70c34c8ea0cda228	691	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T0/execution-attestation.yaml	cec7cc53c26a8e55b3aa79b826f6c6442fbd4d08	445	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T0/patch.diff	e6af3c899e18634a60fd590a2ea3471f3b7be896	217	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T0/prompt.md	921ecd9575908083795fd3f39fc12eecaa7b2ec6	1191	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T0/run-meta.yaml	004a822d6dd75508a72010bc61961d3fd1071c5a	413	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T0/trace.yaml	b5663ddb2c672fd7d6c653ef79c1472942f5f41e	1400	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/evaluation.yaml	b7b811902db0effc4d4d52b18705ec526bdfb7ab	2079	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/evidence.txt	f170e9d9fefe3c67ec5a6aab81088379236bef6d	927	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/execution-attestation.yaml	9ebe24c2eb3898af533948c0449325ce9f409e90	445	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/patch.diff	e6af3c899e18634a60fd590a2ea3471f3b7be896	217	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/prompt.md	99a9b6d221cc6e9fc47c7fa591c1a94c36504818	1538	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/run-meta.yaml	d3fb59e8d988b6aa95dd25280721eba8f47a5965	413	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/trace.yaml	03c61d487a2c59d68d41e8f5f094766e75e65cfc	2406	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T0/evaluation.yaml	d7b134a9b5101ace0e597bf2e4d8ec08324b261e	1609	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T0/evidence.txt	25ef4f314d0a133687e95fae70c34c8ea0cda228	691	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T0/execution-attestation.yaml	7b74a9ef478be5c1cbb773d9dbfa7d98a85f6977	445	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T0/patch.diff	e6af3c899e18634a60fd590a2ea3471f3b7be896	217	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T0/prompt.md	9ae0c719aaf70693a2e9f893b5d8cc8315b28393	1191	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T0/run-meta.yaml	8ba853f9fd51cdabe8dfbc838b070041a1c91d30	413	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T0/trace.yaml	5c60f6a563b8edbddde018b78c60da4b8bde95bc	1488	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T1/evaluation.yaml	b70646a96555546dcefe9a1df4eac0c4906d3fd8	2151	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T1/evidence.txt	f170e9d9fefe3c67ec5a6aab81088379236bef6d	927	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T1/execution-attestation.yaml	561303dff70c23781e84ec0ce65a6f2879b425b1	445	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T1/patch.diff	e6af3c899e18634a60fd590a2ea3471f3b7be896	217	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T1/prompt.md	0156069f507ffb2028d9296e3b1f19217c6e0e02	1538	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T1/run-meta.yaml	5f6014059330f2f98bf216ab545ab32307d3757d	413	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r02-T1/trace.yaml	89b40884fbd3d11501cc59243d05b567b1d1979c	2362	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T0/evaluation.yaml	6807e63001f43c7687b4c44daa08e34541298897	1887	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T0/evidence.txt	25ef4f314d0a133687e95fae70c34c8ea0cda228	691	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T0/execution-attestation.yaml	5f141b199d60eeb19479efd44a558c7e39ebeba0	445	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T0/patch.diff	e6af3c899e18634a60fd590a2ea3471f3b7be896	217	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T0/prompt.md	b46c8848b2bdc929ba8a72dca7184af4d96ee20f	1191	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T0/run-meta.yaml	ddd462b0eddb0f5f39b4cf5e57e4783c11cbb2db	413	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T0/trace.yaml	953b2664e57a9b78c7412bcac369ea605e71f723	1652	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T1/evaluation.yaml	41ff7de7b84cfbbaf005b62c45123a9d15699942	2565	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T1/evidence.txt	f170e9d9fefe3c67ec5a6aab81088379236bef6d	927	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T1/execution-attestation.yaml	9aa922552c86b8ce188cc229d6923250aa5353cd	445	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T1/patch.diff	e6af3c899e18634a60fd590a2ea3471f3b7be896	217	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T1/prompt.md	465478ee3c45d5cb502c82386b192b5d09eccf7b	1538	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T1/run-meta.yaml	3b3c041af512d89d07874d44cd54bcf2705768db	413	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r03-T1/trace.yaml	abb1eef6175ce1ae80f0e521cb51c5c3e243314b	2471	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T0/evaluation.yaml	25b93b8cc33303e7007549cf2f5291cf32778487	1275	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T0/evidence.txt	b7479c58474b2b4b724f814d373ddf4252ce24e6	762	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T0/execution-attestation.yaml	b1e815c770c9f4060416a23df28f3f9b2e714205	462	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T0/patch.diff	145c9e33e60c27cf47f8ed200d01fc2cdd9a92c5	150	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T0/prompt.md	5c06c9dbf77e33c15494cdbdec37b544a044682d	1186	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T0/run-meta.yaml	5ecb222ef0d39bbecd6bad9c9b8f3e176e1b26c7	410	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T0/trace.yaml	5f44657e868f348a0d8d704581ac3d5bae4e2ff1	1650	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T1/evaluation.yaml	485b5202c832acbe68e2646a9b283a4d8567c5f7	1583	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T1/evidence.txt	cef3b61b8e6bb32fb992bc007b6230974793cd9b	893	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T1/execution-attestation.yaml	44501f0cee6d732d3d1568087d2881b9320dba67	442	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T1/patch.diff	145c9e33e60c27cf47f8ed200d01fc2cdd9a92c5	150	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T1/prompt.md	6e32667319485e03f426b32672464923a5f894fb	1533	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T1/run-meta.yaml	50b29aca3c25b920d3737c270a49c44710a91425	429	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r01-T1/trace.yaml	5e57759ae5c962623cee49b6e19f1ffee607b8f4	2346	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T0/evaluation.yaml	d4fb2ec2c5bfc0965a38288839fffe22d207eee0	1581	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T0/evidence.txt	e2543c57ab0510918af94648a0a7e68614abb468	613	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T0/execution-attestation.yaml	044b4f6750b8529c4b65d1a89ce9b959b683084e	442	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T0/patch.diff	145c9e33e60c27cf47f8ed200d01fc2cdd9a92c5	150	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T0/prompt.md	ac429a2fe59765df0b0a741f275db118c2bd5888	1186	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T0/run-meta.yaml	b3122f0e6d32dc2b6db5194ab0b45c3fc4441f2d	409	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T0/trace.yaml	55003695f43cba0b1fbc625b2c1a91c004c2e200	1426	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T1/evaluation.yaml	cde6fead03bee27c19c4a2fa8ded5a6185bac97b	1640	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T1/evidence.txt	61fe717ffd169c99e13c53e22c11ad0f4c217b5f	848	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T1/execution-attestation.yaml	64bb901e43ac1febaf929ee2583df65b9789e9fe	442	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T1/patch.diff	145c9e33e60c27cf47f8ed200d01fc2cdd9a92c5	150	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T1/prompt.md	61e49471f165787cb069fcc939c80df67d214843	1533	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T1/run-meta.yaml	28a87bcf158798dc35becfae1b5850609fff4460	409	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r02-T1/trace.yaml	c3cbd468163dff2bed4a2f2f46596c96e980aef7	2345	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T0/evaluation.yaml	22f70e113ce6b9111ab9d6b8c3d42d43b7f41d3d	1616	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T0/evidence.txt	e2543c57ab0510918af94648a0a7e68614abb468	613	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T0/execution-attestation.yaml	8bc3595a15ed43ab25b2e2ebafabac14a73fdf33	442	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T0/patch.diff	145c9e33e60c27cf47f8ed200d01fc2cdd9a92c5	150	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T0/prompt.md	155d6b9fb4e6707d24555b88272b010415847208	1186	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T0/run-meta.yaml	b543988394173d28f1ce332c19bae4b2820ed137	409	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T0/trace.yaml	c40a6a271d6253d13473bc4913d5ee03139b539c	1514	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T1/evaluation.yaml	ebc6892b59a3b14604ecc1495625eb2e856034b2	2063	ALLOW_FIELDS	run-evaluation
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T1/evidence.txt	61fe717ffd169c99e13c53e22c11ad0f4c217b5f	848	DENY_ALWAYS	basename evidence.txt
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T1/execution-attestation.yaml	a786867e0291eea0783e47268ceb1a5175bcc372	442	DENY_ALWAYS	basename execution-attestation.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T1/patch.diff	145c9e33e60c27cf47f8ed200d01fc2cdd9a92c5	150	DENY_ALWAYS	basename patch.diff
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T1/prompt.md	9eaca34d1e92bbfc6175e94ff4a0242e4517c9bb	1533	DENY_ALWAYS	basename prompt.md
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T1/run-meta.yaml	e1bd38aca7abfde46bb3af52a1dd66d15f85f9d6	409	ALLOW_FIELDS	run-meta
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-train-normalize-name-r03-T1/trace.yaml	db0a8fd89ee98bf2429b62714e8dc85057936c19	2387	DENY_ALWAYS	basename trace.yaml
+experiments/EXP-001-t0-vs-t1/runs/pilot-codex/README.md	3f625a84482f16d55836971397ef01210c5abfb5	1856	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/scenarios/regression.yaml	dd23bb2c8b41d7d2ba6c6cc91a3fc88f7770dec9	664	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/scenarios/test.yaml	6b08881de0fc40131b262eefab4b427b4513c21a	685	DENY_UNCLASSIFIED	no allowlist entry
+experiments/EXP-001-t0-vs-t1/scenarios/train.yaml	475638b3287d80a1b659476e5b2d1e7de3c672e9	695	DENY_UNCLASSIFIED	no allowlist entry

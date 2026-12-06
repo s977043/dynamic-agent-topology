@@ -16,7 +16,7 @@ DATは、ソフトウェア開発に使うエージェントの構成を選び�
 
 複数のエージェントを置くと、並列作業や独立した検証が可能になります。しかし、作業の引き継ぎ、共有コンテキスト、統合、追加のトークン、人間の監督が必要になります。単独で十分に解ける仕事に複雑なチームを置けば、品質を改善せずコストだけ増えることがあります。
 
-DATの出発点は、**タスクを確実に解ける最も単純な構成を使い、複雑化を裏付ける証拠がある場合だけ構成を増やす**ことです。
+DATの出発点は、**タスクを確実に解ける最も単純な構成を使い、追加の協調コストを正当化できるEvidenceがある場合だけ、より複雑な構成を標準採用する**ことです。定型処理ならAgentを使わないP0も候補です。新しい構成の価値を確かめるための限定的な比較実験と、実務への標準採用は区別します。
 
 ```mermaid
 flowchart LR
@@ -30,6 +30,8 @@ flowchart LR
 
 DAT自体は実行ランタイムでも自律オーケストレーターでもありません。現行のSkill・Manual Adapterは構成の自動適用、権限の付与、既存のエージェント設定の上書きを行いません。実行を許すかどうかは導入先の制約・権限に従います。
 
+Dynamicは選択・複雑化・単純化・再構成を意味します。現在の実装・評価は主にSelection / Escalationを扱い、De-escalation / Recompositionは将来の検証対象です。動的適応の全機能を実装済みとは扱いません（[North Star](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/NORTH_STAR.md)）。
+
 出典：[README](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/README.md) ／ [Architecture](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/ARCHITECTURE.md)
 
 ## 02｜5つのPlaneで責務を分離する
@@ -40,6 +42,8 @@ DATは「どの構成を定義したか」「なぜその構成を選んだか�
 flowchart TD
  A[Desired Organization] --> B[Control Plane] --> C[Runtime Mapping] --> D[Observed Execution] --> E[Evaluation]
 ```
+
+この図は5つの責務と情報の流れを示す概念図であり、実行順・権限委譲・自動実行を保証するものではありません。
 
 | Plane | 担う責務 | 主な正本 |
 | --- | --- | --- |
@@ -251,12 +255,14 @@ flowchart LR
 
 | Stage | 目的 | 主な追加・変更 |
 | --- | --- | --- |
-| A0 Assess | 現状を把握する | Project Binding・Runtime Binding・revision固定の宣言 |
+| A0 Assess | 現状を把握する | Project Binding・Runtime Binding・DAT Lockの宣言（PoCではfloating可） |
 | A1 Bind | 既存の検査を接続する | Evidence Profile |
 | A2 Observe | 既存Workflowの実態を観測する | 観測・検証 |
 | A3 Recommend | 構成を提案する | Project Policy・Routing Policy |
 | A4 Canary | 限定条件で実行する | Escalation Policy・実Runtime Trace |
 | A5 Dynamic | 証拠に基づく適応を有効化する | Dynamic routing/adaptation |
+
+この表は段階導入の契約を示します。A5を定義していることは、DATが自動適応機能を提供・強制できることの証拠ではありません。
 
 ### Manual Adoptionの最小構成
 
@@ -264,7 +270,7 @@ flowchart LR
 .dat/
 ├── project.yaml       # 使用するTopology・Runtime
 ├── evidence.yaml      # A1以降、既存の検査
-├── policy.yaml        # A3以降、既存Policyへの接続
+├── policy.yaml        # A3以降必須、A0〜A2でも配置可
 ├── runtimes.yaml      # Manual Runtime Binding
 ├── dat.lock.yaml      # DATの版・revision
 ├── generated/         # Git管理しない
@@ -279,7 +285,7 @@ python scripts/validate_project.py \
   --project /path/to/your-project --dat-root . --require-pinned
 ```
 
-PASSは静的契約の整合を示すだけです。宣言したTopologyの実行や権限の強制、Evidence commandの実行・成功までは保証しません。必要な実行検証は既存の信頼されたCIやRunnerで行います。
+PASSは静的契約の整合を示すだけです。DATのvalidatorはEvidence commandを実行しません。commandは信頼されていない入力として扱い、既存の信頼されたCIや明示的に信頼したRunnerでのみ実行します。宣言したTopologyの実行・権限の強制・Evidenceの成功は別途確かめる必要があります。A4より前は、存在しないManual Adapterの設定ファイル等についてWARNINGのままPASSする場合もあるため、出力のWARNINGを確認してください（詳細はQuick Start）。
 
 出典：[Quick Start](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/QUICKSTART.md) ／ [Adoption](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/ADOPTION.md)
 
@@ -288,12 +294,14 @@ PASSは静的契約の整合を示すだけです。宣言したTopologyの実�
 | 用語 | この資料での意味 |
 | --- | --- |
 | Topology | 役割とノード、関係、構造制約を表す組織構造 |
-| Routing | Task条件からTopologyを選択する規則 |
-| Escalation | 構成やAgent数、遷移数などの上限を制御する規則 |
+| Routing Policy | Task条件からTopologyを選択する規則 |
+| Escalation / De-escalation | より複雑／より単純なTopologyへ移行すること |
+| Escalation Policy | 許容するTopology・Agent数・遷移数などの上限を制御する規則 |
+| Recomposition | 実行条件に応じてRole・構造の組み合わせを再構成すること |
 | Role | Model・Runtimeから独立した責務契約。実際のPermissionとは別 |
 | Reviewer | 助言や問題の指摘を担う役割 |
 | Verifier | Evidenceを用いて独立Verificationを担う役割。判断自体はGround Truthではない |
-| Evidence | 実行や結果の判断に用いる外部化された観測情報 |
+| Evidence | 実行や結果の判断に用いる外部化された観測情報。deterministic / observable / judgment由来を区別する |
 | Attestation | 実行条件などの証言・記録。独立した検証と同義ではない |
 | Adherence | 実際の実行が宣言構成に沿っている度合い |
 | Paired Block | 同一Scenarioで比較条件を対応付けた単位 |

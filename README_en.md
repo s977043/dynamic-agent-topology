@@ -22,6 +22,8 @@ Coordination cost includes not only tokens and latency, but also increased human
 
 DAT is a runtime-agnostic specification and set of skills that lets an AI agent (orchestrator) choose the simplest team structure a task needs, with reasons, and then record and review what actually ran. It does not execute topologies for you.
 
+New to DAT? Start with the [illustrated architecture guide (Japanese)](docs/ARCHITECTURE_GUIDE.ja.md) for design principles, practical examples, and experiment results. See [Documentation (Japanese)](docs/README.md) for the existing specifications and guides.
+
 ## Try it in 5 minutes
 
 There are only two skills: `dat-select` picks a structure before you start, and `dat-observe` records and summarizes when you finish. The skills only propose and record a structure; they do not change runtime settings. The specification and manual adapters are described below.

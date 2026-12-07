@@ -138,7 +138,9 @@
       "count": 4,
       "state": "candidate",
       "countermeasure": "判断材料（基準文書・関連 Issue コメント・PR 本文と diff・Artifact）を 1 ディレクトリにまとめ依頼書と共に渡す。作業ディレクトリの確認は許可し、禁止範囲はその外とする。材料欠落だけを理由とする判定は、材料の実在を確認し、実在すれば同一材料の新規セッションで再実行して両結果を記録する",
-      "observedDates": ["2026-10-15"]
+      "observedDates": [
+        "2026-10-15"
+      ]
     },
     {
       "id": "L-010",
@@ -402,6 +404,38 @@
       "countermeasure": "Security レビューに出す前に、脅威モデル（何を検出し、何を対象外にするか）を README に書き、依頼書でも示す",
       "observedDates": [
         "2026-12-03"
+      ]
+    },
+    {
+      "id": "L-028",
+      "observation": "GitHub自動観測（ci、原因未分類）",
+      "evidence": {
+        "description": "2026-11-30 CI conclusion=failure; run_id=46373363349; run_attempt=1; final job completed_at; source timestamp=2026-11-30T07:23:48+00:00",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/actions/runs/46373363349/attempts/1"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "原因確認と改善案の検討待ち",
+      "observedDates": [
+        "2026-11-30"
+      ]
+    },
+    {
+      "id": "L-029",
+      "observation": "GitHub自動観測（ci、原因未分類）",
+      "evidence": {
+        "description": "2026-12-02 CI conclusion=failure; run_id=46820439046; run_attempt=1; final job completed_at; source timestamp=2026-12-02T05:54:12+00:00",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/actions/runs/46820439046/attempts/1"
+        ]
+      },
+      "count": 1,
+      "state": "candidate",
+      "countermeasure": "原因確認と改善案の検討待ち",
+      "observedDates": [
+        "2026-12-02"
       ]
     }
   ]

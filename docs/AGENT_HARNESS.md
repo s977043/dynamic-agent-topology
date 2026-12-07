@@ -144,6 +144,8 @@ Codexにはローカルの Frozen file guardがありません（`workspace-writ
 | L-025 | 作業中に gh の active アカウントが別のものに替わり、push が 403 になった（自分では切り替えていない） | 2026-12-02 PR #341 の作業中。切り替えずにトークンをコマンド単位で渡して push した（comment 7334936974） | 1 | candidate | アカウント切替はせず、コマンド単位で認証トークンを渡す（L-007 と同じ） |
 | L-026 | runner と検証コードを含む PR を、作成セッション外だが作成側と同じ系統のモデルのレビュー（条件付き APPROVE）で merge した後、別モデルのレビューで必須3件が見つかった | 2026-12-02 PR #344 merge 後の Codex（GPT-6）レビューで REQUEST_CHANGES（必須3: 実行対象を同梱コードに束縛していない、採点基盤の異常が STOP にならない、メタデータの秘密検査がない）。直前の Claude 独立レビューは必須1〜3を見落としていた（comment 7350270281）。修正は PR #346 | 1 | candidate | 安全性に関わる runner や検証コードの PR は、別モデルのレビューを merge 前に得る。HOTL の merge 条件の変更ではない |
 | L-027 | Security レビュー（Codex）で REQUEST_CHANGES が5回続いた。第4回の対応で、同じ OS ユーザーによる改ざんへの耐性を対象外と README に明記し、第5回でその説明の訂正が指摘された。脅威モデル（対象外とする範囲）を書いたのは往復の途中だった | 2026-12-03 merge の PR #346。Security 2〜5回目の指摘と、途中で README に「同じ OS ユーザーによる改ざんへの耐性は対象外」と明記した経緯は `research/antigravity-cli-poc-342/G3_READINESS.md` §7・§8。merge 判断は comment 7368927131 | 1 | candidate | Security レビューに出す前に、脅威モデル（何を検出し、何を対象外にするか）を README に書き、依頼書でも示す |
+| L-028 | GitHub自動観測（ci、原因未分類） | 2026-11-30 CI conclusion=failure; run_id=46373363349; run_attempt=1; final job completed_at; source timestamp=2026-11-30T07:23:48+00:00 | 1 | candidate | 原因確認と改善案の検討待ち |
+| L-029 | GitHub自動観測（ci、原因未分類） | 2026-12-02 CI conclusion=failure; run_id=46820439046; run_attempt=1; final job completed_at; source timestamp=2026-12-02T05:54:12+00:00 | 1 | candidate | 原因確認と改善案の検討待ち |
 <!-- learning-ledger:generated:end -->
 
 状態は `candidate` / `promoted` / `rejected` のいずれかです。回数1件でも、Frozen artifactやEvidenceの完全性に関わるものは先行して対策してかまいません（L-002、L-004、L-006。L-006 は検証結果の報告が実態とずれたEvidence完全性の問題）。昇格には原則2回以上の観測が必要で、これらはその例外です。

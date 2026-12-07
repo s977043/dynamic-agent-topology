@@ -124,7 +124,7 @@ check("C4 experiment.yaml: every dropped leaf is explicitly denied (no silent un
 # ---- D. violation corpus
 corpus = c.load_json(SYN / "allowlist-violations.json")
 for case in corpus["paths"]:
-    cls, _ = c.classify_path(case["path"], allow)
+    cls, _ = c.classify_path(case["path"], allow, case.get("mode", "100644"))
     check(f"D path {case['id']}", cls == case["rejectClass"], f"{cls} != {case['rejectClass']}")
 base_leaves = {
     "run-evaluation": [(p, v) for p, v in c.flatten(without_notes(next(iter(evals.values()))))],
@@ -145,35 +145,92 @@ for case in corpus["records"]:
     got = c.check_leaves(case["source"], leaves, allow)
     check(f"D record {case['id']}", tuple(case["expectViolation"]) in got, str(got))
 
+
+# value patterns, each in isolation (the per-field forms would otherwise hide a removed pattern)
+loose = {"denyAlways": allow["denyAlways"], "sources": [{"id": "loose", "fields": {"v": {"type": "string"}}}]}
+for key, value in [("uuid", "00000000-0000-4000-8000-000000000000"), ("absolutePath", "/Users/FAKE/x"), ("whitespaceOrControl", "a b")]:
+    got = c.check_leaves("loose", [("v", value)], loose)
+    check(f"D value pattern {key}", got == [("DENY_VALUE_PATTERN", "v")], str(got))
+twice = copy.deepcopy(allow)
+twice["sources"].append({**twice["sources"][0], "id": "duplicate-source"})
+real_eval = "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/evaluation.yaml"
+check("D ambiguous source match is denied", c.classify_path(real_eval, twice, "100644")[0] == "DENY_AMBIGUOUS")
+
+# FAKE secret shapes, concatenated so that push protection does not see a token in this file
+FAKES = ["gh" + "p_" + "FAKE" * 9, "sk-" + "ant-" + "FAKE" * 5, "AK" + "IA" + "FAKE" * 4, "0123456789abcdef" * 2, "se" + "ss_" + "FAKE123456"]
+for source in allow["sources"]:
+    for path, spec in source.get("fields", {}).items():
+        if spec["type"] != "string" or "const" in spec or path == "metadata.version":
+            continue
+        passed = [v for v in FAKES if c.check_leaves(source["id"], [(p, v if p == path else x) for p, x in base_leaves[source["id"]]], allow) == []]
+        check(f"D secret shapes rejected {source['id']} {path}", not passed and any(p == path for p, _ in base_leaves[source["id"]]), str(passed))
+for fake in FAKES:
+    for name in ("evaluation.yaml", "run-meta.yaml"):
+        cls, _ = c.classify_path(f"experiments/EXP-001-t0-vs-t1/runs/pilot-codex/{fake}/{name}", allow, "100644")
+        check(f"D secret-shaped run dir {name} {fake[:4]}", cls == "DENY_PATH_VALUE", cls)
+
+# curated seed projection
+projected, violations = c.project_seed(seed, allow)
+check("D seed projects without violations", violations == [], str(violations))
+projected_text = json.dumps(projected, ensure_ascii=False)
+for word in ["reasonText", "localOnlyArtifactDir", '"note"', "meaning", "knownCaveat", "Rules", "infrastructure-failures"]:
+    check(f"D seed projection drops {word}", word not in projected_text)
+leaky = copy.deepcopy(seed)
+for table in ("attempts", "exclusions"):
+    leaky[table][0]["reasonText"] = FAKES[0] + " at /Users/FAKE/x"
+check("D seed free text never reaches the projection", c.project_seed(leaky, allow) == (projected, []))
+for table, key in [("attempts", "sessionId"), ("decisions", "notes"), ("blocks", "note2")]:
+    leaky = copy.deepcopy(seed)
+    leaky[table][0][key] = FAKES[4]
+    got = c.project_seed(leaky, allow)[1]
+    check(f"D seed unknown column {table}.{key}", ("UNKNOWN_FIELD", f"{table}[].{key}") in got, str(got))
+for path, spec in allow["curatedSeed"]["fields"].items():
+    if spec["type"] != "string" or "const" in spec:
+        continue
+    for fake in FAKES:
+        leaky = copy.deepcopy(seed)
+        parts = re.findall(r"[A-Za-z]+|\[\]", path)
+        node = leaky
+        for part in parts[:-1]:
+            node = node[0] if part == "[]" else node[part]
+        if parts[-1] == "[]":
+            node.insert(0, fake)
+        else:
+            node[parts[-1]] = fake
+        got = c.project_seed(leaky, allow)[1]
+        check(f"D seed secret shape rejected {path} {fake[:4]}", any(p == path for _, p in got), str(got))
+
 # ---- E. classification of the pinned tree and the committed inventory
 if c.commit_available():
     files = c.tree_files()
     classes = {}
-    for path, _sha, _size in files:
-        classes.setdefault(c.classify_path(path, allow)[0], []).append(path)
+    for path, _sha, _size, mode in files:
+        classes.setdefault(c.classify_path(path, allow, mode)[0], []).append(path)
     allow_paths = classes.get("ALLOW_FIELDS", [])
     check("E1 only evaluation/run-meta/experiment are extractable",
           all(Path(p).name in ("evaluation.yaml", "run-meta.yaml", "experiment.yaml") for p in allow_paths), str(allow_paths[:3]))
     check("E2 exactly 18 + 18 + 1 extractable files", len(allow_paths) == 37, str(len(allow_paths)))
     check("E3 every evidence/prompt/patch/trace/attestation is denied",
-          all(c.classify_path(p, allow)[0] != "ALLOW_FIELDS" for p, *_ in files if Path(p).name in ("evidence.txt", "prompt.md", "patch.diff", "trace.yaml", "execution-attestation.yaml")))
+          all(c.classify_path(p, allow, m)[0] != "ALLOW_FIELDS" for p, _s, _n, m in files if Path(p).name in ("evidence.txt", "prompt.md", "patch.diff", "trace.yaml", "execution-attestation.yaml")))
     check("E4 nothing under infrastructure-failures is extractable",
-          all(c.classify_path(p, allow)[0] == "DENY_ALWAYS" for p, *_ in files if "/infrastructure-failures/" in p))
-    check("E5 DECISION.md is reference-only", c.classify_path("experiments/EXP-001-t0-vs-t1/DECISION.md", allow)[0] == "CURATED_REF")
+          all(c.classify_path(p, allow, m)[0] == "DENY_ALWAYS" for p, _s, _n, m in files if "/infrastructure-failures/" in p))
+    check("E5 DECISION.md is reference-only", c.classify_path("experiments/EXP-001-t0-vs-t1/DECISION.md", allow, "100644")[0] == "CURATED_REF")
     committed = (PLAN / "contracts" / "source-inventory.tsv")
     regenerated = c.inventory_tsv(allow, files)
     if "--regen-inventory" in sys.argv:
         committed.write_text(regenerated, encoding="utf-8")
         print(f"wrote {committed}")
     check("E6 committed inventory == regenerated from the pinned commit", committed.read_text(encoding="utf-8") == regenerated)
-    work_blobs = {p: s for p, s, _ in files}
+    work_blobs = {p: s for p, s, _n, _m in files}
+    links = [p for p in allow_paths if any((REPO / q).is_symlink() for q in [p, *map(str, Path(p).parents)])]
+    check("E7 no symlink on the way to an extractable file", not links, str(links[:3]))
     drift = [p for p in allow_paths if c.blob_sha((REPO / p).read_bytes()) != work_blobs[p]]
     check("E7 working-tree blob SHAs equal pinned commit for extractable files", not drift, str(drift[:3]))
     diff = c.git("diff", "--name-only", c.PINNED_COMMIT, "--", "experiments", "scripts", "schemas", "AGENTS.md", "CLAUDE.md", ".claude", ".codex", ".github", "docs").split()
     status = c.git("status", "--porcelain", "--", "experiments", "scripts", "schemas", "AGENTS.md", "CLAUDE.md", ".claude", ".codex", ".github", "docs").split()
     check("E8 frozen data, scripts, schemas, rules, docs unchanged vs pinned commit", not diff and not status, f"{diff[:3]} {status[:3]}")
 else:
-    print(f"SKIP E*: commit {c.PINNED_COMMIT} is not available in this clone (shallow?)")
+    check("E0 pinned commit available", False, f"{c.PINNED_COMMIT} is not in this clone (shallow?). Fetch it; E* cannot be skipped.")
 
 # ---- F. tolerance rules
 cases = [
@@ -196,7 +253,7 @@ check("F diff_trees int exact", c.diff_trees({"n": 18}, {"n": 17}) == ["n: integ
 # ---- G. fixtures through the canonical comparator plus the analytics screen
 eval_validator = cpb.schema_validator(cpb.EVALUATION_SCHEMA)
 syn_spec = cpb.load_validated(SYN / "experiment.synthetic.yaml", cpb.schema_validator(cpb.EXPERIMENT_SCHEMA), "Experiment")
-check("G0 fixture dir is outside every allowlist source", all(c.classify_path(str(p.relative_to(REPO)), allow)[0] != "ALLOW_FIELDS" for p in SYN.rglob("*.yaml")))
+check("G0 fixture dir is outside every allowlist source", all(c.classify_path(str(p.relative_to(REPO)), allow, "100644")[0] != "ALLOW_FIELDS" for p in SYN.rglob("*.yaml")))
 case_dirs = sorted(d for d in (SYN / "cases").iterdir() if d.is_dir())
 check("G1 seven anomaly/control cases present", len(case_dirs) == 7, str([d.name for d in case_dirs]))
 for d in case_dirs:
@@ -219,6 +276,11 @@ for d in case_dirs:
             ok = a["contains"] in value
         check(f"G {d.name} {a['path']}", ok, f"got {value!r} want {a}")
     aea = expect["aea"]
+    block_ids = {i["metadata"]["blockId"] for i in items}
+    check(f"G {d.name}: expectations are not empty",
+          bool(expect["asserts"]) and set(aea["comparable"]) == block_ids
+          and all(aea.get("reasons", {}).get(b) for b, ok in aea["comparable"].items() if not ok)
+          and (d.name != "na-null-missing-zero" or all(aea.get("valueStates", {}).values()) and bool(aea.get("valueStates"))))
     verdicts = c.screen_blocks(result, items, aea["registry"])
     for block, comparable in aea["comparable"].items():
         check(f"G {d.name} {block} comparable", verdicts[block]["comparable"] is comparable, str(verdicts[block]))
@@ -300,17 +362,68 @@ check("H curated attempts: 2 artifact-backed, 1 mention-only, none counted in th
       and all(a["excludedFromCompleteDenominator"] for a in seed["attempts"]))
 check("H attempt rows carry no session-like ids", not re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}", json.dumps(seed["attempts"])))
 
+# existing decision records must equal DECISION.md
+decision_md = (REPO / "experiments/EXP-001-t0-vs-t1/DECISION.md").read_text(encoding="utf-8")
+judgment_md = re.findall(r"^- \[x\] (.+)$", decision_md.split("## Judgment")[1].split("\n## ")[0], re.M)
+(judgment,) = [d for d in seed["decisions"] if d["decisionRef"] == "EXP-001/DECISION#judgment"]
+check("H judgment equals DECISION.md", judgment_md == [judgment["value"]], f"{judgment_md} vs {judgment['value']}")
+check("H judgment basis is 18, 16 is sensitivity only (DECISION.md)",
+      "判断の根拠は 18 件版、16 件版" in decision_md and judgment["scope"] == "all_18" and judgment["sensitivityScopes"] == ["excl_env_confounded_16"]
+      and "appliesToScopes" not in judgment)
+table = decision_md.split("### 判断基準との照合")[1].split("\n### ")[0]
+recorded = {}
+for number, v18, v16 in re.findall(r"^\| ([1-4]) \|[^|]*\| (PASS|FAIL) \| (PASS|FAIL) \|", table, re.M):
+    recorded[f"EXP-001/DECISION#criterion-{number}@all_18"] = (int(number), "all_18", v18)
+    recorded[f"EXP-001/DECISION#criterion-{number}@excl_env_confounded_16"] = (int(number), "excl_env_confounded_16", v16)
+criteria = [d for d in seed["decisions"] if "criterion" in d]
+check("H criterion rows equal DECISION.md", len(recorded) == 8 and len(criteria) == 8 and len(seed["decisions"]) == 9
+      and {d["decisionRef"]: (d["criterion"], d["scope"], d["value"]) for d in criteria} == recorded)
+ref = judgment["decisionRef"]
+for scope, want in [("all_18", (ref, "basis")), ("excl_env_confounded_16", (None, "sensitivity_only")), ("other", (None, "none"))]:
+    got = c.decision_link(scope, seed["decisions"])
+    check(f"H V03 decision link {scope}", got == want, str(got))
+
+# V01 run set
+real = list(evals.values())
+check("H run set: 18 unique runs, 9 complete blocks", c.check_run_set(real, seed) == [], str(c.check_run_set(real, seed)))
+for name, mutated, code in [
+    ("one run deleted", real[1:], "RUN_COUNT"),
+    ("one run appended twice", real + real[:1], "DUPLICATE_RUN_ID"),
+    ("one run replaced by a copy", [real[1], *real[1:]], "DUPLICATE_RUN_ID"),
+    ("one block deleted", real[2:], "BLOCK_SET"),
+    ("one side of a block deleted", real[1:], "BLOCK_CONDITIONS"),
+]:
+    got = c.check_run_set(mutated, seed)
+    check(f"H run set negative: {name}", code in got, str(got))
+
 # ---- I. stable digest
-entries = [(p, s) for p, s, _ in c.tree_files() if c.classify_path(p, allow)[0] == "ALLOW_FIELDS"] if c.commit_available() else [("a", "1"), ("b", "2")]
-d0 = c.stable_digest(entries, allow["allowlistVersion"], "t0")
+entries = [(p, s) for p, s, _n, m in c.tree_files() if c.classify_path(p, allow, m)[0] == "ALLOW_FIELDS"] if c.commit_available() else [("a", "1"), ("b", "2")]
+
+
+def digest(items, version=allow["allowlistVersion"], transform="t0", seed_data=seed):
+    return c.stable_digest(items, version, transform, c.project_seed(seed_data, allow)[0])
+
+
+d0 = digest(entries)
 shuffled = entries[:]
 random.Random(7).shuffle(shuffled)
-check("I1 order independent", c.stable_digest(shuffled, allow["allowlistVersion"], "t0") == d0)
-check("I2 re-ingest of identical entries is idempotent", c.stable_digest(entries + entries[:3], allow["allowlistVersion"], "t0") == d0)
+check("I1 order independent", digest(shuffled) == d0)
+check("I2 re-ingest of identical entries is idempotent", digest(entries + entries[:3]) == d0)
 changed = [(entries[0][0], "0" * 40)] + entries[1:]
-check("I3 blob change changes digest", c.stable_digest(changed, allow["allowlistVersion"], "t0") != d0)
-check("I4 allowlist version changes digest", c.stable_digest(entries, "9.9.9", "t0") != d0)
-check("I5 transform version changes digest", c.stable_digest(entries, allow["allowlistVersion"], "t1") != d0)
+check("I3 blob change changes digest", digest(changed) != d0)
+check("I4 allowlist version changes digest", digest(entries, version="9.9.9") != d0)
+check("I5 transform version changes digest", digest(entries, transform="t1") != d0)
+for name, mutate in [
+    ("decision", lambda s: s["decisions"][1].update(value="FAIL")),
+    ("attempt", lambda s: s["attempts"][2].update(countsAsAttempt="false")),
+    ("environment", lambda s: s["environmentRegistry"]["entries"].append(["codex", "gpt-6.1-sol", "high"])),
+]:
+    corrected = copy.deepcopy(seed)
+    mutate(corrected)
+    check(f"I7 {name} correction changes digest", digest(entries, seed_data=corrected) != d0)
+unsent = copy.deepcopy(seed)
+unsent["attempts"][0]["reasonText"] = "reworded"
+check("I8 unsent free text does not change digest", digest(entries, seed_data=unsent) == d0)
 check("I6 git blob sha algorithm", c.blob_sha(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a")
 
 print(f"{TOTAL - len(FAILS)}/{TOTAL} checks passed")

@@ -17,4 +17,4 @@
 | `na-null-missing-zero` | 欠落・null・N/A・観測された 0 の区別 |
 | `zero-denominator` | 観測された 0 が分母になる比 |
 
-`allowlist-violations.json` は送信禁止側の負例（path 19 件・record 17 件）。実在の秘密や session ID は使わず、規則を発火させる形だけの値を使う。各ケースの `expect.json` が期待値（正本の出力の断言と、分析側の判断）。
+`allowlist-violations.json` は送信禁止側の負例（path 37 件・record 21 件）。実在の秘密や session ID は使わず、規則を発火させる形だけの値を使う。各ケースの `expect.json` が期待値（正本の出力の断言と、分析側の判断）。

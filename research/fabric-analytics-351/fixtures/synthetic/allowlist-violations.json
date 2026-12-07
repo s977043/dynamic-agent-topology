@@ -19,7 +19,25 @@
     {"id": "absolute", "path": "/etc/passwd", "rejectClass": "DENY_INVALID_PATH"},
     {"id": "non-normalized", "path": "experiments//EXP-001-t0-vs-t1/experiment.yaml", "rejectClass": "DENY_INVALID_PATH"},
     {"id": "backslash", "path": "experiments\\EXP-001-t0-vs-t1\\experiment.yaml", "rejectClass": "DENY_INVALID_PATH"},
-    {"id": "empty", "path": "", "rejectClass": "DENY_INVALID_PATH"}
+    {"id": "empty", "path": "", "rejectClass": "DENY_INVALID_PATH"},
+    {"id": "deny-SHA256SUMS", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/SHA256SUMS", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-event-summary.json", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/event-summary.json", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-STOP-REPORT.md", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/STOP-REPORT.md", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-debug.log", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/debug.log", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-local.env", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/local.env", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-.env.local", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/.env.local", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-client.pem", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/client.pem", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-client.key", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/client.key", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-segment-notes", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/notes/evaluation.yaml", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-segment-.git", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/.git/evaluation.yaml", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-segment-.claude", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/.claude/evaluation.yaml", "rejectClass": "DENY_ALWAYS"},
+    {"id": "deny-segment-.codex", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/.codex/evaluation.yaml", "rejectClass": "DENY_ALWAYS"},
+    {"id": "symlink-source", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/evaluation.yaml", "mode": "120000", "rejectClass": "DENY_NOT_REGULAR_FILE"},
+    {"id": "symlink-gitlink", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1/evaluation.yaml", "mode": "160000", "rejectClass": "DENY_NOT_REGULAR_FILE"},
+    {"id": "run-dir-whitespace", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP 001 someone/evaluation.yaml", "rejectClass": "DENY_PATH_VALUE"},
+    {"id": "run-dir-uuid", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/00000000-0000-4000-8000-000000000000/evaluation.yaml", "rejectClass": "DENY_PATH_VALUE"},
+    {"id": "run-dir-unknown-name", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/failed-attempts/run-meta.yaml", "rejectClass": "DENY_PATH_VALUE"},
+    {"id": "run-dir-suffix", "path": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-test-clamp-boundaries-r01-T1-copy/evaluation.yaml", "rejectClass": "DENY_PATH_VALUE"}
   ],
   "records": [
     {"id": "notes-present", "source": "run-evaluation", "mutate": {"set": {"notes": "any free text"}}, "expectViolation": ["DENIED_FIELD", "notes"]},
@@ -38,7 +56,11 @@
     {"id": "missing-required", "source": "run-evaluation", "mutate": {"delete": ["verdict"]}, "expectViolation": ["MISSING_REQUIRED", "verdict"]},
     {"id": "bad-verdict", "source": "run-evaluation", "mutate": {"set": {"verdict": "accepted"}}, "expectViolation": ["ENUM", "verdict"]},
     {"id": "experiment-question-text", "source": "experiment-spec", "mutate": {"set": {"spec.question": "free text"}}, "expectViolation": ["DENIED_FIELD", "spec.question"]},
-    {"id": "experiment-criteria-array", "source": "experiment-spec", "mutate": {"set": {"spec.decisionPolicy.criteria[]": "free text"}}, "expectViolation": ["DENIED_FIELD", "spec.decisionPolicy.criteria[]"]}
+    {"id": "experiment-criteria-array", "source": "experiment-spec", "mutate": {"set": {"spec.decisionPolicy.criteria[]": "free text"}}, "expectViolation": ["DENIED_FIELD", "spec.decisionPolicy.criteria[]"]},
+    {"id": "completeness-over-max", "source": "run-evaluation", "mutate": {"set": {"evidence.completeness": 1.5}}, "expectViolation": ["RANGE", "evidence.completeness"]},
+    {"id": "adherence-over-max", "source": "run-evaluation", "mutate": {"set": {"collaboration.topologyAdherence": 2}}, "expectViolation": ["RANGE", "collaboration.topologyAdherence"]},
+    {"id": "wrong-kind", "source": "run-evaluation", "mutate": {"set": {"kind": "RunTrace"}}, "expectViolation": ["CONST", "kind"]},
+    {"id": "wrong-api-version", "source": "run-meta", "mutate": {"set": {"apiVersion": "dat/v9"}}, "expectViolation": ["CONST", "apiVersion"]}
   ],
   "records_note": "`mutate` is applied to a minimal valid record built by the test from the allowlist itself, so the baseline of each case is known to pass. The special value \"NaN-FLOAT\" is replaced by float('nan') by the test because JSON cannot carry it."
 }

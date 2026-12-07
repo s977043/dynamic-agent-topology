@@ -1,5 +1,5 @@
 {
-  "allowlistVersion": "0.1.0-draft",
+  "allowlistVersion": "0.2.0-draft",
   "status": "DRAFT: G2 plan review pending. Not approved for any upload.",
   "pinnedCommit": "d7586e399583fa822c7ba061731bc7715f0ef4b7",
   "policy": {
@@ -11,7 +11,9 @@
       "A path that matches nothing is rejected as UNCLASSIFIED (a new file kind is never sent by default).",
       "Inside an eligible file only the listed `fields` may be extracted. An unlisted field is a hard error, not silently dropped, so that schema drift is noticed.",
       "Every extracted value must satisfy its type, range and pattern. A violation rejects the whole record.",
-      "Paths must be repository-relative, normalized, without `..`, without a leading `/`, and must not be symlinks.",
+      "Paths must be repository-relative, normalized, without `..`, without a leading `/`. Only regular files (git mode 100644 / 100755) are eligible; symlinks and any other mode are denied.",
+      "A `*` in pathGlob is further constrained by the source's pathPattern, because the path itself is stored as source_path.",
+      "Source files that contain explicitlyDeniedFields (e.g. evaluation.yaml notes) are never copied. Only the allowed fields are re-serialized; the original file does not leave the local machine.",
       "free-text fields (notes, question, hypothesis, description, prompts) are never extracted, even if they look harmless.",
       "The allowlist is data. Changing it after G2 approval requires a new allowlistVersion and a new snapshot_id."
     ]
@@ -43,7 +45,7 @@
       ".codex"
     ],
     "valuePatterns": {
-      "comment": "A string value matching any of these is rejected in every field.",
+      "comment": "A string value matching any of these is rejected in every field. Only whitespaceOrControl is waived for a value that is literally listed in the field's enum.",
       "uuid": "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
       "absolutePath": "(^|\\s)/(Users|home|tmp|work|private|var)/",
       "whitespaceOrControl": "[\\s\\x00-\\x1f]"
@@ -53,19 +55,20 @@
     {
       "id": "run-evaluation",
       "pathGlob": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/*/evaluation.yaml",
+      "pathPattern": "^experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]-T[01]/evaluation\\.yaml$",
       "mode": "fields",
       "feeds": ["run"],
       "fields": {
         "apiVersion": {"type": "string", "const": "dat/v1alpha1", "store": false},
         "kind": {"type": "string", "const": "RunEvaluation", "store": false},
-        "metadata.runId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
-        "metadata.experiment": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
-        "metadata.scenario": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
-        "metadata.condition": {"type": "string", "pattern": "^[A-Za-z0-9]{1,16}$"},
-        "metadata.blockId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
-        "executionContext.runtime": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"},
-        "executionContext.model": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
-        "executionContext.effort": {"type": "string", "pattern": "^[a-z]{1,16}$", "optional": true},
+        "metadata.runId": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]-T[01]$"},
+        "metadata.experiment": {"type": "string", "enum": ["EXP-001-t0-vs-t1"]},
+        "metadata.scenario": {"type": "string", "enum": ["train-normalize-name", "test-clamp-boundaries", "regression-safe-divide"]},
+        "metadata.condition": {"type": "string", "enum": ["T0", "T1"]},
+        "metadata.blockId": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]$"},
+        "executionContext.runtime": {"type": "string", "pattern": "^codex$"},
+        "executionContext.model": {"type": "string", "pattern": "^gpt-6\\.1-sol$"},
+        "executionContext.effort": {"type": "string", "pattern": "^high$", "optional": true},
         "outcome.taskSuccess": {"type": "boolean"},
         "outcome.regressionDetected": {"type": "boolean"},
         "outcome.acceptanceCriteriaPassed": {"type": "integer", "minimum": 0},
@@ -92,15 +95,16 @@
     {
       "id": "run-meta",
       "pathGlob": "experiments/EXP-001-t0-vs-t1/runs/pilot-codex/*/run-meta.yaml",
+      "pathPattern": "^experiments/EXP-001-t0-vs-t1/runs/pilot-codex/EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]-T[01]/run-meta\\.yaml$",
       "mode": "fields",
       "feeds": ["run"],
       "fields": {
         "apiVersion": {"type": "string", "const": "dat/v1alpha1", "store": false},
         "kind": {"type": "string", "const": "PilotRunMetadata", "store": false},
-        "metadata.runId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
-        "metadata.blockId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
-        "metadata.scenario": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
-        "metadata.condition": {"type": "string", "pattern": "^[A-Za-z0-9]{1,16}$"},
+        "metadata.runId": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]-T[01]$"},
+        "metadata.blockId": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]$"},
+        "metadata.scenario": {"type": "string", "enum": ["train-normalize-name", "test-clamp-boundaries", "regression-safe-divide"]},
+        "metadata.condition": {"type": "string", "enum": ["T0", "T1"]},
         "spec.repetition": {"type": "integer", "minimum": 1},
         "spec.executionOrder": {"type": "integer", "minimum": 1},
         "spec.freshWorkspace": {"type": "boolean"}
@@ -118,12 +122,12 @@
       "fields": {
         "apiVersion": {"type": "string", "const": "dat/v1alpha1", "store": false},
         "kind": {"type": "string", "const": "Experiment", "store": false},
-        "metadata.name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+        "metadata.name": {"type": "string", "enum": ["EXP-001-t0-vs-t1"]},
         "metadata.version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
-        "spec.conditions[].id": {"type": "string", "pattern": "^[A-Za-z0-9]{1,16}$"},
+        "spec.conditions[].id": {"type": "string", "enum": ["T0", "T1"]},
         "spec.conditions[].executionRef.kind": {"type": "string", "enum": ["AgentTopology", "ExecutionBaseline"]},
-        "spec.conditions[].executionRef.name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
-        "spec.runtimeScope[]": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,31}$"},
+        "spec.conditions[].executionRef.name": {"type": "string", "enum": ["T0-single-agent", "T1-worker-verifier"]},
+        "spec.runtimeScope[]": {"type": "string", "enum": ["claude-code", "codex", "gemini-cli", "antigravity"]},
         "spec.controls.sameRuntime": {"type": "boolean"},
         "spec.controls.sameModel": {"type": "boolean"},
         "spec.controls.sameEffort": {"type": "boolean"},
@@ -145,9 +149,59 @@
       "pathGlob": "experiments/EXP-001-t0-vs-t1/DECISION.md",
       "mode": "reference-only",
       "feeds": ["decision", "pair"],
-      "comment": "The file text is never sent. Only its path and blob SHA are recorded as source_ref, together with human-reviewed rows from contracts/curated-seed.json whose every row carries a section anchor."
+      "comment": "The file text is never sent. Only its path and blob SHA are recorded as source_ref, together with the `curatedSeed` projection of contracts/curated-seed.json."
     }
   ],
+  "curatedSeed": {
+    "comment": "Column allowlist for contracts/curated-seed.json. The file is not copied: only this projection is sent. Denied fields are dropped; any other unlisted key or invalid value rejects the whole seed.",
+    "fields": {
+      "curatedSeedVersion": {"type": "string", "pattern": "^[0-9]\\.[0-9]\\.[0-9]-draft$"},
+      "pinnedCommit": {"type": "string", "const": "d7586e399583fa822c7ba061731bc7715f0ef4b7"},
+      "experiment": {"type": "string", "enum": ["EXP-001-t0-vs-t1"]},
+      "environmentRegistry.entries[][]": {"type": "string", "enum": ["codex", "gpt-6.1-sol", "high"]},
+      "comparisonScopes[].scope": {"type": "string", "enum": ["all_18", "excl_env_confounded_16"]},
+      "comparisonScopes[].excludedBlockIds[]": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]$"},
+      "comparisonScopes[].expected.runs": {"type": "integer", "minimum": 0},
+      "comparisonScopes[].expected.pairedBlocks": {"type": "integer", "minimum": 0},
+      "comparisonScopes[].expected.runsPerCondition": {"type": "integer", "minimum": 0},
+      "blocks[].scenario": {"type": "string", "enum": ["train-normalize-name", "test-clamp-boundaries", "regression-safe-divide"]},
+      "blocks[].blockId": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]$"},
+      "exclusions[].blockId": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]$"},
+      "exclusions[].scope": {"type": "string", "enum": ["all_18", "excl_env_confounded_16"]},
+      "exclusions[].reasonCode": {"type": "string", "enum": ["environment_confounded"]},
+      "exclusions[].sourceRef.path": {"type": "string", "enum": ["experiments/EXP-001-t0-vs-t1/DECISION.md", "docs/EXP-001_RETRY_51_ATTEMPTS.md", "docs/EXP-001_RETRY_T1_R01.md"]},
+      "exclusions[].sourceRef.anchor": {"type": "string", "enum": ["開示事項（Limitations）#1, #2"]},
+      "attempts[].attemptId": {"type": "string", "pattern": "^ATT-EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]-T[01]-0[1-9]$"},
+      "attempts[].runId": {"type": "string", "pattern": "^EXP-001-(train-normalize-name|test-clamp-boundaries|regression-safe-divide)-r0[1-3]-T[01]$"},
+      "attempts[].recordLevel": {"type": "string", "enum": ["artifact_backed", "mention_only"]},
+      "attempts[].failureClass": {"type": "string", "enum": ["infrastructure_failure", "model_not_started", "aborted", "unknown"]},
+      "attempts[].excludedFromCompleteDenominator": {"type": "boolean"},
+      "attempts[].countsAsAttempt": {"type": "string", "enum": ["true", "false", "UNDECIDED"]},
+      "attempts[].sourceRef.path": {"type": "string", "enum": ["experiments/EXP-001-t0-vs-t1/DECISION.md", "docs/EXP-001_RETRY_51_ATTEMPTS.md", "docs/EXP-001_RETRY_T1_R01.md"]},
+      "attempts[].sourceRef.anchor": {"type": "string", "enum": ["Original session paragraph", "Classification", "開示事項（Limitations）#10"]},
+      "decisions[].decisionRef": {"type": "string", "pattern": "^EXP-001/DECISION#(judgment|criterion-[1-4]@(all_18|excl_env_confounded_16))$"},
+      "decisions[].kind": {"type": "string", "const": "existing_record"},
+      "decisions[].target": {"type": "string", "enum": ["T0 vs T1 (EXP-001 pilot, codex / gpt-6.1-sol / high, 3 scenarios)"]},
+      "decisions[].criterion": {"type": "integer", "minimum": 1, "maximum": 4},
+      "decisions[].value": {"type": "string", "enum": ["Keep T0", "PASS", "FAIL"]},
+      "decisions[].scope": {"type": "string", "enum": ["all_18", "excl_env_confounded_16"]},
+      "decisions[].sensitivityScopes[]": {"type": "string", "enum": ["all_18", "excl_env_confounded_16"]},
+      "decisions[].sourceRef.path": {"type": "string", "enum": ["experiments/EXP-001-t0-vs-t1/DECISION.md", "docs/EXP-001_RETRY_51_ATTEMPTS.md", "docs/EXP-001_RETRY_T1_R01.md"]},
+      "decisions[].sourceRef.anchor": {"type": "string", "enum": ["Judgment", "判断基準との照合"]}
+    },
+    "explicitlyDeniedFields": {
+      "status": "Free text.",
+      "environmentRegistry.rule": "Free text.",
+      "environmentRegistry.knownCaveat": "Free text.",
+      "comparisonScopes[].meaning": "Free text.",
+      "exclusions[].reasonText": "Free text. reasonCode and sourceRef carry the reason.",
+      "attempts[].reasonText": "Free text. failureClass, recordLevel and sourceRef carry the reason.",
+      "attempts[].localOnlyArtifactDir": "Local directory whose child names are session ids.",
+      "attempts[].note": "Free text.",
+      "attemptCountingRules": "Free text.",
+      "decisionRules": "Free text."
+    }
+  },
   "curatedOnlyReferences": [
     "docs/EXP-001_RETRY_51_ATTEMPTS.md",
     "docs/EXP-001_RETRY_T1_R01.md"

@@ -72,7 +72,7 @@
 ## 6. 独立レビューに渡す論点
 
 1. **許可リストの網羅性**: `trace.yaml` を丸ごと拒否、`workspaceId` / `promptSha256` を拒否としたことは妥当か。許可した 29 − 1 フィールドのうち、公開しても問題のあるものはないか。型・範囲・パターンは十分に厳しいか。
-2. **fail-closed の抜け**: 未分類・未知フィールド・不正パスの扱いに抜けがないか（`tests/` D の 36 件で足りるか、シンボリックリンクや大文字小文字の差など未試験の経路）。
+2. **fail-closed の抜け**: 未分類・未知フィールド・不正パスの扱いに抜けがないか（`tests/` D で足りるか、大文字小文字の差など未試験の経路）。
 3. **attempt の設計**: `attempt_id` を session ID と切り離す方針、`mention_only`（`safe-divide-r03-T0` の selftest STOP）を attempt に数えるか（`counts_as_attempt: UNDECIDED`）。
 4. **UNKNOWN_ENVIRONMENT の位置づけ**: 正本が通すものを分析側が拒否することの是非。レジストリ登録の根拠（ラベル一致と実行環境の同一は別、`train-normalize-name-r01` の環境差はスコープで扱う）。
 5. **許容誤差 1e-9 の妥当性**: 整数を float として比較しない規則と、Fabric 側（Spark）の型割り当て案。
@@ -89,7 +89,8 @@
 - **wallClockMs の精度**: run-kit-g の Run は秒精度の近似（DECISION.md 開示事項 6）。比較は可能だが精度の注記が必要。
 - **PR-B/PR-C に持ち越す実装**: 取り込み・正規化・Delta 化・Notebook・Fabric 実行（V08）・エクスポート（V09）。本 PR は設計と、設計を機械検査する試作のみ。
 - **CI 未配線**: 本テストを CI に載せるのは `spec-lint.yml` の変更（規則変更 PR）。載せるかは別判断。
-- 基準 commit が shallow clone に存在しない環境では、`tests/` E は SKIP される（それ以外は実行される）。
+- 基準 commit が shallow clone に存在しない環境では、`tests/` は失敗する（E は省略しない）。
+- curated seed から落とした自由文の理由は分析テーブルに出ない。表示用の理由文が必要なら、列挙した理由コードとして追加する（レビューで決める）。
 
 ## 8. 実行方法
 

@@ -1,5 +1,5 @@
 {
-  "curatedSeedVersion": "0.1.0-draft",
+  "curatedSeedVersion": "0.2.0-draft",
   "status": "DRAFT: values are transcribed from existing records for review; none is a new judgment.",
   "pinnedCommit": "d7586e399583fa822c7ba061731bc7715f0ef4b7",
   "experiment": "EXP-001-t0-vs-t1",
@@ -89,7 +89,7 @@
       "target": "T0 vs T1 (EXP-001 pilot, codex / gpt-6.1-sol / high, 3 scenarios)",
       "value": "Keep T0",
       "scope": "all_18",
-      "appliesToScopes": ["all_18", "excl_env_confounded_16"],
+      "sensitivityScopes": ["excl_env_confounded_16"],
       "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "Judgment"}
     },
     {"decisionRef": "EXP-001/DECISION#criterion-1@all_18", "kind": "existing_record", "criterion": 1, "value": "PASS", "scope": "all_18", "sourceRef": {"path": "experiments/EXP-001-t0-vs-t1/DECISION.md", "anchor": "判断基準との照合"}},

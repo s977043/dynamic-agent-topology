@@ -3,6 +3,7 @@
 Standard library only, plus PyYAML already pinned in requirements-ci.txt. Read-only: nothing here writes
 under experiments/. This is a design-time prototype used by tests; PR-B owns the real extractor.
 """
+from collections import Counter
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 import hashlib
@@ -17,6 +18,7 @@ PINNED_COMMIT = "d7586e399583fa822c7ba061731bc7715f0ef4b7"
 REL_TOL = 1e-9
 ABS_TOL = 1e-9
 ALLOWLIST_PATH = PLAN_ROOT / "contracts" / "public-field-allowlist.json"
+REGULAR_FILE_MODES = ("100644", "100755")
 
 
 def load_json(path):
@@ -33,13 +35,15 @@ def path_matches(glob, path):
     return len(g) == len(p) and all(fnmatchcase(b, a) for a, b in zip(g, p))
 
 
-def classify_path(path, allowlist):
-    """Return (class, detail). Fail-closed: anything not explicitly allowed is denied."""
+def classify_path(path, allowlist, mode):
+    """Return (class, detail). `mode` is the git file mode. Fail-closed: anything not explicitly allowed is denied."""
     if not isinstance(path, str) or not path:
         return "DENY_INVALID_PATH", "empty"
     pure = PurePosixPath(path)
     if path.startswith("/") or "\\" in path or ".." in pure.parts or "." in pure.parts or path != str(pure):
         return "DENY_INVALID_PATH", "absolute, parent, backslash or non-normalized path"
+    if mode not in REGULAR_FILE_MODES:
+        return "DENY_NOT_REGULAR_FILE", f"mode {mode}"
     deny = allowlist["denyAlways"]
     base = pure.name
     for pattern in deny["basenameGlobs"]:
@@ -54,6 +58,8 @@ def classify_path(path, allowlist):
         return "DENY_AMBIGUOUS", ",".join(s["id"] for s in matches)
     if matches:
         source = matches[0]
+        if "*" in source["pathGlob"] and not re.fullmatch(source.get("pathPattern", r"(?!)"), path):
+            return "DENY_PATH_VALUE", source["id"]
         return ("CURATED_REF" if source["mode"] == "reference-only" else "ALLOW_FIELDS"), source["id"]
     if path in allowlist["curatedOnlyReferences"]:
         return "CURATED_REF", "curatedOnlyReferences"
@@ -97,7 +103,6 @@ def check_leaves(source_id, leaves, allowlist):
     source = next(s for s in allowlist["sources"] if s["id"] == source_id)
     fields = source["fields"]
     denied = source.get("explicitlyDeniedFields", {})
-    value_patterns = [re.compile(p) for key, p in allowlist["denyAlways"]["valuePatterns"].items() if key != "comment"]
     violations, seen = [], set()
     for path, value in leaves:
         seen.add(path)
@@ -108,30 +113,92 @@ def check_leaves(source_id, leaves, allowlist):
         if spec is None:
             violations.append(("UNKNOWN_FIELD", path))
             continue
-        if value is None:
-            if not spec.get("nullable"):
-                violations.append(("NULL_NOT_ALLOWED", path))
-            continue
-        if not _type_ok(spec["type"], value):
-            violations.append(("TYPE", path))
-            continue
-        if "const" in spec and value != spec["const"]:
-            violations.append(("CONST", path))
-        if "enum" in spec and value not in spec["enum"]:
-            violations.append(("ENUM", path))
-        if "minimum" in spec and value < spec["minimum"]:
-            violations.append(("RANGE", path))
-        if "maximum" in spec and value > spec["maximum"]:
-            violations.append(("RANGE", path))
-        if isinstance(value, str):
-            if "pattern" in spec and not re.search(spec["pattern"], value):
-                violations.append(("PATTERN", path))
-            if any(p.search(value) for p in value_patterns):
-                violations.append(("DENY_VALUE_PATTERN", path))
+        violations.extend((code, path) for code in _value_codes(value, spec, allowlist))
     for path, spec in fields.items():
         if path not in seen and not spec.get("optional"):
             violations.append(("MISSING_REQUIRED", path))
     return violations
+
+
+def _value_codes(value, spec, allowlist):
+    if value is None:
+        return [] if spec.get("nullable") else ["NULL_NOT_ALLOWED"]
+    if not _type_ok(spec["type"], value):
+        return ["TYPE"]
+    codes = []
+    if "const" in spec and value != spec["const"]:
+        codes.append("CONST")
+    if "enum" in spec and value not in spec["enum"]:
+        codes.append("ENUM")
+    if "minimum" in spec and value < spec["minimum"]:
+        codes.append("RANGE")
+    if "maximum" in spec and value > spec["maximum"]:
+        codes.append("RANGE")
+    if isinstance(value, str):
+        if "pattern" in spec and not re.search(spec["pattern"], value):
+            codes.append("PATTERN")
+        listed = value in spec.get("enum", [])
+        if any(re.search(pattern, value) for key, pattern in allowlist["denyAlways"]["valuePatterns"].items()
+               if key != "comment" and not (key == "whitespaceOrControl" and listed)):
+            codes.append("DENY_VALUE_PATTERN")
+    return codes
+
+
+def project_seed(seed, allowlist):
+    """Return (projection, violations). Only the projection may be sent; any violation rejects the whole seed."""
+    fields = allowlist["curatedSeed"]["fields"]
+    denied = allowlist["curatedSeed"]["explicitlyDeniedFields"]
+    violations = []
+
+    def walk(node, path):
+        if isinstance(node, dict) and node:
+            out = {}
+            for key, value in node.items():
+                sub = f"{path}.{key}" if path else str(key)
+                if sub not in denied:
+                    out[key] = walk(value, sub)
+            return out
+        if isinstance(node, list) and (node or any(f.startswith(path + "[]") for f in fields)):
+            return [walk(item, path + "[]") for item in node]
+        if path not in fields:
+            violations.append(("UNKNOWN_FIELD", path))
+        else:
+            violations.extend((code, path) for code in _value_codes(node, fields[path], allowlist))
+        return node
+
+    return walk(seed, ""), violations
+
+
+# ---------------------------------------------------------------- run set and decision linking
+
+
+def check_run_set(evaluations, seed):
+    """V01: expected run count, unique run ids, curated blocks each with exactly T0 and T1. Empty list means OK."""
+    expected = next(s for s in seed["comparisonScopes"] if s["scope"] == "all_18")["expected"]
+    ids = [e["metadata"]["runId"] for e in evaluations]
+    problems = []
+    if len(ids) != expected["runs"]:
+        problems.append("RUN_COUNT")
+    if any(n > 1 for n in Counter(ids).values()):
+        problems.append("DUPLICATE_RUN_ID")
+    blocks = {}
+    for e in evaluations:
+        blocks.setdefault((e["metadata"]["scenario"], e["metadata"]["blockId"]), []).append(e["metadata"]["condition"])
+    if set(blocks) != {(b["scenario"], b["blockId"]) for b in seed["blocks"]}:
+        problems.append("BLOCK_SET")
+    if any(sorted(conditions) != ["T0", "T1"] for conditions in blocks.values()):
+        problems.append("BLOCK_CONDITIONS")
+    return problems
+
+
+def decision_link(comparison_scope, decisions):
+    """(decision_ref, decision_scope_match) of a pair row. The judgment is linked only to the scope it was made on."""
+    (judgment,) = [d for d in decisions if d["decisionRef"].endswith("#judgment")]
+    if comparison_scope == judgment["scope"]:
+        return judgment["decisionRef"], "basis"
+    if comparison_scope in judgment.get("sensitivityScopes", []):
+        return None, "sensitivity_only"
+    return None, "none"
 
 
 # ---------------------------------------------------------------- value states
@@ -293,20 +360,22 @@ def commit_available(commit=PINNED_COMMIT):
 
 
 def tree_files(commit=PINNED_COMMIT, prefix="experiments/EXP-001-t0-vs-t1"):
-    """[(path, blob_sha, size)] at a commit, read-only."""
+    """[(path, blob_sha, size, mode)] at a commit, read-only."""
     rows = []
     for line in git("ls-tree", "-r", "-l", commit, "--", prefix).splitlines():
         meta, path = line.split("\t", 1)
-        _mode, kind, sha, size = meta.split()
+        mode, kind, sha, size = meta.split()
         if kind == "blob":
-            rows.append((path, sha, int(size)))
+            rows.append((path, sha, int(size), mode))
     return rows
 
 
-def stable_digest(entries, allowlist_version, transform_version):
-    """entries: iterable of (path, blob_sha). Excludes time, host and order. Same inputs, same digest."""
+def stable_digest(entries, allowlist_version, transform_version, seed_projection):
+    """entries: iterable of (path, blob_sha). seed_projection: project_seed() output. Excludes time, host and entry order."""
     h = hashlib.sha256()
     h.update(f"allowlist={allowlist_version}\ntransform={transform_version}\n".encode())
+    seed_json = json.dumps(seed_projection, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    h.update(f"seed={hashlib.sha256(seed_json.encode()).hexdigest()}\n".encode())
     for path, sha in sorted(set(entries)):
         h.update(f"{path}\0{sha}\n".encode())
     return h.hexdigest()
@@ -316,8 +385,8 @@ def inventory_tsv(allowlist, rows):
     """Deterministic classification table. Header + one line per tracked file."""
     lines = ["path\tblob_sha\tsize\tclass\tdetail"]
     uuid = re.compile(allowlist["denyAlways"]["valuePatterns"]["uuid"])
-    for path, sha, size in sorted(rows):
-        cls, detail = classify_path(path, allowlist)
+    for path, sha, size, mode in sorted(rows):
+        cls, detail = classify_path(path, allowlist, mode)
         shown = uuid.sub("<session-dir>", path)  # session ids stay out of committed text; blob SHA still identifies the file
         lines.append(f"{shown}\t{sha}\t{size}\t{cls}\t{detail}")
     return "\n".join(lines) + "\n"

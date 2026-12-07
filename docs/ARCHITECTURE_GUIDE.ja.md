@@ -65,21 +65,26 @@ DATの比較対象は、Agentを使わないP0と、T0〜T3の4つのAgent Topol
 
 ```mermaid
 flowchart TD
- subgraph P0[非Agent baseline]
+ subgraph P0["P0 · 非Agent baseline"]
  P[決定的処理]
  end
- subgraph T0[Single Agent]
+ subgraph T0["T0 · Single Agent"]
  W0[Worker]
  end
- subgraph T1[Worker + Verifier]
+ subgraph T1["T1 · Worker + Verifier"]
  W1[Worker] --> V1[Verifier]
  end
- subgraph T2[Reviewer追加]
+ subgraph T2["T2 · Reviewer追加"]
  W2[Worker] --> R2[Reviewer] --> V2[Verifier]
  end
- subgraph T3[専門チーム]
+ subgraph T3["T3 · 専門チーム"]
  P3[Planner] --> W3[Worker] --> R3[Reviewer] --> V3[Verifier]
  end
+ %% 各構成を縦に並べるための非表示リンク
+ P ~~~ W0
+ W0 ~~~ W1
+ V1 ~~~ W2
+ V2 ~~~ P3
 ```
 
 | 構成 | 構造 | 比較で確かめたいこと |
@@ -249,7 +254,7 @@ T1 r01の不完了attemptでは、必要なPythonコマンドが見つからず�
 既存CIやエージェント設定を維持したまま導入します。A0〜A2で実態を把握し、必要な場合のみA3以降を検討します。A5到達を目標にする必要はありません。
 
 ```mermaid
-flowchart LR
+flowchart TD
  A0[A0 Assess] --> A1[A1 Bind] --> A2[A2 Observe] --> A3[A3 Recommend] --> A4[A4 Canary] --> A5[A5 Dynamic]
 ```
 

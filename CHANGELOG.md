@@ -10,6 +10,10 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 
 - `scripts/run_observation.py save` now refuses a record with `endedAt: unknown` (exit 1, nothing stored) unless `--allow-unknown-ended` is given, so input that was accepted before is rejected (#349, #350). It also prints a warning when `taskDifficulty` is absent; the exit code is unchanged in that case. Migration: record the end time (the save time when there is no better one), or pass `--allow-unknown-ended` only when the end time cannot be determined, such as when importing past records. The schema and the validator are unchanged.
 
+### Changed
+
+- `dat-select` now decides `startedAt` and `taskDifficulty` before applying the routing policy, and after giving the topology (including "選択保留") writes them with the topology to a hand-off file outside the working repository (for example `~/.dat/pending/<project>-<wave>.yaml`), adding one output line `引き継ぎ: <path>`. Before this change it wrote no files. `dat-observe` uses that file only when it is the one named for the current wave, and does not overwrite the values from the outcome (#349, #352). Compatibility: the existing output lines and the routing decision are unchanged and nothing is written inside the repository, so this is treated as non-breaking; a caller that relied on `dat-select` writing no files at all, or on the exact number of output lines, is affected. If this cannot be settled at release time, a human decides (`docs/RELEASE_READINESS.md`).
+
 ## 0.7.0 — 2026-11-13
 
 Content candidate: `b9c791f69fad6776f5161376a7957e432d2ba082`.

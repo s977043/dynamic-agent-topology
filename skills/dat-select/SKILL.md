@@ -31,8 +31,8 @@ description: 作業に着手する前に、DAT の routing policy に沿って�
 
 ## 記録への引き継ぎ
 
-`dat-observe` の記録で使う `startedAt` と `taskDifficulty` は、結果を見てから付けないよう、構成を出した時点で控える（[docs/OBSERVATION_MEASUREMENT.md §7](../../docs/OBSERVATION_MEASUREMENT.md#7-任意項目)）。
+`dat-observe` の記録で使う `startedAt` と `taskDifficulty` は、構成を選ぶ**前**に決め、構成を出した後に控える（[docs/OBSERVATION_MEASUREMENT.md §7](../../docs/OBSERVATION_MEASUREMENT.md#7-任意項目)）。
 
-1. `startedAt` は `date -u +%Y-%m-%dT%H:%M:%SZ` の出力を使い、推測で書かない。
-2. `taskDifficulty` は [schema](../../schemas/run-observation.schema.json) の enum から選び、判断できなければ `unknown` とする。
-3. 作業中のリポジトリの外（例: `~/.dat/pending/<ウェーブを識別する名前>.yaml`）に、この 2 項目と選んだ構成だけを書く。書けないときは、2 項目を出力に添えて呼び出し元に控えてもらう。
+1. 手順 1 の前に `startedAt` と `taskDifficulty` を決める。`startedAt` は `date -u +%Y-%m-%dT%H:%M:%SZ` の出力を使い、実行できなければ `unknown` とする（推測で書かない）。`taskDifficulty` は [schema](../../schemas/run-observation.schema.json) の enum から選び、判断できなければ `unknown` とする。
+2. 構成（「選択保留」を含む）を出した後、作業中のリポジトリの外（例: `~/.dat/pending/<project>-<ウェーブを識別する名前>.yaml`）に、この 2 項目と構成だけを書き、出力に `引き継ぎ: <書いたパス>` の 1 行を足す。書けないときは、2 項目を出力に添えて呼び出し元に控えてもらう。
+3. 同じウェーブで構成を選び直すときは、既にあるファイルの `startedAt` と `taskDifficulty` を上書きしない（途中の結果を見た値にしない）。

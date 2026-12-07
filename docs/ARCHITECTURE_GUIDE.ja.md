@@ -111,7 +111,7 @@ flowchart TD
  C -- はい --> T1[T1]
  C -- いいえ --> D{high risk?}
  D -- はい --> T2[T2]
- D -- いいえ --> H[選択保留]
+ D -- いいえ --> H[選択保留・不足入力を確認]
  B -- 判断不能 --> H
  C -- 判断不能 --> H
  D -- 判断不能 --> H
@@ -124,7 +124,7 @@ flowchart TD
 
 **重要な現行仕様の注意点：** 最初の分岐はriskを参照しないため、複雑さと曖昧さがlowならhigh riskでもT0を提案し得ます。この挙動が意図されたものかは未確定です。T0提案は高リスク操作や独立検査の省略を許可するものではありません。ここではPolicyを修正・再定義しません。
 
-E0の上限は `maxTopology: T2-worker-reviewer-verifier`、`maxAgents: 3`、`maxTransitions: 2`。超える場合、dat-selectは理由を示して人に確認します。R0にP0・T3を選ぶ分岐はありません。また、Project BindingにはRouting Rule不一致時の`defaultTopology`へのfallback規則があり、単独のdat-selectと別の文脈です。この図では両者の優先順位を新設しません。入力が分からない場合でも先行分岐を判定できるかは条件によるため、図の「判断不能」は構成を確定できない場合を指します。
+E0の上限は `maxTopology: T2-worker-reviewer-verifier`、`maxAgents: 3`、`maxTransitions: 2`。超える場合、dat-selectは理由を示して人に確認します。R0にP0・T3を選ぶ分岐はありません。また、Project BindingにはRouting Rule不一致時の`defaultTopology`へのfallback規則があり、単独のdat-selectと別の文脈です。この図では両者の優先順位を新設しません。入力が分からない場合でも先行分岐を判定できるかは条件によるため、図の「判断不能」は構成を確定できない場合を指します。選択保留時は分岐の判定に必要な入力を挙げ、人または呼び出し元に確認します。
 
 出典：[R0](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/policies/routing/R0_dynamic.yaml) ／ [E0](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/policies/escalation/E0_default.yaml) ／ [dat-select](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/skills/dat-select/SKILL.md)
 
@@ -161,7 +161,7 @@ codex plugin add dat@dat-marketplace
 
 導入したら、着手前に「dat-selectでこのタスクの構成を選んで」、作業終了時に「dat-observeで記録して」と依頼します。集計は「dat-observeで集計して」と依頼します。実際の利用可否はインストール先のRuntime・バージョン・権限に依存します。
 
-記録・集計にはPython 3、`jsonschema`、`pyyaml` が必要です。保存はコマンド実行・ファイル書き込み許可が前提です。保存前に全文字列値を確認し、secret、private source、会話やレビュー本文、個人環境の絶対パスなどを含めないことを確かめます。CLIの検証成功はこの秘匿確認の代わりにはなりません。検証を通過した記録だけをリポジトリ外（既定 `~/.dat/observations`）へ置きます。依存が利用できないときは未保存として報告します。`endedAt: unknown` はsaveで既定拒否されます。`dat/v1alpha2` を使用する前に同一storeのすべての読取側が対応していることを確認し、移行の詳細はdat-observeの手順を参照してください。
+記録・集計にはPython 3、`jsonschema`、`pyyaml` が必要です。保存はコマンド実行・ファイル書き込み許可が前提です。保存前に全文字列値を確認し、secret、private source、会話やレビュー本文、個人環境の絶対パスなどを含めないことを確かめます。非公開のPR・ブランチ・リポジトリ名・個人名は仮名にします。CLIの検証成功はこの秘匿確認の代わりにはなりません。検証を通過した記録だけをリポジトリ外（既定 `~/.dat/observations`）へ置きます。依存が利用できないときは未保存として報告します。`endedAt: unknown` はsaveで既定拒否されます。`dat/v1alpha2` を使用する前に同一storeのすべての読取側が対応していることを確認し、移行の詳細はdat-observeの手順を参照してください。
 
 出典：[README](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/README.md) ／ [dat-select](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/skills/dat-select/SKILL.md) ／ [dat-observe](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/skills/dat-observe/SKILL.md)
 
@@ -178,7 +178,7 @@ codex plugin add dat@dat-marketplace
 | 5. 観測 | 実際の委託、レビュー、手戻り、介入などを記録 | RunObservation |
 | 6. 次の判断 | 不足があれば別の構成を比較する仮説にする | 比較の目的・条件 |
 
-選んだ構成と、実行後に分類した `topologyEquivalent` は同じとは限りません。たとえば、委託をしていなくても別セッション・別モデル・人が正式なVerifierとして受入検証を行ったなら、観測上のT1になり得ます。助言だけの独立レビューとは区別します。詳細な判定順序と例外はRunObservationの設計書が正本です。
+選んだ構成と、実行後に分類した `topologyEquivalent` は同じとは限りません。たとえば、委託をしていなくても別セッション・別モデル・人が最終的に受け入れた成果物（`artifacts[].ref`）を検証し、そのレビューを `role: verifier` の根拠レビューとして記録したなら、観測上のT1になり得ます。助言だけの独立レビューとは区別します。詳細な判定順序と例外はRunObservationの設計書が正本です。
 
 出典：[Adoption](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/ADOPTION.md) ／ [RunObservation Design](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/RUN_OBSERVATION_DESIGN.md)
 
@@ -214,7 +214,7 @@ flowchart TD
 
 **Pilot complete / Keep T0** — 3種類のScenarioに対し、T0とT1を各3回実行した18完了Runの比較です。RuntimeはCodex、Modelは `gpt-6.1-sol`、Effortは `high`。Feature Freeze revision 3で完了したPilotであり、一般的なベンチマークではありません。
 
-> **18完了Run・両条件成功率100%・Keep T0**
+> **主集計（環境差のある1ペアを含む18完了Run）・両条件成功率100%・Keep T0**
 >
 > 平均Total Tokens比 T1/T0：2.206、平均Wall Clock比：1.252。下の表に実測値を示す。
 
@@ -230,7 +230,7 @@ flowchart TD
 | Boundary Violations（全Run） | 0 | 0 | 観測された違反なし |
 | Verifier False Accept Rate | N/A | 0% | T0にはVerifierがいない |
 
-環境差のあるtrain-normalize-name r01の1ペアはdescriptive-onlyであり、Topology効果の根拠には使いません。このペアを除外した感度分析（16 Run、各条件8 Run）でも、成功率はともに100%、平均token比は2.220、平均wall clock比は1.388であり、判断は反転しませんでした。事前基準のうち、成功率の非劣性と重大な境界違反なしは満たしましたが、回帰または介入の改善、およびtoken増加50%以内または品質改善による正当化を満たさなかったため、この範囲ではT0を維持する判断となりました。
+環境差のあるtrain-normalize-name r01の1ペアは18件の主集計に含めています。このペア内の差は記述にとどめ、Topologyの違いには帰属させません。このペアを除外した感度分析（16 Run、各条件8 Run）でも、成功率はともに100%、平均token比は2.220、平均wall clock比は1.388であり、判断は反転しませんでした。事前基準のうち、成功率の非劣性と重大な境界違反なしは満たしましたが、回帰または介入の改善、およびtoken増加50%以内または品質改善による正当化を満たさなかったため、この範囲ではT0を維持する判断となりました。
 
 **解釈上の制約：** 比較対象が少なく、T0がすでに解ける難度で品質指標に床・天井効果があります。1ペアに環境差があり、Verifierの初期文脈・時間計測方法にもばらつきがあります。したがってT1一般の否定や、他Model・他Runtime・難しいTaskへの一般化はできません。また、tokenはcached inputを含む集計であり、請求額の比較ではありません。
 

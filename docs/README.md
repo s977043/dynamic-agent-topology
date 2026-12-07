@@ -8,6 +8,8 @@
 
 ### まず全体像を理解する
 
+初めてDATを知る方は、図解と実例をまとめた[アーキテクチャ解説・日本語リファレンス](ARCHITECTURE_GUIDE.ja.md)から読めます（非規範的な解説）。
+
 [Repository Guide](REPOSITORY_GUIDE.md) で構成・Evidenceの到達点・Issue間の依存関係を確認してから、以下を読みます。
 
 1. [NORTH_STAR.md](NORTH_STAR.md) — 何を解きたいか、何を最適化しないか
@@ -52,6 +54,7 @@
 | `NORTH_STAR.md` | 目的・原則・非目標 | 設計原則 |
 | `PRACTICE_EVOLUTION.md` | DATの開発・知識採用・改善の基本姿勢（Gateを増やさない） | Livingな判断ガイド |
 | `ARCHITECTURE.md` | 責務境界・Plane分離 | 設計原則 |
+| [ARCHITECTURE_GUIDE.ja.md](ARCHITECTURE_GUIDE.ja.md) | 初学者向け図解・実例・実測結果の読み方・正本への導線 | 非規範的な解説 |
 | `GLOSSARY.md` | 用語定義 | 用語上の基準 |
 | `ENGINEERING_LAYERS.md` | 障害診断の補助レンズ | 診断ガイド |
 | `ADOPTION.md` | 段階導入の契約 | 導入ガイド |

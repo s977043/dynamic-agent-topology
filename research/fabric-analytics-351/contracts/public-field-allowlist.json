@@ -189,6 +189,11 @@
       "decisions[].sourceRef.path": {"type": "string", "enum": ["experiments/EXP-001-t0-vs-t1/DECISION.md", "docs/EXP-001_RETRY_51_ATTEMPTS.md", "docs/EXP-001_RETRY_T1_R01.md"]},
       "decisions[].sourceRef.anchor": {"type": "string", "enum": ["Judgment", "判断基準との照合"]}
     },
+    "arrayLengths": {"environmentRegistry.entries[]": 3},
+    "conditionalRequired": [
+      {"at": "decisions[]", "field": "decisionRef", "pattern": "#judgment$", "require": ["target", "sensitivityScopes"]},
+      {"at": "decisions[]", "field": "decisionRef", "pattern": "#criterion-", "require": ["criterion"]}
+    ],
     "nonEmptyArrays": ["environmentRegistry.entries", "comparisonScopes", "blocks", "exclusions", "attempts", "decisions"],
     "explicitlyDeniedFields": {
       "status": "Free text.",

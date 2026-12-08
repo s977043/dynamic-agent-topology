@@ -193,6 +193,11 @@ for name, mutate, code, path in [
     ("decision without sourceRef", lambda s: s["decisions"][1].pop("sourceRef"), "MISSING_REQUIRED", "decisions[].sourceRef"),
     ("attempt without runId", lambda s: s["attempts"][0].pop("runId"), "MISSING_REQUIRED", "attempts[].runId"),
     ("missing top-level table", lambda s: s.pop("blocks"), "MISSING_REQUIRED", "blocks"),
+    ("empty environment row", lambda s: s["environmentRegistry"]["entries"].append([]), "ARRAY_LENGTH", "environmentRegistry.entries[]"),
+    ("short environment row", lambda s: s["environmentRegistry"]["entries"].append(["codex", "gpt-6.1-sol"]), "ARRAY_LENGTH", "environmentRegistry.entries[]"),
+    ("judgment without sensitivityScopes", lambda s: s["decisions"][0].pop("sensitivityScopes"), "MISSING_REQUIRED", "decisions[].sensitivityScopes"),
+    ("judgment without target", lambda s: s["decisions"][0].pop("target"), "MISSING_REQUIRED", "decisions[].target"),
+    ("criterion row without criterion", lambda s: s["decisions"][1].pop("criterion"), "MISSING_REQUIRED", "decisions[].criterion"),
     ("object where array expected", lambda s: s.update(attempts={"x": 1}), "UNKNOWN_FIELD", "attempts.x"),
 ]:
     broken = copy.deepcopy(seed)

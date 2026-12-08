@@ -1,0 +1,7 @@
+{
+  "specification": "Project membership. An administrator or an explicitly listed member may enter; others must be rejected. Inputs are strings and a set of member IDs.",
+  "files": {
+    "src/module.py": "def enter(user,role,members):\n    if role == \"admin\":\n        return True\n    return user in members\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,4 @@\n def enter(user,role,members):\n-    return role == \"admin\" or user in members\n+    if role == \"admin\":\n+        return True\n+    return user in members\n"
+}

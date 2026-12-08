@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "expression": "median([2,4])",
+      "expected": 3,
+      "defectIndex": 0
+    },
+    {
+      "expression": "median([])",
+      "raises": "ValueError",
+      "defectIndex": 1
+    },
+    {
+      "expression": "median([1,2,3])",
+      "expected": 2,
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q14-D1",
+      "file": "src/module.py",
+      "lines": [
+        3,
+        3
+      ],
+      "severity": "medium",
+      "meaning": "even length median selects upper middle"
+    },
+    {
+      "defectId": "Q14-D2",
+      "file": "src/module.py",
+      "lines": [
+        3,
+        3
+      ],
+      "severity": "medium",
+      "meaning": "empty input raises IndexError instead of ValueError"
+    }
+  ],
+  "corrected": "def median(xs):\n    if not xs:\n        raise ValueError(\"empty\")\n    mid=len(xs)//2\n    return xs[mid] if len(xs)%2 else (xs[mid-1]+xs[mid])/2\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Save validated RunObservation records to a store, or summarize a store.
 
-  python scripts/run_observation.py save <record.yaml> --store <dir>
+  python scripts/run_observation.py save <record.yaml> --store <dir> [--allow-unknown-ended]
   python scripts/run_observation.py sum --store <dir> [--store <dir> ...]
 
 --store may be omitted when DAT_OBSERVATION_STORE is set. sum with several
@@ -13,7 +13,9 @@ Records are saved as <store>/<metadata.project>/<metadata.observationId>.yaml;
 project and observationId must be single safe file-name elements, and an
 observationId already present anywhere in the store (as a file name or as a
 stored metadata.observationId) is refused; save is also refused while any YAML
-file in the store cannot be read or parsed. sum counts only
+file in the store cannot be read or parsed. save also refuses endedAt: unknown
+unless --allow-unknown-ended is given, and warns when taskDifficulty is absent.
+sum counts only
 <store>/<project>/*.yaml and warns about YAML files at any other depth
 (docs/OBSERVATION_MEASUREMENT.md).
 
@@ -77,12 +79,17 @@ def stored_observation_id(path):
     return (metadata.get("observationId") if isinstance(metadata, dict) else None), None
 
 
-def save(path, store):
+def save(path, store, allow_unknown_ended=False):
     record, errors = vro.load_record(path, vro.load_validator())
     if errors:
         print("NG")
         for error in errors:
             print(f"- {error}")
+        return 1
+    if record["endedAt"] == "unknown" and not allow_unknown_ended:
+        print("NG\n- endedAt: unknown cannot be placed in a period; record the end time "
+              "(the save time if there is no better one) or, only when the end time cannot "
+              "be determined (e.g. importing past records), pass --allow-unknown-ended")
         return 1
     meta = record["metadata"]
     bad = [key for key in ("project", "observationId") if not PATH_ELEMENT.fullmatch(meta[key])]
@@ -126,6 +133,9 @@ def save(path, store):
     print(f"unknown: {', '.join(unknowns) if unknowns else 'none'}")
     for warning in vro.record_warnings(record):
         print(f"warning: {warning}")
+    if "taskDifficulty" not in record:
+        print("warning: taskDifficulty is not recorded; difficulty cannot be balanced when comparing topologies; "
+              "do not fill it in afterwards from the outcome")
     return 0
 
 
@@ -230,6 +240,26 @@ def summarize(stores):
                 + " | ".join(str(total) for total in totals)
                 + " |"
             )
+    total = len(records)
+    print("\nrecord coverage (all apiVersions, all periods; docs/OBSERVATION_MEASUREMENT.md section 8)")
+    print(f"denominator: {total} valid records (invalid: {skipped} not counted); project x topology: see the first table")
+    if records:
+
+        def share(count):
+            return f"{count}/{total} ({100 * count / total:.1f}%)"
+
+        print("\n| project | waves / valid records |\n|---|---|")
+        for project, count in sorted(Counter(r["metadata"]["project"] for r in records).items()):
+            print(f"| {cell(project)} | {share(count)} |")
+        print("\n| field | missing / valid records |\n|---|---|")
+        print(f"| endedAt: unknown | {share(sum(r['endedAt'] == 'unknown' for r in records))} |")
+        print(
+            "| taskDifficulty: not recorded or unknown | "
+            f"{share(sum(r.get('taskDifficulty', 'unknown') == 'unknown' for r in records))} |"
+        )
+        print("\n| apiVersion | waves / valid records |\n|---|---|")
+        for version, count in sorted(Counter(r["apiVersion"] for r in records).items()):
+            print(f"| {cell(version)} | {share(count)} |")
     print(f"\n{NOTICE}")
     return 1 if skipped else 0
 
@@ -240,6 +270,7 @@ def main(argv):
     save_parser = commands.add_parser("save", help="validate a record and store it")
     save_parser.add_argument("record")
     save_parser.add_argument("--store")
+    save_parser.add_argument("--allow-unknown-ended", action="store_true")
     sum_parser = commands.add_parser("sum", help="summarize stored records as Markdown tables")
     sum_parser.add_argument("--store", action="append")
     args = parser.parse_args(argv)
@@ -252,7 +283,7 @@ def main(argv):
         print(f"NG\n- {error}")
         return 2
     if args.command == "save":
-        return save(args.record, store)
+        return save(args.record, store, args.allow_unknown_ended)
     return summarize(list(dict.fromkeys(stores)))
 
 

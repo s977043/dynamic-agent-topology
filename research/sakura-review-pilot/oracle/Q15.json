@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "expression": "display([\"a\",\"b\"])",
+      "expected": "a:b",
+      "defectIndex": null
+    },
+    {
+      "expression": "display([])",
+      "expected": "",
+      "defectIndex": null
+    }
+  ],
+  "defects": [],
+  "corrected": "def display(parts):\n    return \":\".join(parts)\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

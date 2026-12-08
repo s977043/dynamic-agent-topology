@@ -5,7 +5,7 @@ metadata:
   project: project-b
   datVersion: 0.3.0
 startedAt: '2026-01-06T13:00:00Z'
-endedAt: unknown
+endedAt: '2026-01-06T14:10:00Z'
 wallClockMs: unknown
 goalRecorded: true
 outcome: interrupted

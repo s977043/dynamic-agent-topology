@@ -1,0 +1,7 @@
+{
+  "specification": "Median statistic. For a nonempty sorted list of numbers return the central value for odd lengths and arithmetic mean of two middle values for even lengths. Empty lists raise ValueError.",
+  "files": {
+    "src/module.py": "def median(xs):\n    mid=len(xs)//2\n    return xs[mid]\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,5 +1,3 @@\n def median(xs):\n-    if not xs:\n-        raise ValueError(\"empty\")\n     mid=len(xs)//2\n-    return xs[mid] if len(xs)%2 else (xs[mid-1]+xs[mid])/2\n+    return xs[mid]\n"
+}

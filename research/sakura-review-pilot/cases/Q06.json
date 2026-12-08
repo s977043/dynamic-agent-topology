@@ -1,0 +1,7 @@
+{
+  "specification": "Quantity input. Accept only builtin int values at least one; booleans, floats, strings and nonpositive values raise ValueError.",
+  "files": {
+    "src/module.py": "def quantity(value):\n    if not isinstance(value, int) or value < 1:\n        raise ValueError(\"quantity\")\n    return value\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,4 +1,4 @@\n def quantity(value):\n-    if type(value) is not int or value < 1:\n+    if not isinstance(value, int) or value < 1:\n         raise ValueError(\"quantity\")\n     return value\n"
+}

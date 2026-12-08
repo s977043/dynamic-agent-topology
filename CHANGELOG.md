@@ -20,6 +20,10 @@ Previous boundary: tag `v0.7.0` (`ffee0579779d3aaca0cb4aa03b2876d985945ba5`).
 ### Changed
 
 - `dat-select` now decides `startedAt` and `taskDifficulty` before applying the routing policy, and after giving the topology (including "選択保留") writes them with the topology to a hand-off file outside the working repository (for example `~/.dat/pending/<project>-<wave>.yaml`), adding one output line `引き継ぎ: <path>`. Before this change it wrote no files. `dat-observe` uses that file only when it is the one named for the current wave, and does not overwrite the values from the outcome (#349, #352). Compatibility: the existing output lines and the routing decision are unchanged and nothing is written inside the repository, so this is treated as non-breaking; a caller that relied on `dat-select` writing no files at all, or on the exact number of output lines, is affected. If this cannot be settled at release time, a human decides (`docs/RELEASE_READINESS.md`).
+- `docs/ARCHITECTURE_GUIDE.ja.md` adds an illustrated Japanese guide to the architecture, linked from `docs/README.md`, `README.md`, and `README_en.md`; it is non-normative and does not redefine the canonical specification (#353).
+- `docs/SUBAGENT_FOLDING_DESIGN.md` and the Codex / Claude Code adapter docs separate the read-only runtime preflight from the bounded feasibility run that needs Operator approval, and add a read-only Operator handoff; the real model remains NOT_TESTED (#330).
+- `research/antigravity-cli-poc-342/` adds an offline candidate PoC for launching the Antigravity CLI from an external harness, with a plan, G3 readiness checklist, approval record format, and offline tests; no real model was launched and live execution stays NO-GO (#344, #345, #346).
+- Claude Fable 5.2 is recorded as an orchestration research candidate in `knowledge/research/claude-code-orchestration-vs-single-2026-10.md` with three sources in `knowledge/sources.yaml`; it is not an adopted contract (#331).
 
 ### Experiment status
 

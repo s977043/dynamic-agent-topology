@@ -29,6 +29,8 @@
 - 実データの evaluation.yaml 18 件は許可リストの型・範囲・パターンをすべて満たし、`notes` だけが拒否される（`tests/` C）。
 - 観測: 全 18 Run が成功 true・回帰 false・介入 0・適合 1.0 の天井値。品質指標だけでは T0/T1 を判断できない、という Issue の問題設定がデータ上でも確認できる。これは既存 DECISION の再確認で、新規発見ではない。
 
+**再確認（2026-12-09）**: `origin/main` は `f17a9e0642ee215e152047098c5a62fbaff17778`（#358）に進んだ。基準 commit との差分は 11 ファイル（`git diff --stat d7586e3 f17a9e0`）だが、`experiments/`・`schemas/`・`docs/METRICS.md`・正本 4 スクリプト（summarize / compare / validate_pilot / audit）の差分は 0。基準 commit は変更しない。この状態で上表の監査 4 本と `tests/test_plan_contracts.py`（444/444）を Python 3.12 で再実行し、すべて exit 0。
+
 **正式な実行方法の確認結果**: 上の 4 本が「正式な Pilot validation / snapshot audit」。Issue 本文の V01 が求める `validate_pilot` と snapshot audit は exit 0 を確認した。ただし CI 全体（`spec-lint.yml` の全ステップ）はローカルで再実行していない（[未確認]。本 PR は CI の対象外ファイルのみを追加するため影響しない想定だが、PR の CI 結果で確認する）。
 
 ## 3. W03 成果物と Issue 要件の対応

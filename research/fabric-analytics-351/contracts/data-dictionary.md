@@ -10,6 +10,22 @@
 | [curated-seed.json](curated-seed.json) | 人手確認済みの比較スコープ・除外理由・attempt・既存判断・環境レジストリ |
 | [source-inventory.tsv](source-inventory.tsv) | 基準 commit の `experiments/EXP-001-t0-vs-t1` 配下 192 ファイルの blob SHA と分類（退避ディレクトリ名の session ID は `<session-dir>` に置換して記載） |
 
+## 概念の区別
+
+| 概念 | 何か | 何ではないか | 物理表 |
+| --- | --- | --- | --- |
+| Run | 完了し評価済みの 1 実行（evaluation.yaml 1 件）。成功率・平均の分母 | 失敗・中断した試行ではない | run |
+| Attempt | 完了 Run にならなかった、記録のある試行（インフラ失敗・未起動・中断） | Run の分母ではない。記録のない試行の推定でもない | attempt |
+| Paired Block | 同じ scenario・block の T0 と T1 の Run の組と、比較スコープ | 判断ではない。成立しても採用を意味しない | pair |
+| Decision | 既存の判断記録（DECISION.md）の転記と適用範囲 | 分析結果から自動生成した採用・実行許可ではない | decision |
+| Snapshot / Provenance | 取り込み元の commit・path・blob SHA・許可リスト版・変換版の固定 | 取り込み時刻で識別しない。別 snapshot と混ぜない | snapshot（+ 各行の `source_*`） |
+
+混同しやすい 3 組:
+
+- **完了 Run と失敗 attempt**: 成功率は完了 Run 18 件を分母にする。attempt は件数と分類を別に示し、分母に足さない（「18/18 成功」は「全試行が成功」ではない）。
+- **欠測と 0**: 観測された 0 は `observed`。値がない（`missing`）・測っていない（`not_measured`）・構造上ない（`not_applicable`）は null と state で持ち、0 で埋めない。0 の分母は比を null にする。
+- **比較が成立することと判断できること**: `comparable`（構造的に対になり環境が登録済み）は比較の前提にすぎない。判断できるかは、証拠の十分性（`evidence_gate_state`）と、既存判断の根拠スコープとの一致（`decision_scope_match`）で別に示す。成立していても判断の根拠がないスコープでは判断を表示しない。
+
 ## 0. 共通規約
 
 - **既存の定義が正本**。指標の意味は `docs/METRICS.md`、集計は `scripts/summarize_experiment.py`、ペア比較は `scripts/compare_paired_blocks.py`。分析層は置き換えず、独立実装を持つ場合は正本との一致をテストする（[V02 設計](../verification/canonical-match-test-design.md)）。

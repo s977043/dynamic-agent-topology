@@ -168,6 +168,7 @@ def project_seed(seed, allowlist):
     denied = allowlist["curatedSeed"]["explicitlyDeniedFields"]
     non_empty = allowlist["curatedSeed"]["nonEmptyArrays"]
     lengths = allowlist["curatedSeed"]["arrayLengths"]
+    positions = allowlist["curatedSeed"]["arrayPositions"]
     conditional = allowlist["curatedSeed"]["conditionalRequired"]
     violations = [("INVALID_KEY", path) for path in invalid_keys(seed)]
     if violations:
@@ -190,6 +191,8 @@ def project_seed(seed, allowlist):
             for rule in conditional:
                 if rule["at"] == path and re.search(rule["pattern"], str(node.get(rule["field"], ""))):
                     violations.extend(("MISSING_REQUIRED", f"{path}.{key}") for key in rule["require"] if key not in node)
+                    violations.extend(("CONDITIONAL_VALUE", f"{path}.{key}") for key, value in rule.get("equals", {}).items()
+                                      if key in node and node[key] != value)
             out = {}
             for key, value in node.items():
                 sub = f"{path}.{key}" if path else str(key)
@@ -201,6 +204,8 @@ def project_seed(seed, allowlist):
                 violations.append(("EMPTY_ARRAY", path))
             if path in lengths and len(node) != lengths[path]:
                 violations.append(("ARRAY_LENGTH", path))
+            elif path in positions and any(item not in allowed for item, allowed in zip(node, positions[path])):
+                violations.append(("ARRAY_POSITION", path))
             return [walk(item, path + "[]") for item in node]
         if path not in fields:
             violations.append(("UNKNOWN_FIELD", path))

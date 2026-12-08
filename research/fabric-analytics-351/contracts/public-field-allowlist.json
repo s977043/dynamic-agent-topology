@@ -190,8 +190,9 @@
       "decisions[].sourceRef.anchor": {"type": "string", "enum": ["Judgment", "判断基準との照合"]}
     },
     "arrayLengths": {"environmentRegistry.entries[]": 3},
+    "arrayPositions": {"environmentRegistry.entries[]": [["codex"], ["gpt-6.1-sol"], ["high"]]},
     "conditionalRequired": [
-      {"at": "decisions[]", "field": "decisionRef", "pattern": "#judgment$", "require": ["target", "sensitivityScopes"]},
+      {"at": "decisions[]", "field": "decisionRef", "pattern": "#judgment$", "require": ["target", "sensitivityScopes"], "equals": {"sensitivityScopes": ["excl_env_confounded_16"]}},
       {"at": "decisions[]", "field": "decisionRef", "pattern": "#criterion-", "require": ["criterion"]}
     ],
     "nonEmptyArrays": ["environmentRegistry.entries", "comparisonScopes", "blocks", "exclusions", "attempts", "decisions"],

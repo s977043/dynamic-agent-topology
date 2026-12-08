@@ -253,7 +253,10 @@ def summarize(stores):
             print(f"| {cell(project)} | {share(count)} |")
         print("\n| field | missing / valid records |\n|---|---|")
         print(f"| endedAt: unknown | {share(sum(r['endedAt'] == 'unknown' for r in records))} |")
-        print(f"| taskDifficulty: not recorded | {share(sum('taskDifficulty' not in r for r in records))} |")
+        print(
+            "| taskDifficulty: not recorded or unknown | "
+            f"{share(sum(r.get('taskDifficulty', 'unknown') == 'unknown' for r in records))} |"
+        )
         print("\n| apiVersion | waves / valid records |\n|---|---|")
         for version, count in sorted(Counter(r["apiVersion"] for r in records).items()):
             print(f"| {cell(version)} | {share(count)} |")

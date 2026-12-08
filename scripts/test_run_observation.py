@@ -280,7 +280,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "denominator: 7 valid records (invalid: 0 not counted); project x topology: see the first table",
         "| project | waves / valid records |\n|---|---|\n| project-a | 7/7 (100.0%) |",
         "| endedAt: unknown | 0/7 (0.0%) |",
-        "| taskDifficulty: not recorded | 7/7 (100.0%) |",
+        "| taskDifficulty: not recorded or unknown | 7/7 (100.0%) |",
         "| apiVersion | waves / valid records |\n|---|---|\n| dat/v1alpha1 | 2/7 (28.6%) |\n| dat/v1alpha2 | 5/7 (71.4%) |",
     ):
         expect(result, 0, text, "sum rework by source")
@@ -299,11 +299,39 @@ with tempfile.TemporaryDirectory() as tmp:
     (store / "project-a" / "obs-0600.yaml").unlink()
     expect(run("sum", "--store", str(sources_store), "--store", str(tmp / "missing")), 2, "store does not exist", "sum with a missing store")
 
+    coverage_store = tmp / "coverage-store"
+    for index, (source, difficulty) in enumerate((
+        ("interrupted-no-merge-unknown-values.yaml", "standard"),
+        ("t1-separate-session-verifier.yaml", "trivial"),
+        ("t1-separate-session-verifier.yaml", "unknown"),
+        ("t1-separate-session-verifier.yaml", None),
+    )):
+        record = yaml.safe_load((FIXTURES / "valid" / source).read_text(encoding="utf-8"))
+        record["metadata"]["observationId"] = f"obs-07{index:02d}"
+        record["metadata"]["project"] = "project-a"
+        record.pop("taskDifficulty", None)
+        if difficulty is not None:
+            record["taskDifficulty"] = difficulty
+        path = coverage_store / "project-a" / f"obs-07{index:02d}.yaml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(yaml.safe_dump(record, sort_keys=False), encoding="utf-8")
+    result = run("sum", "--store", str(coverage_store))
+    for text in (
+        "denominator: 4 valid records (invalid: 0 not counted)",
+        "| endedAt: unknown | 1/4 (25.0%) |",
+        "| taskDifficulty: not recorded or unknown | 2/4 (50.0%) |",
+    ):
+        expect(result, 0, text, "sum record coverage with mixed endedAt and taskDifficulty")
+
     empty_store = tmp / "empty-store"
     empty_store.mkdir()
     result = run("sum", "--store", str(empty_store))
-    for text in ("observations: 0", "excluded: invalid: 0 (not in the table; the table counts the 0 valid records)"):
+    for text in ("observations: 0", "excluded: invalid: 0 (not in the table; the table counts the 0 valid records)",
+                 "record coverage (all apiVersions, all periods",
+                 "denominator: 0 valid records (invalid: 0 not counted)"):
         expect(result, 0, text, "sum on an empty store")
+    if "| project | waves / valid records |" in result.stdout:
+        failures.append("sum must not print record coverage tables without valid records")
     (empty_store / "project-a").mkdir()
     shutil.copyfile(FIXTURES / "invalid" / "rework-sources-sum-mismatch.yaml", empty_store / "project-a" / "obs-bad.yaml")
     result = run("sum", "--store", str(empty_store))

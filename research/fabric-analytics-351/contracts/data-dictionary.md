@@ -107,7 +107,7 @@ snapshot の同一性（出典の同一性で決める。公開内容の同一�
 | `source_path`, `source_anchor`, `source_blob_sha` | string | 公開文書への参照のみ |
 | `counts_as_attempt` | enum | `true` / `false` / `UNDECIDED`（レビューで決める。[PLAN.md](../PLAN.md) §未決事項） |
 
-表示規則: 件数は「記録済み N 件」と書き、全 attempt の網羅率・失敗確率・成功確率を出さない。未記録分は `unknown`（0 ではない）。
+表示規則: 件数は「記録済み N 件」と書き、`record_level` の内訳を必ず併記する。EXP-001 では `mention_only` の `counts_as_attempt` が `UNDECIDED` の間、「記録 3 件（artifact あり 2 件・言及のみ 1 件）」と表示し、成功率の分母は完了 Run 18 件のままにする。全 attempt の網羅率・失敗確率・成功確率を出さない。未記録分は `unknown`（0 ではない）。
 
 ## 4. pair（キー: `snapshot_id` + `experiment` + `scenario` + `block_id` + `comparison_scope`）
 

@@ -137,9 +137,8 @@ EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。A
 | Operations / cost | 冪等性、停止条件、全legコストと未承認実モデル起動禁止を明記 |
 | Maintainability | Schema・Runner・SDK・Agent追加なし。既存asset再利用を優先 |
 
-**マージゲート**: 最新HEADでrequired CI（validate / Analyze Python）成功、
-ラベル・Ruleset準拠、**作成セッションとは別の独立レビュー**に未解決必須指摘0、
-差分・Evidence・Freezeへの影響確認をPRへ記録。
+**マージゲート**: [AGENTS.md](../../AGENTS.md) と [AGENT_HARNESS](../../docs/AGENT_HARNESS.md) の
+HOTL規約に従う。本資料は条件を追加しない。
 独立レビューの代替として本表を使わない。未達ならPRはHOLD、モデル実験も開始しない。
 
 ## 8. 後続の着手順（本PRの範囲外）

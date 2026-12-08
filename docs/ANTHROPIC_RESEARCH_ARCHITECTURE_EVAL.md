@@ -27,8 +27,8 @@ X投稿は発見経路であり、一次資料と別に扱う。
   34件の合成テストは実モデルのfold/keepを証明しない。F0/F1の定義は変更しない。
 - [#93 / Claude Code orchestration vs single](../knowledge/research/claude-code-orchestration-vs-single-2026-10.md):
   単独、逐次委譲、並列委譲の差を研究するOwner。2025年の「広く独立探索する」課題の検証はこちらに集約する。
-- [PR #332](https://github.com/s977043/dynamic-agent-topology/pull/332):
-  Orchestrationの決定権・失敗伝播を研究する別PR。研究indexとsource ledgerの競合を避け、このPRでは変更しない。
+- [Orchestrationの意思決定権と失敗伝播](../knowledge/research/orchestration-authority-failure-propagation-2026-11.md)（PR #332で追加）:
+  決定権と失敗伝播の研究計画。本資料では扱わない。
 - [EXPERIMENTS](EXPERIMENTS.md) / [METRICS](METRICS.md):
   paired block、評価独立性、未観測と0の区別、全legコストを既存契約として参照する。
   P0/T0はBaselineであり、Research専用armをcanonical T0/T1/T2/T3に再定義しない。
@@ -115,6 +115,5 @@ Tool Call予算・全leg総Token上限・経過時間上限はOperatorの事前�
 
 この表は**作成セッション内の観点別自己レビュー**であり、独立Agentレビューの証跡ではない。
 PRマージはリポジトリの [AGENTS.md](../AGENTS.md) と [AGENT_HARNESS](AGENT_HARNESS.md) の
-HOTL規約に従い、最新HEADのrequired CI PASS、別セッションの独立Reviewerで必須指摘0、
-PRラベル・未解決Thread・base/head・Rulesetを確認した後だけ判断する。
+HOTL規約に従う。本資料は条件を追加しない。
 実モデル起動と費用、規則変更やRelease等のHuman専権は、研究PRのmergeで許可されない。

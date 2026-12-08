@@ -10,14 +10,14 @@
 
 | 出典 | 言えること | 言えないこと |
 | --- | --- | --- |
-| [Anthropic, How we built our multi-agent research system (2025-06-13)](https://www.anthropic.com/research/multi-agent-research-system) | 同社の内部research evalではLead Opus 4 + Subagent Sonnet 4がSingle Opus 4を90.2%上回った。複数方向の探索、独立Context、検索の並列化を活用した | 2026年モデルでの再現、同額予算での効果、一般的なソフトウェア開発タスクでの優位性、DATの実測効果 |
+| [Anthropic, How we built our multi-agent research system (2025-06-13)](https://www.anthropic.com/engineering/multi-agent-research-system) | 同社の内部research evalではLead Opus 4 + Subagent Sonnet 4がSingle Opus 4を90.2%上回った。複数方向の探索、独立Context、検索の並列化を活用した | 2026年モデルでの再現、同額予算での効果、一般的なソフトウェア開発タスクでの優位性、DATの実測効果 |
 | [Anthropic, When to fold subagents (2026-10-22)](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) | Skills / Toolsのprogressive disclosureと、単一Loop内の並列Tool Callsが代替になりうる。Subagentは独立Context・並列探索・権限分離に価値が残る | 常にSingle Agentが優位、独立Verifier・Human権限を統合してよい、DATでfoldingが成功済み |
 
 2025年記事の「multi-agentはchatの約15倍のToken」は**chatとの比較**であり、
 同じタスクのSingle Agentとの増分コストやDATの見積もりではない。
 同記事の「性能差90.2%」はModel・推論量・Tool Call数を揃えた純粋なTopologyの因果効果ではない。
-Source台帳の既存IDは \`anthropic-multi-agent-research\`。現状の
-\`adopted: [coordination-cost-awareness, task-dependent-parallelism]\` を本資料で拡張しない。
+Source台帳の既存IDは `anthropic-multi-agent-research`。現状の
+`adopted: [coordination-cost-awareness, task-dependent-parallelism]` を本資料で拡張しない。
 X投稿は発見経路であり、一次資料と別に扱う。
 
 ## 2. 既存研究との責務分離
@@ -49,14 +49,14 @@ X投稿は発見経路であり、一次資料と別に扱う。
 
 | arm | 実行方式 | 主に比較できる点 |
 | --- | --- | --- |
-| R0 | Single Agent + 逐次Tool Calls | 最小の対照。独立検証は全armで共通 |
-| R1 | Single Agent + 並列Tool Calls（同一Context） | R0→R1でTool schedulingの寄与を探索 |
-| R2 | Lead + 2 Subagents（独立Context、同じ調査shard） | R1→R2はContext・委譲・handoffを含む**package比較** |
+| RA0 | Single Agent + 逐次Tool Calls | 最小の対照。独立検証は全armで共通 |
+| RA1 | Single Agent + 並列Tool Calls（同一Context） | RA0→RA1でTool schedulingの寄与を探索 |
+| RA2 | Lead + 2 Subagents（独立Context、同じ調査shard） | RA1→RA2はContext・委譲・handoffを含む**package比較** |
 
 これは既存#93のA/B/C、#248のF0/F1を置き換えない。**新規比較条件の提案のみ**。
-最初の実測へ3 armを一括投入しない。まずR0/R1のread-only static feasibilityを確認し、
-R1が実際に並列Toolを発火できて、追加の独立Contextを評価する価値が残るときだけR2を検討する。
-同一RuntimeでR1の並列Toolが利用できなければ「比較不能」と記録する。
+最初の実測へ3 armを一括投入しない。まずRA0/RA1のread-only static feasibilityを確認し、
+RA1が実際に並列Toolを発火できて、追加の独立Contextを評価する価値が残るときだけRA2を検討する。
+同一RuntimeでRA1の並列Toolが利用できなければ「比較不能」と記録する。
 
 ## 4. 最小fixtureと独立oracleの設計候補
 

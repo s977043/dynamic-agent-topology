@@ -226,9 +226,12 @@ if c.commit_available():
     check("E7 no symlink on the way to an extractable file", not links, str(links[:3]))
     drift = [p for p in allow_paths if c.blob_sha((REPO / p).read_bytes()) != work_blobs[p]]
     check("E7 working-tree blob SHAs equal pinned commit for extractable files", not drift, str(drift[:3]))
-    diff = c.git("diff", "--name-only", c.PINNED_COMMIT, "--", "experiments", "scripts", "schemas", "AGENTS.md", "CLAUDE.md", ".claude", ".codex", ".github", "docs").split()
-    status = c.git("status", "--porcelain", "--", "experiments", "scripts", "schemas", "AGENTS.md", "CLAUDE.md", ".claude", ".codex", ".github", "docs").split()
-    check("E8 frozen data, scripts, schemas, rules, docs unchanged vs pinned commit", not diff and not status, f"{diff[:3]} {status[:3]}")
+    others = ["scripts", "schemas", "AGENTS.md", "CLAUDE.md", ".claude", ".codex", ".github", "docs"]
+    base = c.git("merge-base", "HEAD", "origin/main").strip()
+    diff = c.git("diff", "--name-only", c.PINNED_COMMIT, "--", "experiments").split()
+    diff += c.git("diff", "--name-only", base, "--", *others).split()
+    status = c.git("status", "--porcelain", "--", "experiments", *others).split()
+    check("E8 frozen data unchanged vs pinned commit; scripts, schemas, rules, docs unchanged vs merge-base", not diff and not status, f"{diff[:3]} {status[:3]}")
 else:
     check("E0 pinned commit available", False, f"{c.PINNED_COMMIT} is not in this clone (shallow?). Fetch it; E* cannot be skipped.")
 

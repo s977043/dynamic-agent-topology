@@ -6,7 +6,7 @@
 
 ## 1. 境界（変更しないもの）
 
-- EXP-001 の凍結データ（`experiments/EXP-001-t0-vs-t1/**`）、`scripts/`、`schemas/`、`docs/`、`.github/`、AGENTS.md / CLAUDE.md / `.claude` / `.codex`。差分 0 は `tests/test_plan_contracts.py` の E8 が基準 commit との `git diff` / `git status` で検査する。
+- EXP-001 の凍結データ（`experiments/EXP-001-t0-vs-t1/**`）、`scripts/`、`schemas/`、`docs/`、`.github/`、AGENTS.md / CLAUDE.md / `.claude` / `.codex`。差分 0 は `tests/test_plan_contracts.py` の E8 が `git diff` / `git status` で検査する（`experiments/` は基準 commit、それ以外は `origin/main` との merge-base が比較先）。
 - Fabric・クラウドへの接続、サインアップ、実 API、秘密情報の読み取り、新規依存、新規有料モデル実行は行っていない。
 - 検証スクリプトは Python 3.12 + `requirements-ci.txt`（PyYAML・jsonschema）のみ。CI（`spec-lint.yml`）へは配線しない（変更すると規則変更 PR になる）。
 

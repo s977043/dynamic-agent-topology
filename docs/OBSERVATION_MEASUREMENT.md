@@ -18,6 +18,7 @@
 
 - 期間（「ある日時以降」など）は記録の `endedAt` で判定する。ファイルの更新時刻（mtime）は、コピーや再保存で変わり再現できないので使わない
 - `endedAt: unknown` の記録は期間に入れられないので、「判定不能」として別に件数を出す（`sum` の `endedAt unknown` 行）。期間内に含めたり、除外して黙って捨てたりしない
+- 新しい記録では `endedAt: unknown` を避ける。`run_observation.py save` は既定で拒否する。ほかに確かな終了時刻がなければ保存する時刻を入れる。終了時刻を本当に決められない場合（過去の記録の取り込みなど）だけ `--allow-unknown-ended` を付ける
 - 時刻は記録の時差表記を保ったまま比較する（JST の区切りは `+09:00` で書く）
 
 ## 4. 除外条件
@@ -60,3 +61,13 @@
 - `taskDifficulty`: 作業の難度。構成を選ぶ前に記録する（結果を見てから付けない）
 - `model[].effort`: モデルの Effort
 - `usage.totalTokens` / `usage.costUsd`: token 数と費用。分からなければ `unknown`
+
+## 8. 記録の偏り（`sum` の `record coverage` 節）
+
+`run_observation.py sum` は終わりの注意書きの直前に `record coverage` 節を出し、集計結果がどの記録に偏っているかを示す。分母は validator を通った記録の件数で、`denominator:` 行に invalid の件数と一緒に出す。期間と `apiVersion` では分けない。
+
+- プロジェクト別の件数と割合。1 つのプロジェクトが大半を占めるなら、他の表もそのプロジェクトの傾向を強く映す。プロジェクト × 構成の件数は最初の表で読む
+- `endedAt: unknown` の割合（期間に入れられない記録、§3）と `taskDifficulty` が未記録または `unknown` の割合（難度をそろえて比べられない記録、§7）
+- `apiVersion` 別の件数。手戻りの出どころの表にどの記録が入るかは [設計 §5.5.8](RUN_OBSERVATION_DESIGN.md#558-記録の扱い集計の分母) による
+
+どれも記録の偏りを示す観察値で、構成の優劣の根拠にしない（§1）。全期間の合算なので、2026-10-23 をまたぐ件数の読み方は §5 に従う。

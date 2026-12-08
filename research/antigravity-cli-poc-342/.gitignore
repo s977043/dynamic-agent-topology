@@ -1,0 +1,8 @@
+__pycache__/
+runs/
+*.jsonl
+*.lock
+.env*
+quarantine/
+approval.json
+approval-*.json

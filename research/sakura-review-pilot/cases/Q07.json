@@ -1,0 +1,7 @@
+{
+  "specification": "Inventory transaction. On sender failure restore the stock dictionary exactly and propagate the exception. On success decrement by one. count starts positive.",
+  "files": {
+    "src/module.py": "def dispatch(stock, sender):\n    stock[\"count\"] -= 1\n    sender()\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,3 +1,3 @@\n def dispatch(stock, sender):\n+    stock[\"count\"] -= 1\n     sender()\n-    stock[\"count\"] -= 1\n"
+}

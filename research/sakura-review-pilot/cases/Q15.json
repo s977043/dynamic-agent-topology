@@ -1,0 +1,7 @@
+{
+  "specification": "Display join. Join string parts with a single colon; empty input produces empty string.",
+  "files": {
+    "src/module.py": "def display(parts):\n    separator=\":\"\n    return separator.join(parts)\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,3 @@\n def display(parts):\n-    return \":\".join(parts)\n+    separator=\":\"\n+    return separator.join(parts)\n"
+}

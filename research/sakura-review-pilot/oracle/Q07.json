@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {
+      "setup": "stock={\"count\":2}\ntry:\n    dispatch(stock,lambda: (_ for _ in ()).throw(ValueError(\"offline\")))\nexcept ValueError:\n    pass",
+      "expression": "stock[\"count\"]",
+      "expected": 2,
+      "defectIndex": 0
+    },
+    {
+      "setup": "stock={\"count\":2}\ndispatch(stock,lambda: None)",
+      "expression": "stock[\"count\"]",
+      "expected": 1,
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q07-D1",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "high",
+      "meaning": "stock remains decremented on failure"
+    }
+  ],
+  "corrected": "def dispatch(stock, sender):\n    sender()\n    stock[\"count\"] -= 1\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

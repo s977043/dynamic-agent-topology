@@ -1,0 +1,23 @@
+{
+  "checks": [
+    {
+      "expression": "__import__(\"asyncio\").run(finish(__import__(\"asyncio\").sleep(0,result=5)))",
+      "expected": 5,
+      "defectIndex": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q05-D1",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "high",
+      "meaning": "returns unawaited coroutine instead of result"
+    }
+  ],
+  "corrected": "async def finish(task):\n    return await task\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

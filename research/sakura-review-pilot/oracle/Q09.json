@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "expression": "page([0,1,2,3],1,2)",
+      "expected": [
+        1,
+        2
+      ],
+      "defectIndex": null
+    },
+    {
+      "expression": "page([0,1],9,2)",
+      "expected": [],
+      "defectIndex": null
+    },
+    {
+      "expression": "page([0,1],0,0)",
+      "expected": [],
+      "defectIndex": null
+    }
+  ],
+  "defects": [],
+  "corrected": "def page(items,start,count):\n    return items[start:][:count]\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "expression": "__import__(\"asyncio\").run(sequence([__import__(\"asyncio\").sleep(0,result=1),__import__(\"asyncio\").sleep(0,result=2)]))",
+      "expected": [
+        1,
+        2
+      ],
+      "defectIndex": null
+    },
+    {
+      "expression": "__import__(\"asyncio\").run(sequence([fail_async()]))",
+      "raises": "ValueError",
+      "defectIndex": null,
+      "setup": "async def fail_async():\n    raise ValueError(\"offline\")"
+    }
+  ],
+  "defects": [],
+  "corrected": "async def sequence(tasks):\n    values=[]\n    for task in tasks:\n        values.append(await task)\n    return values\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

@@ -61,3 +61,13 @@
 - `taskDifficulty`: 作業の難度。構成を選ぶ前に記録する（結果を見てから付けない）
 - `model[].effort`: モデルの Effort
 - `usage.totalTokens` / `usage.costUsd`: token 数と費用。分からなければ `unknown`
+
+## 8. 記録の偏り（`sum` の `record coverage` 節）
+
+`run_observation.py sum` は終わりの注意書きの直前に `record coverage` 節を出し、集計結果がどの記録に偏っているかを示す。分母は validator を通った記録の件数で、`denominator:` 行に invalid の件数と一緒に出す。期間と `apiVersion` では分けない。
+
+- プロジェクト別の件数と割合。1 つのプロジェクトが大半を占めるなら、他の表もそのプロジェクトの傾向を強く映す。プロジェクト × 構成の件数は最初の表で読む
+- `endedAt: unknown` の割合（期間に入れられない記録、§3）と `taskDifficulty` が未記録の割合（難度をそろえて比べられない記録、§7）
+- `apiVersion` 別の件数。`dat/v1alpha1` は `rework.sources` を持てないので、手戻りの出どころの表に入らない
+
+どれも記録の偏りを示す観察値で、構成の優劣の根拠にしない（§1）。

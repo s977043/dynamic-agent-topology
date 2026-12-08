@@ -241,6 +241,8 @@ with tempfile.TemporaryDirectory() as tmp:
         "| T0 | 2/2 | 0 |",
         "not evidence that a topology is better",
         "excluded: invalid: 2 (not in the table; the table counts the 4 valid records)",
+        "denominator: 4 valid records (invalid: 2 not counted)",
+        "| a\\|b | 1/4 (25.0%) |\n| project-a | 2/4 (50.0%) |\n| project-b | 1/4 (25.0%) |",
     ):
         expect(result, 1, text, "sum output with a skipped file")
     (store / "project-a" / "obs-bad.yaml").unlink()
@@ -274,8 +276,19 @@ with tempfile.TemporaryDirectory() as tmp:
         "source: review-finding | source: ci-failure | source: self-correction | source: unknown |",
         "| T1 | 3/7 | 1 | 1 | 1 | 1 | 0 | 0 | 2 | 1 | 0 | 0 |",
         "| T1 | 6/7 | 10 |",
+        "record coverage (all apiVersions, all periods",
+        "denominator: 7 valid records (invalid: 0 not counted); project x topology: see the first table",
+        "| project | waves / valid records |\n|---|---|\n| project-a | 7/7 (100.0%) |",
+        "| endedAt: unknown | 0/7 (0.0%) |",
+        "| taskDifficulty: not recorded | 7/7 (100.0%) |",
+        "| apiVersion | waves / valid records |\n|---|---|\n| dat/v1alpha1 | 2/7 (28.6%) |\n| dat/v1alpha2 | 5/7 (71.4%) |",
     ):
         expect(result, 0, text, "sum rework by source")
+    order = [result.stdout.find(text) for text in ("| project | topology | waves |", "| topology | outcome | waves |",
+             "| topology | known rework / waves |", "| review decision (normalized) |", "endedAt unknown (cannot",
+             "rework by source", "record coverage", "not evidence that a topology is better")]
+    if -1 in order or order != sorted(order):
+        failures.append(f"sum sections must keep their order with record coverage before the notice: {order}")
 
     expect(run("sum", "--store", str(sources_store), "--store", str(store)), 0, "observations: 11", "sum across stores")
     shutil.copyfile(sources_store / "project-a" / "obs-0600.yaml", store / "project-a" / "obs-0600.yaml")

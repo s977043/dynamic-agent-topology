@@ -117,3 +117,68 @@ Tool Call予算・全leg総Token上限・経過時間上限はOperatorの事前�
 PRマージはリポジトリの [AGENTS.md](../AGENTS.md) と [AGENT_HARNESS](AGENT_HARNESS.md) の
 HOTL規約に従う。本資料は条件を追加しない。
 実モデル起動と費用、規則変更やRelease等のHuman専権は、研究PRのmergeで許可されない。
+
+## 7. 追加調査: 構成の増減とcoordination pattern（2026-12-09 JST）
+
+**RESEARCH ONLY / NOT TESTED / NOT ADOPTED**。確認時main: `d93189f6899186d71f2553e79665ecb99fd606a7`。
+この追記は既存の実験条件・Gate・採否・権限を変更せず、新しい実験armの登録でもない。
+
+### 一次資料と発見経路
+
+| Source ID（[台帳](../knowledge/sources.yaml)） | 外部Source Claim（要約） | 境界 |
+| --- | --- | --- |
+| `anthropic-building-effective-agents-2024`（2024-12-19） | 小さい構成を起点とし、品質と遅延・費用の交換条件から必要な複雑性を選ぶ | DATの効果測定ではない |
+| `anthropic-multi-agent-coordination-patterns-2026`（2026-04-10） | Generator-verifier、Orchestrator-subagent、Agent teams、Message bus、Shared stateの5方式と組み合わせを説明 | 5方式は排他的なDAT Topology分類ではない |
+| `anthropic-subagent-folding-2026`（2026-10-22） | 一部の専門SubagentをSkills/Toolsに畳み込むと品質・効率を改善しうる | #248のfold/keep実測は未実施。独立検証・権限分離は別の要件 |
+| `anthropic-common-architecture-patterns`（公開日未確認） | Dynamic agent generationを実行時に構成要素を組み合わせてAgentを生成・終了する実験的な方式として紹介 | DATが動的生成を実装済みという意味ではない |
+
+発見経路: [X投稿](https://x.com/angeldot_/status/2130333492294930526)（ユーザー提供の転記）。
+投稿画像・原文はJina Reader経由で取得できず、画像内の8分類・プロンプト・7ページ目・請求額低下・
+公式ガイドが直近に公開されたという主張は未確認。画像を複製せず、効果の根拠として採用しない。
+公式HTMLの本文を2026-12-09 JSTに参照した。台帳4件は参照記録であり `adopted: []` とする。
+
+### DATへの対応付け（非規範的な研究用の整理）
+
+8行はDAT側で再構成した観点で、投稿画像の復元でもAnthropic公式の8分類でもない。
+組織構造、処理順序、通信方式は直交しうるため、単一の排他的な分類に押し込まない。
+既存の [North Star](NORTH_STAR.md) のMinimal Team First / De-escalate / Recompose /
+Ablation Before Adoptionを補強する解釈に留める。
+
+| パターン | 分類軸 / 既存資産との関係 | 追加価値を否定しうる条件 |
+| --- | --- | --- |
+| Single Agent + Skills | 組織・Context。T0と整合しうるが、F1とは同義ではない。#248 | 必須手順の欠落、Context過負荷、独立権限を保てない |
+| Sequential | 処理順序。P0や単一Loopの逐次Tool Callsも含みうる。#93 | 依存のない作業で待ち時間が増える |
+| Parallel | 処理順序。RA1の並列ToolsとRA2の独立Contextを区別。#93 | 重複、結合失敗、総費用増、品質差なし |
+| Generator-verifier | 役割・評価境界。T1との近縁性はあるが、一般的な再生成ループはT1と同義ではない。#244 / #339 | 独立oracleで追加価値なし、誤受理、収束しない |
+| Orchestrator-subagent | 有界な委譲とhandoff。#93 / #248 | 情報欠落、不要な委譲、Skillで同等の結果 |
+| Agent teams | 持続する独立workerと調整。#93 | 共有ファイル競合、依存違反、統合・監督負荷増 |
+| Message bus | イベント通信。Topologyとは別のRuntime Mapping候補 | 重複/欠落/順序逆転の追跡不能。新busは作らない |
+| Shared state | 情報共有方式。明示Artifactの既存原則を起点とする | 更新競合、出典消失、反応ループ。共有storeは作らない |
+
+P0、T0〜T3、RA0〜RA2、F0〜F3の意味と評価条件は既存正本のまま。
+`Topology` の選択、Runtime-native機能のmapping、実行中の新Agent構成生成は別の問題である。
+
+### 既存Ownerへの接続と次の検証候補
+
+- #248: 既存F0/F1の合成oracleを再利用し、実効権限・activation・独立Traceの準備条件を確認。
+  foldは独立Verifier/ReviewerやHuman承認の削除を意味しない。
+- #93: 本書§3〜5のRA0/RA1を優先し、必要性のEvidenceが残る場合だけRA2を検討する。
+  持続worker、bus、shared stateは追加価値とRuntime依存性を先に示すまで保留。
+- [#347](https://github.com/s977043/dynamic-agent-topology/issues/347): 構成選択・再構成の仮説。
+  既存の固定構成との比較を先行し、動的生成は別の候補として扱う。最初は読み取り専用shadow proposalとし、
+  同じTaskで固定構成と選択案を比較できる条件、許可済み候補集合、失敗時のfallbackを定める。
+  自動生成・実行、権限拡大、既定Routing変更、Runtime実装は本追記の範囲外。
+- [#287](https://github.com/s977043/dynamic-agent-topology/issues/287) /
+  [#357](https://github.com/s977043/dynamic-agent-topology/issues/357): Human Attention・可視化の既存研究に
+  測定可能性を照合。介入回数・wall timeから人間の注意時間を推定しない。
+
+比較の単位は既存paired blockとし、Task・AC/oracle・Model/Effort・Runtime・権限・予算・再試行規則を固定または差分記録する。
+全leg（評価、失敗attempt、再試行を含む）のusage・費用、verified outcome、wall time、handoff loss、
+critical regression、測定可能な人間の注意時間を記録する。欠測を0にせず、失敗を成功Runと混同しない。
+品質床・回帰許容範囲・最小改善幅・paired block数・停止条件は既存Ownerで実測前に固定する。
+選択方式は判断自体のコストも含め、同じTask集合の固定構成と比較する。
+未達・比較不能ならHOLD/INCONCLUSIVE、品質・安全性悪化なら採用しない。
+追加コストを正当化するEvidenceがなければ単純な構成を維持する。
+
+今回の変更は調査記録のみ。追加の実測、fixture、schema、policy、runtime adapter、Skill、CI変更はない。
+次の段階への移行は既存Issue・事前登録・独立レビュー・Operator承認の条件に従う。

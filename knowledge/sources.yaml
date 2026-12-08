@@ -329,3 +329,30 @@ sources:
     title: "Multi-Agent Orchestration Patterns infographic shared by Jithin V Raj (image credits Prem Natarajan)"
     url: "https://x.com/jithinvraj/status/2123606748682768888"
     adopted: []
+
+  - id: anthropic-building-effective-agents-2024
+    type: engineering-report
+    title: "Building effective agents"
+    url: "https://www.anthropic.com/research/building-effective-agents"
+    published_at: "2024-12-19"
+    adopted: []
+
+  - id: anthropic-multi-agent-coordination-patterns-2026
+    type: engineering-report
+    title: "Multi-agent coordination patterns: Five approaches and when to use them"
+    url: "https://claude.com/resources/articles/multi-agent-coordination-patterns"
+    published_at: "2026-04-10"
+    adopted: []
+
+  - id: anthropic-subagent-folding-2026
+    type: engineering-report
+    title: "Building agents: When to fold subagents into your main agent loop"
+    url: "https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop"
+    published_at: "2026-10-22"
+    adopted: []
+
+  - id: anthropic-common-architecture-patterns
+    type: engineering-report
+    title: "Building Effective AI Agents: Common architecture patterns"
+    url: "https://claude.com/resources/guides/building-effective-ai-agents/common-architecture-patterns"
+    adopted: []

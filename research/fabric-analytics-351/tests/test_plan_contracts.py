@@ -184,6 +184,24 @@ for table, key in [("attempts", "sessionId"), ("decisions", "notes"), ("blocks",
     leaky[table][0][key] = FAKES[4]
     got = c.project_seed(leaky, allow)[1]
     check(f"D seed unknown column {table}.{key}", ("UNKNOWN_FIELD", f"{table}[].{key}") in got, str(got))
+for name, mutate, code, path in [
+    ("dotted key aliasing a nested field", lambda s: s["decisions"][0].update({"sourceRef.path": "x"}), "INVALID_KEY", "decisions[].sourceRef.path"),
+    ("bracket key", lambda s: s.update({"attempts[]": []}), "INVALID_KEY", "attempts[]"),
+    ("empty attempts", lambda s: s.update(attempts=[]), "EMPTY_ARRAY", "attempts"),
+    ("empty decisions", lambda s: s.update(decisions=[]), "EMPTY_ARRAY", "decisions"),
+    ("decision without value", lambda s: s["decisions"][1].pop("value"), "MISSING_REQUIRED", "decisions[].value"),
+    ("decision without sourceRef", lambda s: s["decisions"][1].pop("sourceRef"), "MISSING_REQUIRED", "decisions[].sourceRef"),
+    ("attempt without runId", lambda s: s["attempts"][0].pop("runId"), "MISSING_REQUIRED", "attempts[].runId"),
+    ("missing top-level table", lambda s: s.pop("blocks"), "MISSING_REQUIRED", "blocks"),
+    ("object where array expected", lambda s: s.update(attempts={"x": 1}), "UNKNOWN_FIELD", "attempts.x"),
+]:
+    broken = copy.deepcopy(seed)
+    mutate(broken)
+    got = c.project_seed(broken, allow)[1]
+    check(f"D seed structure rejected: {name}", (code, path) in got, str(got))
+for name, record in [("dotted key", {"outcome.taskSuccess": True}), ("non-string key", {1: True})]:
+    got = c.check_record("run-evaluation", record, allow)
+    check(f"D record structure rejected: {name}", got and all(code == "INVALID_KEY" for code, _ in got), str(got))
 for path, spec in allow["curatedSeed"]["fields"].items():
     if spec["type"] != "string" or "const" in spec:
         continue
@@ -403,8 +421,8 @@ for name, mutated, code in [
 entries = [(p, s) for p, s, _n, m in c.tree_files() if c.classify_path(p, allow, m)[0] == "ALLOW_FIELDS"] if c.commit_available() else [("a", "1"), ("b", "2")]
 
 
-def digest(items, version=allow["allowlistVersion"], transform="t0", seed_data=seed):
-    return c.stable_digest(items, version, transform, c.project_seed(seed_data, allow)[0])
+def digest(items, version=allow["allowlistVersion"], transform="t0", seed_data=seed, commit=c.PINNED_COMMIT):
+    return c.stable_digest(items, commit, version, transform, c.project_seed(seed_data, allow)[0])
 
 
 d0 = digest(entries)
@@ -427,6 +445,7 @@ for name, mutate in [
 unsent = copy.deepcopy(seed)
 unsent["attempts"][0]["reasonText"] = "reworded"
 check("I8 unsent free text does not change digest", digest(entries, seed_data=unsent) == d0)
+check("I9 same blobs at another commit is another snapshot", digest(entries, commit="f" * 40) != d0)
 check("I6 git blob sha algorithm", c.blob_sha(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a")
 
 print(f"{TOTAL - len(FAILS)}/{TOTAL} checks passed")

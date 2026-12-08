@@ -41,6 +41,17 @@
 ## 4. 実データでの合格条件（試作の結果）
 
 - 18 件: `summarize_experiment.py` の condition 別 JSON と `aggregate_by_condition` の全キーが一致。`compare_paired_blocks.py` の 9 ペアの delta・ratio・平均比が一致。
+
+照合済みの範囲（試作）と未照合の範囲:
+
+| 正本 | 本 PR で照合したキー（`tests/` H） | 未照合（設計のみ。PR-B・PR-C の合格条件） |
+| --- | --- | --- |
+| `summarize_experiment.py` | condition 別の全キー（`runs`、`taskSuccessRate`、`regressionRate`、`meanHumanInterventions`、`meanTopologyAdherence`、`meanEvidenceCompleteness`、`meanTotalTokens`、`meanWallClockMs`、`verifierFalseAcceptRate`） | なし |
+| `compare_paired_blocks.py` | `pairedBlockCount`、ブロックごとの `delta.totalTokens`・`delta.wallClockMs`・`totalTokensRatio`・`wallClockMsRatio`、`meanTotalTokensRatio`、`meanWallClockMsRatio`、`invalidBlockCount` = 0、除外ブロック ID | 上記以外の `delta.*`、`nullReasons`、invalid・excluded の理由、`status` |
+
+V02 の「全キー一致」は、PR-B で正本 JSON の全キーを投影に含めてから満たす。現時点の試作が示すのは上表の左列だけ。
+
+欠測・分母 0（fixture `na-null-missing-zero`・`zero-denominator`）は、本 PR では**正本の出力**を `expect.json` と照合しただけで、分析側の変換が同じ null・理由・集計対象を出すことは検査していない。PR-B と PR-C の合格条件に次を入れる: 同じ fixture を分析側の変換（ローカル・Spark）に通し、ペアの delta・ratio の null、`null_reasons`、集計に含めた Run の集合を正本の出力と照合する。
 - 16 件: `summarize_experiment.py` は除外ブロックを外した 16 ファイルで実行（除外オプションがない）。`compare_paired_blocks.py` は 18 ファイルに `--exclude <blockId>=<理由>` を付けて実行（除外ブロックが入力にないとエラーになるため）。両者の入力が異なることを手順に明記する。
 - 件数: run 18 / ペア 9 / 16 件は run 16 / ペア 8。各 condition 9 と 8。
 

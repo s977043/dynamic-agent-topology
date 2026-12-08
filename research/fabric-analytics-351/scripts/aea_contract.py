@@ -93,9 +93,27 @@ def _type_ok(spec_type, value):
     return False
 
 
+KEY_RE = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def invalid_keys(obj, prefix=""):
+    """Paths of keys that are not strings or contain the `.`/`[`/`]` separators, so flattening stays unambiguous."""
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            sub = f"{prefix}.{key}" if prefix else str(key)
+            if not isinstance(key, str) or not KEY_RE.fullmatch(key):
+                yield sub
+            else:
+                yield from invalid_keys(value, sub)
+    elif isinstance(obj, list):
+        for item in obj:
+            yield from invalid_keys(item, f"{prefix}[]")
+
+
 def check_record(source_id, record, allowlist):
     """Return a list of (code, field) violations. Empty list means the record may be extracted."""
-    return check_leaves(source_id, list(flatten(record)), allowlist)
+    bad = [("INVALID_KEY", path) for path in invalid_keys(record)]
+    return bad or check_leaves(source_id, list(flatten(record)), allowlist)
 
 
 def check_leaves(source_id, leaves, allowlist):
@@ -148,10 +166,25 @@ def project_seed(seed, allowlist):
     """Return (projection, violations). Only the projection may be sent; any violation rejects the whole seed."""
     fields = allowlist["curatedSeed"]["fields"]
     denied = allowlist["curatedSeed"]["explicitlyDeniedFields"]
-    violations = []
+    non_empty = allowlist["curatedSeed"]["nonEmptyArrays"]
+    violations = [("INVALID_KEY", path) for path in invalid_keys(seed)]
+    if violations:
+        return None, violations
+
+    def required_children(path):
+        prefix = path + "." if path else ""
+        children = {}
+        for field, spec in fields.items():
+            if field.startswith(prefix):
+                child = re.split(r"[.\[]", field[len(prefix):])[0]
+                children[child] = children.get(child, False) or not spec.get("optional")
+        return children
 
     def walk(node, path):
         if isinstance(node, dict) and node:
+            for child, required in required_children(path).items():
+                if required and child not in node:
+                    violations.append(("MISSING_REQUIRED", f"{path}.{child}" if path else child))
             out = {}
             for key, value in node.items():
                 sub = f"{path}.{key}" if path else str(key)
@@ -159,6 +192,8 @@ def project_seed(seed, allowlist):
                     out[key] = walk(value, sub)
             return out
         if isinstance(node, list) and (node or any(f.startswith(path + "[]") for f in fields)):
+            if not node and path in non_empty:
+                violations.append(("EMPTY_ARRAY", path))
             return [walk(item, path + "[]") for item in node]
         if path not in fields:
             violations.append(("UNKNOWN_FIELD", path))
@@ -370,10 +405,11 @@ def tree_files(commit=PINNED_COMMIT, prefix="experiments/EXP-001-t0-vs-t1"):
     return rows
 
 
-def stable_digest(entries, allowlist_version, transform_version, seed_projection):
-    """entries: iterable of (path, blob_sha). seed_projection: project_seed() output. Excludes time, host and entry order."""
+def stable_digest(entries, source_commit, allowlist_version, transform_version, seed_projection):
+    """entries: iterable of (path, blob_sha). seed_projection: project_seed() output. Excludes time, host and entry order.
+    The source commit is part of the identity: the same blobs at another commit are a different snapshot."""
     h = hashlib.sha256()
-    h.update(f"allowlist={allowlist_version}\ntransform={transform_version}\n".encode())
+    h.update(f"commit={source_commit}\nallowlist={allowlist_version}\ntransform={transform_version}\n".encode())
     seed_json = json.dumps(seed_projection, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     h.update(f"seed={hashlib.sha256(seed_json.encode()).hexdigest()}\n".encode())
     for path, sha in sorted(set(entries)):

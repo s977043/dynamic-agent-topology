@@ -54,9 +54,21 @@
 | `sources` | array<struct(path, blob_sha, source_class)> | 不可 | `git ls-tree` | 許可された取り込み元のみ（`ALLOW_FIELDS` と `CURATED_REF`）。view `v_snapshot_source` で展開 |
 | `allowlist_version` | string | 不可 | allowlist | 変更したら snapshot_id が変わる |
 | `transform_version` | string | 不可 | PR-B で固定 | 同上 |
-| `stable_input_digest` | string(64) | 不可 | 導出 | sha256(allowlist_version, transform_version, curated seed 投影の sha256, 昇順の `path NUL blob_sha`)。時刻・ファイル列挙の順序と重複を含まない。判断・attempt・環境などの訂正は seed の投影を通じて digest を変え、送らない自由文だけの変更では変わらない |
+| `stable_input_digest` | string(64) | 不可 | 導出 | sha256(source_commit, allowlist_version, transform_version, curated seed 投影の sha256, 昇順の `path NUL blob_sha`)。時刻・ファイル列挙の順序と重複を含まない。判断・attempt・環境などの訂正は seed の投影を通じて digest を変え、送らない自由文だけの変更では変わらない |
 | `expected_run_count` / `expected_pair_count` | integer | 不可 | curated seed | 18 / 9。取り込み後の実数と照合（V01） |
 | `ingested_at` | timestamp | 不可 | 取り込み時 | digest から除外する唯一の可変メタデータ |
+
+snapshot の同一性（出典の同一性で決める。公開内容の同一性とは別）:
+
+| 入力の変化 | `snapshot_id` | 理由 |
+| --- | --- | --- |
+| 同じ commit・同じ版で再投入（時刻・列挙順だけ違う） | 同じ | 冪等（V06） |
+| 同じ blob 群を別の commit から取り込む | 別 | 出典の commit が違う。前の commit を出典として残さない |
+| 取り込むファイルの blob が変わる（送らない `notes` だけの変更を含む） | 別 | 出典の blob SHA が違う。公開内容が同じかは digest では判断しない |
+| seed の送らない自由文だけが変わる | 同じ | seed は投影を digest に入れる |
+| 許可リスト版・変換版が変わる | 別 | |
+
+公開内容が同じかを確かめたい場合は、送信する投影の digest を別の列として PR-B で持つ（本 PR では未実装）。
 
 再投入規則: 同じ `snapshot_id` は upsert ではなく**置換しない**。行数・digest・集計が一致することを確認して終了する（V06）。別 snapshot は別 `snapshot_id` として併存し、混同しない。
 
@@ -83,7 +95,7 @@
 
 ## 3. attempt（キー: `snapshot_id` + `attempt_id`）
 
-完了 Run の分母に入れない。**記録があるものだけ**を持ち、記録のない attempt を推測で補わない。curated seed も原本は複写せず、許可リストの `curatedSeed` に列挙した列の投影だけを送る（`reasonText`・`localOnlyArtifactDir`・`note` などは落とす。未知の列と不正な値は seed 全体を拒否）。出所は [curated-seed.json](curated-seed.json) の人手確認済み行（出典 `docs/EXP-001_RETRY_51_ATTEMPTS.md`・`docs/EXP-001_RETRY_T1_R01.md`・`DECISION.md` の開示事項）。
+完了 Run の分母に入れない。**記録があるものだけ**を持ち、記録のない attempt を推測で補わない。curated seed も原本は複写せず、許可リストの `curatedSeed` に列挙した列の投影だけを送る（`reasonText`・`localOnlyArtifactDir`・`note` などは落とす。未知の列と不正な値は seed 全体を拒否）。区切り文字（`.`・`[`・`]`）を含むキーや文字列でないキー、必須列の欠落、空であってはならない表（`nonEmptyArrays`）が空のものも拒否する。原本の evaluation / run-meta にも同じキー検査をかける。出所は [curated-seed.json](curated-seed.json) の人手確認済み行（出典 `docs/EXP-001_RETRY_51_ATTEMPTS.md`・`docs/EXP-001_RETRY_T1_R01.md`・`DECISION.md` の開示事項）。
 
 | 列 | 型 | 備考 |
 | --- | --- | --- |

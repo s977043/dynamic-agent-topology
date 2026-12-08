@@ -19,7 +19,7 @@ DATは、ソフトウェア開発に使うエージェントの構成を選び�
 DATの出発点は、**タスクを確実に解ける最も単純な構成を使い、追加の協調コストを正当化できるEvidenceがある場合だけ、より複雑な構成を標準採用する**ことです。定型処理ならAgentを使わないP0も候補です。新しい構成の価値を確かめるための限定的な比較実験と、実務への標準採用は区別します。
 
 ```mermaid
-flowchart LR
+flowchart TD
  A[選択] --> B[実行・観測] --> C[比較・評価] --> D[判断]
 ```
 
@@ -110,26 +110,20 @@ Topologyは組織の形、Routing Policyはどの形を選ぶか、Escalation Po
 
 ```mermaid
 flowchart TD
- A[入力確認] --> B{complexityとambiguityがlow?}
- B -- はい --> T0[T0]
- B -- いいえ --> C{strong evidenceかつmedium risk?}
- C -- はい --> T1[T1]
- C -- いいえ --> D{high risk?}
- D -- はい --> T2[T2]
- D -- いいえ --> H[選択保留・不足入力を確認]
- B -- 判断不能 --> H
- C -- 判断不能 --> H
- D -- 判断不能 --> H
- T0 --> E{E0上限を超える?}
- T1 --> E
- T2 --> E
- E -- はい --> Q[理由を示して人に確認]
- E -- いいえ --> S[構成を提案]
+ A["R0の入力を確認<br/>分岐を判定できなければ選択保留"]
+ A --> B["複雑さ・曖昧さがともに低い<br/>一致 → T0"]
+ B -- 不一致 --> C["強いEvidence・中リスク<br/>一致 → T1"]
+ C -- 不一致 --> D["高リスク<br/>一致 → T2"]
+ D -- 不一致 --> H["選択保留<br/>必要な入力を確認"]
+ %% R0とE0を同じ列に並べるための非表示リンク
+ H ~~~ E
+ E["T0〜T2が一致した場合<br/>E0と照合"]
+ E --> F["上限超過 → 理由を示して人に確認<br/>上限内 → 構成を提案"]
 ```
 
 **重要な現行仕様の注意点：** 最初の分岐はriskを参照しないため、複雑さと曖昧さがlowならhigh riskでもT0を提案し得ます。この挙動が意図されたものかは未確定です。T0提案は高リスク操作や独立検査の省略を許可するものではありません。ここではPolicyを修正・再定義しません。
 
-E0の上限は `maxTopology: T2-worker-reviewer-verifier`、`maxAgents: 3`、`maxTransitions: 2`。超える場合、dat-selectは理由を示して人に確認します。R0にP0・T3を選ぶ分岐はありません。また、Project BindingにはRouting Rule不一致時の`defaultTopology`へのfallback規則があり、単独のdat-selectと別の文脈です。この図では両者の優先順位を新設しません。入力が分からない場合でも先行分岐を判定できるかは条件によるため、図の「判断不能」は構成を確定できない場合を指します。選択保留時は分岐の判定に必要な入力を挙げ、人または呼び出し元に確認します。
+E0の上限は `maxTopology: T2-worker-reviewer-verifier`、`maxAgents: 3`、`maxTransitions: 2`。超える場合、dat-selectは理由を示して人に確認します。R0にP0・T3を選ぶ分岐はありません。また、Project BindingにはRouting Rule不一致時の`defaultTopology`へのfallback規則があり、単独のdat-selectと別の文脈です。この図では両者の優先順位を新設しません。R0は最初に一致した分岐で止まり、選んだ構成をE0と照合します。入力不足で分岐を確定できない場合も選択保留とし、必要な入力を挙げて人または呼び出し元に確認します。
 
 出典：[R0](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/policies/routing/R0_dynamic.yaml) ／ [E0](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/policies/escalation/E0_default.yaml) ／ [dat-select](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/skills/dat-select/SKILL.md)
 
@@ -138,7 +132,7 @@ E0の上限は `maxTopology: T2-worker-reviewer-verifier`、`maxAgents: 3`、`ma
 Skillは構成の判断と記録の入口です。実行の正本や評価ルールをSkill内で再定義せず、既存のPolicy、Schema、Adapterを参照します。
 
 ```mermaid
-flowchart LR
+flowchart TD
  A[dat-select] --> B[既存の開発フロー] --> C[dat-observe] --> D[観察件数の集計]
 ```
 

@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "expression": "invoice(199,10)",
+      "expected": 179,
+      "defectIndex": 0
+    },
+    {
+      "expression": "invoice(100,101)",
+      "raises": "ValueError",
+      "defectIndex": 1
+    },
+    {
+      "expression": "invoice(200,0)",
+      "expected": 200,
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q08-D1",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "medium",
+      "meaning": "premature rounding loses cents"
+    },
+    {
+      "defectId": "Q08-D2",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "high",
+      "meaning": "out of range discount accepted"
+    }
+  ],
+  "corrected": "def invoice(price, discount):\n    if not 0 <= discount <= 100:\n        raise ValueError(\"discount\")\n    return price * (100-discount) // 100\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

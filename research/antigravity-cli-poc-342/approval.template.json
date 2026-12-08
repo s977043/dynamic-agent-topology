@@ -1,0 +1,18 @@
+{
+  "issue": 342,
+  "scope": "live-preflight",
+  "approver": {"role": "Operator", "githubLogin": null},
+  "approvedAt": null,
+  "expiresAt": null,
+  "terms": {"reviewed": null, "url": "https://antigravity.google/terms/", "reviewedAt": null, "account": null, "modelTerms": null},
+  "quota": {"plan": null, "method": null, "observedRemaining": null, "checkedAt": null},
+  "credits": {"account": null, "useG1Credits": null, "fallbackDisabledEvidence": null, "otherBillingPaths": null, "additionalBillingExpected": null},
+  "runtime": {"binarySha256": null, "version": null},
+  "run": {"model": null, "effort": null, "retry": 0},
+  "ledger": {"experimentId": null, "cap": null, "tokenCap": null, "path": null},
+  "inputs": {"t1-boundary": {"promptHash": null, "fixtureHash": null, "oracleHash": null}},
+  "preflightPlan": [
+    {"id": "P1", "taskId": "t1-boundary", "mode": "accept-edits", "timeoutSeconds": null, "purpose": null, "expectedStop": false, "expectedStopReasons": []}
+  ],
+  "isolation": {"workspace": null, "credentials": null, "readOutsideControl": null, "outsideWriteControl": null, "network": null, "extensions": null, "scoringEnvironment": null}
+}

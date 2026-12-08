@@ -1,6 +1,8 @@
 # さくらのAI Engine レビュー比較：RR fixture 棚卸し
 
-Status: 候補調査 / G1 未完了 / live NO-GO。対象: [Issue #339](https://github.com/s977043/dynamic-agent-topology/issues/339)。DAT本体や正式Experimentの契約ではない。
+Status: 履歴記録 / live NO-GO。対象: [Issue #339](https://github.com/s977043/dynamic-agent-topology/issues/339)。DAT本体や正式Experimentの契約ではない。
+
+**本書は2026-12-01、[#341](https://github.com/s977043/dynamic-agent-topology/pull/341) より前の時点の記録である。** 現状の正は `research/sakura-review-pilot/`（[README.md](../../research/sakura-review-pilot/README.md) と [rr-inventory.json](../../research/sakura-review-pilot/rr-inventory.json)）。下表の「扱い・保留理由」も当時の判断である。
 
 対象: River Review commit `ed0c547c77dbe027b8ccc0f2b3dcf4d392f7eec6`。一覧は `tests/fixtures/review-eval/cases.json`。各diffを当該commitから取得しSHA-256を計算した。分類は元fixtureの期待値であり、欠陥の正解や無欠陥の証明ではない。
 
@@ -30,14 +32,13 @@ Status: 候補調査 / G1 未完了 / live NO-GO。対象: [Issue #339](https://
 - 既存テストはfindingの形式、件数、特定文言等を検査する。真の欠陥・重要度・未知の妥当な指摘の正解として流用しない。
 - 差分にキー形式を模した文字列を含むケースがある。実行入力への採用前に、値が架空であることと公開可能性を個別に確認する。秘密検知の回避や実値の持ち込みはしない。
 - RR固定版のLICENSEはMIT。転載・改変時は著作権表示と許諾文を保持し、個々の素材の由来も確認する。現時点でdiff本文はコピーしていない。
-- 既存ケースの採用、train/test割付、oracle、難易度、重大度はいずれも未決定。公開fixtureの学習混入可能性がある。
+- 本書の時点では、既存ケースの採用、train/test割付、oracle、難易度、重大度はいずれも未決定だった。公開fixtureの学習混入可能性がある。
 
-## G1の残件
+## #341 merge後の状況（2026-12-09追記）
 
-1. 各候補の元コード・仕様・実行可能な再現テストを確認し、モデルに見せる情報と評価者専用oracleを分ける。
-2. 由来と意味の近いケースをtrain/testで分離し、必要に応じ公開可能な合成ケースを作成する。暫定の3 train・12 testは実現可能性の確認後に確定する。
-3. 実在する欠陥を再現し、cleanは対象仕様の正常動作を検証する。未知の問題は別途裁定する。
-4. oracleとpromptを独立レビューし、hashを固定する。Offline QA、予算・残量確認およびG3承認なしにAPIを呼ばない。
+- RRの17行は `rr-inventory.json` で全行 `excluded-from-this-candidate`。代わりに合成15件（Train Q13–Q15、Test Q01–Q12）とoracleを `research/sakura-review-pilot/` に置いた。難易度は作成者の暫定判断。
+- 同READMEの残Gateでは、G1は限定的feasibility/役割指示pilotとしてのケース採択を別セッションで確認済み。実務代表性・難易度・効果は未実証。
+- liveはNO-GOのまま。Issue #339の[最新コメント（2026-12-01）](https://github.com/s977043/dynamic-agent-topology/issues/339#issuecomment-7297090009)時点で、無償枠残量と請求影響は事業者の回答待ち。G3承認なしにAPIを呼ばない。残るGateは同READMEを参照。
 
 ## 再現方法
 

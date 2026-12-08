@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import sys
 
+from jsonschema import Draft202012Validator
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,13 +21,15 @@ OTHER = "__OTHER_KNOWN_VALUE__"
 def load_rules(path):
     with path.open(encoding="utf-8") as stream:
         data = yaml.safe_load(stream)
-    if not isinstance(data, dict) or not isinstance(data.get("rules"), list) or not data["rules"]:
-        raise ValueError("routing policy must contain a nonempty rules list")
+    with (ROOT / "schemas/routing-policy.schema.json").open(encoding="utf-8") as stream:
+        validator = Draft202012Validator(json.load(stream))
+    errors = sorted(validator.iter_errors(data), key=lambda e: list(map(str, e.absolute_path)))
+    if errors:
+        location = "/".join(map(str, errors[0].absolute_path)) or "<root>"
+        raise ValueError(f"schema violation at {location}: {errors[0].message}")
     rules = data["rules"]
     for i, rule in enumerate(rules):
-        if not isinstance(rule, dict) or not isinstance(rule.get("when"), dict) or not rule["when"]:
-            raise ValueError(f"rule {i}: 'when' must be a nonempty object")
-        if not isinstance(rule.get("topology"), str) or not rule["topology"]:
+        if not rule["topology"]:
             raise ValueError(f"rule {i}: 'topology' must be a nonempty string")
         for field, value in rule["when"].items():
             if not isinstance(field, str) or not isinstance(value, str) or value == OTHER:
@@ -86,10 +89,12 @@ def main(argv=None):
     parser.add_argument("--policy", type=Path, default=ROOT / "policies/routing/R0_dynamic.yaml")
     args = parser.parse_args(argv)
     try:
-        result = audit(load_rules(args.policy))
-    except (OSError, ValueError, yaml.YAMLError) as exc:
-        print(f"routing audit unavailable: {exc}", file=sys.stderr)
+        rules = load_rules(args.policy)
+    # PyYAML can also raise RecursionError, KeyError, etc. on malformed input.
+    except Exception as exc:
+        print(f"routing audit unavailable: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
+    result = audit(rules)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     # A violation of an unadopted *candidate* is not a failing product gate.
     return 0

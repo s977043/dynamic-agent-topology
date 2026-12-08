@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "expression": "quantity(True)",
+      "raises": "ValueError",
+      "defectIndex": 0
+    },
+    {
+      "expression": "quantity(2)",
+      "expected": 2,
+      "defectIndex": null
+    },
+    {
+      "expression": "quantity(0)",
+      "raises": "ValueError",
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q06-D1",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "medium",
+      "meaning": "bool accepted as quantity"
+    }
+  ],
+  "corrected": "def quantity(value):\n    if type(value) is not int or value < 1:\n        raise ValueError(\"quantity\")\n    return value\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

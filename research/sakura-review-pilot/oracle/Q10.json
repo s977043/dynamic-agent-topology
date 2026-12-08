@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "expression": "enter(\"u\",\"viewer\",{\"u\"})",
+      "expected": true,
+      "defectIndex": null
+    },
+    {
+      "expression": "enter(\"u\",\"admin\",set())",
+      "expected": true,
+      "defectIndex": null
+    },
+    {
+      "expression": "enter(\"u\",\"viewer\",set())",
+      "expected": false,
+      "defectIndex": null
+    }
+  ],
+  "defects": [],
+  "corrected": "def enter(user,role,members):\n    return role == \"admin\" or user in members\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

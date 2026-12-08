@@ -6,9 +6,29 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 
 ## Unreleased
 
+## 0.8.0 — 2026-12-09
+
+Content candidate: `f17a9e0642ee215e152047098c5a62fbaff17778`.
+
+Previous boundary: tag `v0.7.0` (`ffee0579779d3aaca0cb4aa03b2876d985945ba5`).
+
 ### Breaking
 
-- `scripts/run_observation.py save` now refuses a record with `endedAt: unknown` (exit 1, nothing stored) unless `--allow-unknown-ended` is given, so input that was accepted before is rejected (#349, #350). It also prints a warning when `taskDifficulty` is absent; the exit code is unchanged in that case. Migration: record the end time (the save time when there is no better one), or pass `--allow-unknown-ended` only when the end time cannot be determined, such as when importing past records. The schema and the validator are unchanged.
+- `scripts/run_observation.py save` now refuses a record with `endedAt: unknown` (exit 1, nothing stored) unless `--allow-unknown-ended` is given, so input that was accepted before is rejected (#349, #350). It also prints a warning to stdout when `taskDifficulty` is absent; the exit code is unchanged in that case. Migration: record the end time (the save time when there is no better one), or pass `--allow-unknown-ended` only when the end time cannot be determined, such as when importing past records. The schema and the validator are unchanged.
+- `scripts/run_observation.py sum` now prints a `record coverage` section after the `rework by source` section, just before the closing notice: a heading line and a `denominator: N valid records (invalid: M not counted); ...` line, always printed, and, when there are valid records, three tables: waves per project with their share of the valid records, the share of records with `endedAt: unknown` and with `taskDifficulty` absent or `unknown`, and waves per `apiVersion` (#349). It makes the bias of the recorded waves visible to readers of the totals; the counts remain observations, not evidence that a topology is better. The existing tables and lines are unchanged in content and order, and the exit code is unchanged. It is treated as breaking because `docs/RELEASE_READINESS.md` includes CLI output in the public contract, and a caller that takes everything after `rework by source` up to the closing notice as that section, or checks the number of tables or lines, can break. Migration: read the tables by their header lines, and ignore the new section or update the reader to it. How to read it: `docs/OBSERVATION_MEASUREMENT.md` §8.
+- `dat-select` now decides `startedAt` and `taskDifficulty` before applying the routing policy, and after giving the topology (including "選択保留") writes them with the topology to a hand-off file outside the working repository (for example `~/.dat/pending/<project>-<wave>.yaml`), adding one output line `引き継ぎ: <path>`. `dat-observe` uses that file only when it is the one named for the current wave, and does not overwrite the values from the outcome (#349, #352). The existing output lines and the routing decision are unchanged. It is treated as breaking (Human decision on 2026-12-09) because the v0.7.0 `skills/dat-select/SKILL.md` stated that it does not rewrite files, `skills/` is part of the public contract in `docs/RELEASE_READINESS.md`, and a caller that relied on `dat-select` writing no files, or on the exact number of output lines, can break. Migration: where the hand-off file cannot be written, `dat-select` adds `startedAt` and `taskDifficulty` to its output instead and the caller keeps them for `dat-observe`; a caller that checks the number of output lines should allow the `引き継ぎ: <path>` line.
+
+### Changed
+
+- The plugin version in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` is now `0.5.0` because `skills/dat-select` and `skills/dat-observe` changed (Human decision on 2026-12-09).
+- `docs/ARCHITECTURE_GUIDE.ja.md` adds an illustrated Japanese guide to the architecture, linked from `docs/README.md`, `README.md`, and `README_en.md`; it is non-normative and does not redefine the canonical specification (#353).
+- `docs/SUBAGENT_FOLDING_DESIGN.md` and the Codex / Claude Code adapter docs separate the read-only runtime preflight from the bounded feasibility run that needs Operator approval, and add a read-only Operator handoff; the real model remains NOT_TESTED (#330).
+- `research/antigravity-cli-poc-342/` adds an offline candidate PoC for launching the Antigravity CLI from an external harness, with a plan, G3 readiness checklist, approval record format, and offline tests; no real model was launched and live execution stays NO-GO (#344, #345, #346).
+- Claude Fable 5.2 is recorded as an orchestration research candidate in `knowledge/research/claude-code-orchestration-vs-single-2026-10.md` with three sources in `knowledge/sources.yaml`; it is not an adopted contract (#331).
+
+### Experiment status
+
+- No EXP-001 frozen input or evaluation semantic changed. The `record coverage` section shows the bias of recorded waves; no T0/T1 or topology comparison result is claimed in this release.
 
 ## 0.7.0 — 2026-11-13
 

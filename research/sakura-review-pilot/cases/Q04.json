@@ -1,0 +1,7 @@
+{
+  "specification": "Delivery failure. Return sender result on success and propagate sender exceptions unchanged.",
+  "files": {
+    "src/module.py": "def deliver(sender):\n    try:\n        return sender()\n    except ValueError:\n        return None\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,5 @@\n def deliver(sender):\n-    return sender()\n+    try:\n+        return sender()\n+    except ValueError:\n+        return None\n"
+}

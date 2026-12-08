@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "expression": "labels([\"b\",\"a\"])",
+      "expected": [
+        "a",
+        "b"
+      ],
+      "defectIndex": 0
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q13-D1",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "medium",
+      "meaning": "descending instead of ascending"
+    }
+  ],
+  "corrected": "def labels(values):\n    return sorted(values)\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

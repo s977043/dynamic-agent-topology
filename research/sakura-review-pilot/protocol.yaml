@@ -1,0 +1,62 @@
+status: PROPOSED_OFFLINE_ONLY
+issue: https://github.com/s977043/dynamic-agent-topology/issues/339
+baseMain: ed4b1082a290005c7c0b010ddb709def77521e64
+formalExperiment: false
+hypotheses:
+  H1: C improves known-defect recall over A without worsening serious recall, precision or clean false-positive rate.
+  H2: C improves recall or reduces false positives versus B without worsening other primary metrics.
+intervention: Only the second-stage role instruction differs between B and C.
+modelCandidate:
+  model: gpt-oss-120b
+  endpoint: https://api.ai.sakura.ad.jp/v1/chat/completions
+  temperature: 0
+  reasoning_effort: medium
+  max_tokens: 4096
+  stream: false
+  tools: absent
+  seed: absent
+  response_format: absent_pending_preflight
+sources:
+  checkedOn: '2026-12-01 JST'
+  urls:
+    - https://manual.sakura.ad.jp/cloud/ai-engine/chat-models.html
+    - https://manual.sakura.ad.jp/cloud/ai-engine/02-howto.html
+  interpretation: Parameters are candidates; JSON, returned model, usage and finish reason need authorized preflight.
+splits:
+  train: {cases: 3, repeats: 2}
+  test: {cases: 12, repeats: 3, defective: 8, targetClean: 4}
+  regression: unassigned_not_executed
+matrix: Shuffle case order with saved local seed, repeat-major with Test case rotation each repeat, alternate B/C globally; no API seed.
+parsing: Strict JSON only, no repairs; exact keys; new-side existing lines. Deletion-only findings unsupported in these cases.
+retries: No automatic retry in this offline candidate. Every simulated send is reserved durably first. Timeout/in-flight is unknown and blocks resume.
+budgetCandidates: {preflight: 6, train: 18, test: 108, normalTotal: 132, cumulativeHardCap: 200, approved: false}
+metrics:
+  primary: [serious_known_recall, known_recall, known_precision, clean_false_positive_rate]
+  views: [successful_response_only, all_planned_operational, all_three_complete_paired, case_level]
+  secondary: [duplicates, unknown_pending, additional_valid, format_failure, api_failure, missing, tokens, logical_path_wall_seconds]
+decision:
+  status: INCONCLUSIVE_until_G5_criteria_freeze_and_G7_blind_adjudication
+  proposedCvsARecallGain: 0.10
+  proposedCvsB: case-level recall improvement or FP reduction, no other primary degradation
+  burdenRule:
+    status: PROPOSED_not_approved_until_G5
+    costUnit: Per-case mean of the three logical-path measurements, then median of matched case ratios.
+    maxCvsATokenRatio: 2.5
+    maxCvsAWallRatio: 2.5
+    maxCvsBTokenRatio: 1.25
+    maxCvsBWallRatio: 1.25
+    missingOrZeroDenominator: INCONCLUSIVE
+    requirement: All 36 paired blocks, complete usage/wall measurements, no unresolved findings; no quality-only adoption.
+  qualityDecisionDetails:
+    allKnownRecall: Mean within each defective case across repeats, then mean across the eight defective cases.
+    cVsA: Gain at least 0.10 in case-mean recall; serious micro recall, known micro precision and clean false-positive rate must not worsen.
+    cVsB: Positive case-mean recall difference or reduced mean FP per case; no other primary metric (including known recall when the FP reduction branch is used) worsens.
+    missingOrNA: INCONCLUSIVE when any required comparison cannot be established.
+    authority: Blinded adjudication and independent result review; no automatic verdict or DAT default change.
+  autoAdoption: false
+limitations:
+  - Same-model role instructions; not independent models or pure topology effect.
+  - Synthetic small Python snippets, deliberately explicit requirements; not representative production review difficulty.
+  - Public sources and generated fixtures may overlap model training; contamination cannot be excluded.
+  - Test clean counterparts share domains within Test; report case sensitivity, not independent generalization.
+  - No performance, safety or provider compatibility has been demonstrated by fake outputs.

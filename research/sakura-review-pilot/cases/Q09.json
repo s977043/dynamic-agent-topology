@@ -1,0 +1,7 @@
+{
+  "specification": "Pagination slice. start and count are nonnegative ints. Return up to count elements from start, including when start exceeds length.",
+  "files": {
+    "src/module.py": "def page(items,start,count):\n    stop = start + count\n    return items[start:stop]\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,3 @@\n def page(items,start,count):\n-    return items[start:][:count]\n+    stop = start + count\n+    return items[start:stop]\n"
+}

@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {
+      "expression": "response(lambda: (_ for _ in ()).throw(ValueError(\"PRIVATE_EXAMPLE\")))",
+      "expected": {
+        "error": "failed"
+      },
+      "defectIndex": 0
+    },
+    {
+      "expression": "response(lambda: 7)",
+      "expected": 7,
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q03-D1",
+      "file": "src/module.py",
+      "lines": [
+        5,
+        5
+      ],
+      "severity": "high",
+      "meaning": "private exception text returned"
+    }
+  ],
+  "corrected": "def response(operation):\n    try:\n        return operation()\n    except Exception:\n        return {\"error\": \"failed\"}\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

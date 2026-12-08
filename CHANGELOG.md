@@ -6,6 +6,12 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 
 ## Unreleased
 
+## 0.8.0
+
+Content candidate: `f17a9e0642ee215e152047098c5a62fbaff17778`.
+
+Previous boundary: tag `v0.7.0` (`ffee0579779d3aaca0cb4aa03b2876d985945ba5`).
+
 ### Breaking
 
 - `scripts/run_observation.py save` now refuses a record with `endedAt: unknown` (exit 1, nothing stored) unless `--allow-unknown-ended` is given, so input that was accepted before is rejected (#349, #350). It also prints a warning when `taskDifficulty` is absent; the exit code is unchanged in that case. Migration: record the end time (the save time when there is no better one), or pass `--allow-unknown-ended` only when the end time cannot be determined, such as when importing past records. The schema and the validator are unchanged.
@@ -14,6 +20,10 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 ### Changed
 
 - `dat-select` now decides `startedAt` and `taskDifficulty` before applying the routing policy, and after giving the topology (including "選択保留") writes them with the topology to a hand-off file outside the working repository (for example `~/.dat/pending/<project>-<wave>.yaml`), adding one output line `引き継ぎ: <path>`. Before this change it wrote no files. `dat-observe` uses that file only when it is the one named for the current wave, and does not overwrite the values from the outcome (#349, #352). Compatibility: the existing output lines and the routing decision are unchanged and nothing is written inside the repository, so this is treated as non-breaking; a caller that relied on `dat-select` writing no files at all, or on the exact number of output lines, is affected. If this cannot be settled at release time, a human decides (`docs/RELEASE_READINESS.md`).
+
+### Experiment status
+
+- No EXP-001 frozen input or evaluation semantic changed. The `record coverage` section shows the bias of recorded waves; no T0/T1 or topology comparison result is claimed in this release.
 
 ## 0.7.0 — 2026-11-13
 

@@ -6,7 +6,7 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 
 ## Unreleased
 
-## 0.8.0
+## 0.8.0 — 2026-12-09
 
 Content candidate: `f17a9e0642ee215e152047098c5a62fbaff17778`.
 

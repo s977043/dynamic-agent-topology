@@ -1,0 +1,7 @@
+{
+  "specification": "Async sequence. Await each task sequentially, preserve order, return results and propagate any error.",
+  "files": {
+    "src/module.py": "async def sequence(tasks):\n    return [await task for task in tasks]\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,5 +1,2 @@\n async def sequence(tasks):\n-    values=[]\n-    for task in tasks:\n-        values.append(await task)\n-    return values\n+    return [await task for task in tasks]\n"
+}

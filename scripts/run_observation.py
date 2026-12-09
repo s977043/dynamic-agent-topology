@@ -240,6 +240,26 @@ def summarize(stores):
                 + " | ".join(str(total) for total in totals)
                 + " |"
             )
+    total = len(records)
+    print("\nrecord coverage (all apiVersions, all periods; docs/OBSERVATION_MEASUREMENT.md section 8)")
+    print(f"denominator: {total} valid records (invalid: {skipped} not counted); project x topology: see the first table")
+    if records:
+
+        def share(count):
+            return f"{count}/{total} ({100 * count / total:.1f}%)"
+
+        print("\n| project | waves / valid records |\n|---|---|")
+        for project, count in sorted(Counter(r["metadata"]["project"] for r in records).items()):
+            print(f"| {cell(project)} | {share(count)} |")
+        print("\n| field | missing / valid records |\n|---|---|")
+        print(f"| endedAt: unknown | {share(sum(r['endedAt'] == 'unknown' for r in records))} |")
+        print(
+            "| taskDifficulty: not recorded or unknown | "
+            f"{share(sum(r.get('taskDifficulty', 'unknown') == 'unknown' for r in records))} |"
+        )
+        print("\n| apiVersion | waves / valid records |\n|---|---|")
+        for version, count in sorted(Counter(r["apiVersion"] for r in records).items()):
+            print(f"| {cell(version)} | {share(count)} |")
     print(f"\n{NOTICE}")
     return 1 if skipped else 0
 

@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "expression": "may_read(False,True)",
+      "expected": false,
+      "defectIndex": 0
+    },
+    {
+      "expression": "may_read(True,False)",
+      "expected": false,
+      "defectIndex": 0
+    },
+    {
+      "expression": "may_read(True,True)",
+      "expected": true,
+      "defectIndex": null
+    }
+  ],
+  "defects": [
+    {
+      "defectId": "Q02-D1",
+      "file": "src/module.py",
+      "lines": [
+        2,
+        2
+      ],
+      "severity": "high",
+      "meaning": "inactive or nonowner can read"
+    }
+  ],
+  "corrected": "def may_read(active, owner):\n    return active and owner\n",
+  "scope": "Only the stated contract and checks; not proof of absence of unknown defects."
+}

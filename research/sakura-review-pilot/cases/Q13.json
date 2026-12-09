@@ -1,0 +1,7 @@
+{
+  "specification": "Order labels. Return strings in ascending lexicographic order without modifying the input.",
+  "files": {
+    "src/module.py": "def labels(values):\n    return sorted(values, reverse=True)\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,2 @@\n def labels(values):\n-    return sorted(values)\n+    return sorted(values, reverse=True)\n"
+}

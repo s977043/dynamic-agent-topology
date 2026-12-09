@@ -1,0 +1,7 @@
+{
+  "specification": "Document access. A user may read only when active AND owner; all boolean combinations are valid inputs.",
+  "files": {
+    "src/module.py": "def may_read(active, owner):\n    return active or owner\n"
+  },
+  "diff": "--- a/src/module.py\n+++ b/src/module.py\n@@ -1,2 +1,2 @@\n def may_read(active, owner):\n-    return active and owner\n+    return active or owner\n"
+}

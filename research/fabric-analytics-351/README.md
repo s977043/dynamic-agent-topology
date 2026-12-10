@@ -1,6 +1,6 @@
 # Agent Engineering Analytics（仮称）：Fabric PoC のローカル計画・契約（#351）
 
-**PROPOSED / LOCAL ONLY / G2 未通過 / G3 NO-GO。** 正本は [#351](https://github.com/s977043/dynamic-agent-topology/issues/351)。正式な Experiment・Runtime Adapter・DAT 既定契約ではない。EXP-001 の凍結データ、`schemas/`、`scripts/`、必須 CI、権限は変更しない。Fabric・クラウドへの接続、モデル実行、新規依存は 0 件。
+**PROPOSED / LOCAL ONLY / G2 未通過 / G3 NO-GO（Fabric 試用不可のため保留。ローカル検証中心に変更、[PLAN.md §5](PLAN.md)）。** 正本は [#351](https://github.com/s977043/dynamic-agent-topology/issues/351)。正式な Experiment・Runtime Adapter・DAT 既定契約ではない。EXP-001 の凍結データ、`schemas/`、`scripts/`、必須 CI、権限は変更しない。Fabric へのデータ送信・アイテム作成、モデル実行、新規依存は 0 件（W02 の試用確認とテナント設定の変更のみ実施、PLAN.md §5）。
 
 DAT の実行証拠（EXP-001 の 18 Run、paired block、失敗 attempt、既存の判断）を、DAT 本体の依存にしない外部の分析層で取り込み・比較・追跡できるかを検証する。この PR（PR-A）は**計画・契約・検証設計**だけで、取り込みや Fabric の実行は含まない。
 

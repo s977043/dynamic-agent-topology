@@ -171,7 +171,7 @@ preflight・Train・Testの全予約を同一SQLiteのattemptsへcommitしてか
 ## 未達の判断
 
 - G1: 局所再現性と、限定的feasibility/役割指示pilot用に合成15件を使えることは別セッションで確認済み。難易度/代表性/効果は未実証で、実務レビュー能力の一般化に使わない。
-- G2: 新接続/Gate差分のOffline QAと新headの独立レビュー/CIが必要。
+- G2: 接続/Gate準備（#341）のOffline QA・別セッションの独立レビュー・CIは完了し、merge済み。実API・実測は未実施。今後の接続/Gate差分は新たに独立レビューとOffline QAが必要。
 - G3: 最新の残量・費用、本人Operator/端末/保存先/範囲/期限の承認が必要。表示制約で判断不能ならNO-GO。
 - G5: 実preflight/Trainは未実施。protocol.yamlの提案採否・負担基準の承認、実測設定の凍結、Test別承認が必要。
 

@@ -105,7 +105,7 @@ SNS図のブログ公開例は説明用であり、この試験で実際に投�
 | G5 Adoption decision | keep / fold / expand / revert / inconclusive | Task class、sample、欠測、E2E品質、追加Cost、危険操作の証拠に基づく独立Judgment | 追加のAgent数や成功ログだけでは採用しない |
 
 **重要**: G0を完了してもG1〜G5の実行許可にはならない。実モデルの起動・予算承認はOperatorが別途判断する。
-EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。AAT・River Review・PlanGateも本PRでは編集しない。
+EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。AAT・River Review・PlanGateも本資料では編集しない。
 
 ## 6. 比較条件と指標（既存契約を再利用）
 
@@ -139,9 +139,9 @@ EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。A
 
 **マージゲート**: [AGENTS.md](../../AGENTS.md) と [AGENT_HARNESS](../../docs/AGENT_HARNESS.md) の
 HOTL規約に従う。本資料は条件を追加しない。
-独立レビューの代替として本表を使わない。未達ならPRはHOLD、モデル実験も開始しない。
+独立レビューの代替として本表を使わない。未達なら変更はHOLD、モデル実験も開始しない。
 
-## 8. 後続の着手順（本PRの範囲外）
+## 8. 後続の着手順（本資料の範囲外）
 
 1. #93のIssueでこの研究候補を管理し、#248のoracle範囲と重複しない最小Offline負側ケースを定義。
 2. C0/C1/C2/C5の入力と期待判定を固定した、実モデル非依存の小さなテストPRを別途作成。

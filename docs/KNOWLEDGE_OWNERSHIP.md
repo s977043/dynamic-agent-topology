@@ -21,7 +21,7 @@ DATの利用者・共同開発者・研究者が判断と検証を追跡でき�
 
 - 現在の実装事実はコード・設定で確認し、機械契約は `schemas/`、`topologies/`、`roles/`、`policies/`、`experiments/` の各Artifactの所管する正本に従います。期待する振る舞い・事前登録された条件を、現行実装に合わせて独断で書き換えません。検証可能な制約は可能な範囲でschema・型・テスト等に表現します。
 - 実行証跡と評価・採否を区別します。Trace、Run、失敗記録は対象commit・環境・条件・由来を伴うEvidenceであり、現在の状態、Run ACCEPT、実行許可、一般化された結論の代替ではありません。
-- 重要な設計判断は、コードから復元できない背景・制約・代替案・トレードオフ・判断根拠を既存のdocs、knowledge、Issue/PRに残します。現行判断と過去の判断は後継記録への参照等で区別し、研究・意思決定の履歴を一律に削除しません。外部知見は既存のSource Claim / Research Candidate / Adopted Principleの区別を維持します。
+- 重要な設計判断は、コードから復元できない背景・制約・代替案・トレードオフ・判断根拠を既存のdocs、knowledge、Issue/PRに残します。現行判断と過去の判断は後継記録への参照等で区別し、研究・意思決定の履歴を一律に削除しません。外部知見は [knowledge/README.md](../knowledge/README.md) の Source Claim / Hypothesis・Candidate / Adopt・Reject・Defer の区別を維持します。
 - Agentはタスクに必要な正本と関連する判断記録を選択的に参照します。食い違いを検出した場合は明示し、既存の責任者・手続きに従います。秘密情報、未加工Traceなど公開に適さない情報は上記の非公開保管の扱いを維持します。
 
 これは知識の配置・参照の指針です。Feature Freeze、実験条件、評価意味論、Run acceptance、権限、独立レビュー、公開境界を変更するものではありません。

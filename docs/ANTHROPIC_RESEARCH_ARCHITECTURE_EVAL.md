@@ -1,6 +1,6 @@
 # Anthropic Research型Multi-AgentとSubagent foldingの比較評価計画
 
-> **状態（2026-11-23）: RESEARCH ONLY / NOT TESTED / NOT ADOPTED**
+> **状態（2026-11-23。§7 は 2026-12-09 に追記）: RESEARCH ONLY / NOT TESTED / NOT ADOPTED**
 >
 > この文書は実験候補の設計メモであり、実モデル実行・追加課金・Runtime設定変更・新Topology採用・PRマージの承認ではない。
 > Ownerは研究対象に応じて [#93](https://github.com/s977043/dynamic-agent-topology/issues/93)（並列実行と委譲）と

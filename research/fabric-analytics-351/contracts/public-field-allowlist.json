@@ -1,6 +1,6 @@
 {
   "allowlistVersion": "0.2.0-draft",
-  "status": "DRAFT: G2 plan review pending. Not approved for any upload.",
+  "status": "DRAFT: G2 passed, G1 approval pending. Not approved for any upload.",
   "pinnedCommit": "d7586e399583fa822c7ba061731bc7715f0ef4b7",
   "policy": {
     "default": "deny",

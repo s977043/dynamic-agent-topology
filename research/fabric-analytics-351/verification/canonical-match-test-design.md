@@ -1,6 +1,6 @@
 # 正本一致テスト設計（float 許容誤差 rel_tol = abs_tol = 1e-9）
 
-**DRAFT（G2 計画レビュー待ち）。** 実行計画 v1.0 §5 の案（`rel_tol=1e-9, abs_tol=1e-9`、表示丸めと分離）を実装前に確定するための設計。試作は `scripts/aea_contract.py` の `values_match` / `diff_trees` と `tests/test_plan_contracts.py` の F・H。
+**G2 通過（2026-12-11）。** 実行計画 v1.0 §5 の案（`rel_tol=1e-9, abs_tol=1e-9`、表示丸めと分離）を実装前に確定するための設計。試作は `scripts/aea_contract.py` の `values_match` / `diff_trees` と `tests/test_plan_contracts.py` の F・H。
 
 ## 1. 正本と比較対象
 

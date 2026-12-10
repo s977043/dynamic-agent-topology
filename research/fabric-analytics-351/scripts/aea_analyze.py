@@ -78,6 +78,8 @@ def compare(runs, spec, exclusions, baseline="T0", candidate="T1"):
         blocks.setdefault((row["scenario"], row["block_id"]), []).append(row)
     if set(exclusions) - {block for _, block in blocks}:
         raise ValueError("excluded block is not in the input")
+    if any(sum(block == excluded for _, block in blocks) > 1 for excluded in exclusions):
+        raise ValueError("excluded block id is ambiguous across scenarios")
     paired, invalid, excluded = [], [], []
     for scenario, block in sorted(blocks):
         rows = blocks[scenario, block]
@@ -135,6 +137,14 @@ def scope_exclusions(seed, scope):
 
 def analyze(directory):
     (snapshot,), runs = read_table(directory, "snapshot"), read_table(directory, "run")
+    if any(r["snapshot_id"] != snapshot["snapshot_id"] for r in runs):
+        raise ValueError("run rows belong to another snapshot")
+    if any(r["run_kind"] != snapshot["run_kind"] for r in runs):
+        raise ValueError("run rows have another run_kind")
+    if len(runs) != snapshot["expected_run_count"]:
+        raise ValueError("run rows do not match expected_run_count")
+    if len({r["run_id"] for r in runs}) != len(runs):
+        raise ValueError("repeated run_id")
     out = {}
     for scope in (s["scope"] for s in snapshot["curated_seed"]["comparisonScopes"]):
         excluded = scope_exclusions(snapshot["curated_seed"], scope)

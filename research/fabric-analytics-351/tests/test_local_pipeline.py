@@ -116,6 +116,8 @@ rejected("V01 symlinked source is not read", with_tree(lambda rows: [(*r[:3], "1
 other = next(s for s in snapshot["sources"] if s["path"].endswith("/evaluation.yaml") and s["path"] != first)
 rejected("V01 one run replaced by a copy of another", with_tree(lambda rows: [(r[0], other["blob_sha"], *r[2:]) if r[0] == first else r for r in rows]), "DUPLICATE_RUN_ID")
 rejected("V01 unknown field", with_content(b"outcome:\n", b"outcome:\n  extra: 1\n"), "UNKNOWN_FIELD")
+rejected("V01 unknown field hidden by a duplicate key", with_content(b"outcome:\n", b"outcome:\n  unknown_field: 1\noutcome:\n"), "duplicate key")
+rejected("V01 unknown field hidden by a merge key", with_content(b"outcome:\n", b"outcome:\n  <<: {taskSuccess: false}\n"), "merge key")
 rejected("V01 value outside the allowlist", with_content(b"runtime: codex", b"runtime: other"), "PATTERN")
 rejected("V01 another commit", lambda: x.build_real(allow, seed_file, commit="f" * 40), "pinned commit")
 
@@ -159,6 +161,17 @@ links = {(p["comparison_scope"], p["decision_ref"], p["decision_scope_match"]) f
 check("V03 judgment is linked to the 18-run scope only",
       links == {("all_18", "EXP-001/DECISION#judgment", "basis"), ("excl_env_confounded_16", None, "sensitivity_only")}, links)
 
+# the same block id in two scenarios: both implementations refuse to exclude it
+real_items = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in raw.values()]
+shared_items, shared_rows = copy.deepcopy(real_items), copy.deepcopy(runs)
+for item in shared_items:
+    item["metadata"]["blockId"] = item["metadata"]["blockId"][-3:]
+for row in shared_rows:
+    row["block_id"] = row["block_id"][-3:]
+rejected("V02 canonical refuses an ambiguous exclusion", lambda: cpb.compare(shared_items, snapshot["experiment_spec"], "T0", "T1", {"r01": "x"}), "ambiguous")
+rejected("V02 ambiguous exclusion", lambda: a.compare(shared_rows, snapshot["experiment_spec"], {"r01": "x"}), "ambiguous")
+rejected("V02 exclusion of an absent block", lambda: a.compare(runs, snapshot["experiment_spec"], {"none": "x"}), "not in the input")
+
 # ---- V04 synthetic anomalies through the same transform, against the canonical output and expect.json
 validator = cpb.schema_validator(cpb.EVALUATION_SCHEMA)
 synthetic = PLAN / "fixtures" / "synthetic"
@@ -186,7 +199,9 @@ for case in cases:
     for run_id, states in expect["aea"].get("valueStates", {}).items():
         row = next(r for r in rows if r["run_id"] == run_id)
         for path, state in states.items():
-            if path in STATE_COLUMNS:
+            if path == "collaboration.humanInterventions":
+                check(f"V04 {case.name} {run_id} {path}", state == "observed" and row["human_interventions"] == 0, row)
+            else:
                 check(f"V04 {case.name} {run_id} {path}", row[STATE_COLUMNS[path]] == state, row)
     check(f"V04 {case.name}: no decision is attached", all(p["decision_ref"] is None for p in pairs.values()))
 
@@ -218,41 +233,113 @@ tampered["run"][0]["wall_clock_ms"] += 1
 rejected("V06 same id with other rows is not replaced", lambda: x.write_snapshot(tampered, out), "not replaced")
 check("V06 rejected write leaves no partial output", before == {p.name: p.read_bytes() for p in target.iterdir()} and not list(out.glob(".partial-*")))
 
-# ---- V07 every public metric back to commit, path and blob
+retry, real_serialize, calls = tmp / "retry", x.serialize, []
+
+
+def failing_serialize(rows):
+    calls.append(1)
+    if len(calls) == 3:
+        raise OSError("disk full")
+    return real_serialize(rows)
+
+
+x.serialize = failing_serialize
+try:
+    x.write_snapshot(tables, retry)
+    check("V06 interrupted write raises", False)
+except OSError:
+    check("V06 interrupted write leaves nothing behind", list(retry.iterdir()) == [], list(retry.iterdir()))
+finally:
+    x.serialize = real_serialize
+check("V06 the next attempt writes normally", x.write_snapshot(tables, retry) == "written" and len(list((retry / snapshot["snapshot_id"]).iterdir())) == 5)
+
+# ---- V07 every column of every row, against expectations built here from the source records and the canonical output (not by aea_extract)
 tree = {p: s for p, s, _n, _m in real_tree(snapshot["source_commit"]) + real_tree(snapshot["source_commit"], "docs")}
+RUNS, DECISION = "experiments/EXP-001-t0-vs-t1/runs/pilot-codex", "experiments/EXP-001-t0-vs-t1/DECISION.md"
+EVALUATION_COLUMNS = {
+    "run_id": "metadata.runId", "experiment": "metadata.experiment", "scenario": "metadata.scenario", "block_id": "metadata.blockId", "condition": "metadata.condition",
+    "runtime": "executionContext.runtime", "model": "executionContext.model", "effort": "executionContext.effort",
+    "task_success": "outcome.taskSuccess", "regression_detected": "outcome.regressionDetected", "acceptance_passed": "outcome.acceptanceCriteriaPassed", "acceptance_total": "outcome.acceptanceCriteriaTotal",
+    "topology_adherence": "collaboration.topologyAdherence", "boundary_violations": "collaboration.boundaryViolations", "handoff_failures": "collaboration.handoffFailures", "human_interventions": "collaboration.humanInterventions",
+    "required_gates": "evidence.requiredGates", "passed_gates": "evidence.passedGates", "evidence_completeness": "evidence.completeness", "verifier_false_accept": "evidence.verifierFalseAccept",
+    "agent_invocations": "efficiency.agentInvocations", "coordination_transitions": "efficiency.coordinationTransitions", "wall_clock_ms": "efficiency.wallClockMs",
+    "input_tokens": "efficiency.inputTokens", "output_tokens": "efficiency.outputTokens", "verdict": "verdict"}
+
+
+def source_text(path):
+    return x.read_blob(tree[path]).decode("utf-8")
+
+
+def expected_rows():
+    out = {"run": {}, "pair": {}, "attempt": {}, "decision": {}}
+    for run_id in raw:
+        path, meta_path = f"{RUNS}/{run_id}/evaluation.yaml", f"{RUNS}/{run_id}/run-meta.yaml"
+        leaves, meta = dict(c.flatten(yaml.safe_load(source_text(path)))), yaml.safe_load(source_text(meta_path))
+        # every real run records tokens and adherence; only T0 has no Verifier
+        out["run"][run_id] = {column: leaves[field] for column, field in EVALUATION_COLUMNS.items()} | {
+            "repetition": meta["spec"]["repetition"], "execution_order": meta["spec"]["executionOrder"],
+            "total_tokens": leaves["efficiency.inputTokens"] + leaves["efficiency.outputTokens"], "total_tokens_state": "observed", "topology_adherence_state": "observed",
+            "verifier_false_accept_state": "not_applicable" if run_id.endswith("T0") else "observed",
+            "source_path": path, "source_blob_sha": tree[path], "run_meta_blob_sha": tree[meta_path], "run_kind": "real"}
+    for scope, result in analysis.items():
+        for block in result["comparison"]["pairedBlocks"] + result["comparison"]["excludedBlocks"]:
+            is_paired, delta = "delta" in block, block.get("delta", {})
+            sides = {f"{side}_{column}": value for side, condition in (("baseline", "T0"), ("candidate", "T1")) for path in [f"{RUNS}/{block['blockId']}-{condition}/evaluation.yaml"]
+                     for column, value in (("run_id", f"{block['blockId']}-{condition}"), ("source_path", path), ("source_blob_sha", tree[path]))}
+            out["pair"][scope, block["blockId"]] = sides | {
+                "experiment": "EXP-001-t0-vs-t1", "scenario": block["scenario"], "block_id": block["blockId"], "comparison_scope": scope,
+                "structural_status": "paired" if is_paired else "excluded", "comparable": is_paired, "reject_reasons": [] if is_paired else ["EXCLUDED_BY_SCOPE"],
+                "exclusion_reason_code": None if is_paired else "environment_confounded", "exclusion_ref": None if is_paired else f"{DECISION}#開示事項（Limitations）#1, #2",
+                "evidence_gate_state": "all_gates_passed",
+                "decision_ref": "EXP-001/DECISION#judgment" if scope == "all_18" else None, "decision_scope_match": "basis" if scope == "all_18" else "sensitivity_only",
+                "delta_task_success": delta.get("taskSuccess"), "delta_regression_detected": delta.get("regressionDetected"), "delta_human_interventions": delta.get("humanInterventions"),
+                "delta_boundary_violations": delta.get("boundaryViolations"), "delta_total_tokens": delta.get("totalTokens"), "delta_wall_clock_ms": delta.get("wallClockMs"),
+                "total_tokens_ratio": block.get("totalTokensRatio"), "wall_clock_ms_ratio": block.get("wallClockMsRatio"), "null_reasons": block.get("nullReasons", [])}
+    text = source_text(DECISION)
+    (judgment,) = re.findall(r"^- \[x\] (.+)$", text.split("## Judgment")[1].split("\n## ")[0], re.M)
+    base = {"kind": "existing_record", "source_path": DECISION, "source_blob_sha": tree[DECISION]}
+    out["decision"]["EXP-001/DECISION#judgment"] = base | {
+        "decision_ref": "EXP-001/DECISION#judgment", "target": "T0 vs T1 (EXP-001 pilot, codex / gpt-6.1-sol / high, 3 scenarios)", "criterion": None,
+        "value": judgment, "scope": "all_18", "sensitivity_scopes": ["excl_env_confounded_16"], "source_anchor": "Judgment"}
+    table = text.split("### 判断基準との照合")[1].split("\n### ")[0]
+    for number, *values in re.findall(r"^\| ([1-4]) \|[^|]*\| (PASS|FAIL) \| (PASS|FAIL) \|", table, re.M):
+        for scope, value in zip(("all_18", "excl_env_confounded_16"), values):
+            ref = f"EXP-001/DECISION#criterion-{number}@{scope}"
+            out["decision"][ref] = base | {"decision_ref": ref, "target": None, "criterion": int(number), "value": value, "scope": scope, "sensitivity_scopes": [], "source_anchor": "判断基準との照合"}
+    # read from the three records by hand; `quote` must still be in the cited blob
+    for run_id, level, failure, counts, path, anchor, quote in [
+        ("EXP-001-train-normalize-name-r01-T0", "artifact_backed", "infrastructure_failure", None, "docs/EXP-001_RETRY_51_ATTEMPTS.md", "Original session paragraph", "remains one infrastructure failure"),
+        ("EXP-001-train-normalize-name-r01-T1", "artifact_backed", "infrastructure_failure", None, "docs/EXP-001_RETRY_T1_R01.md", "Classification", "## Classification"),
+        ("EXP-001-regression-safe-divide-r03-T0", "mention_only", "model_not_started", "UNDECIDED", DECISION, "開示事項（Limitations）#10", "### 開示事項（Limitations）"),
+    ]:
+        check(f"V07 attempt record cited for {run_id}", quote in source_text(path))
+        out["attempt"][f"ATT-{run_id}-01"] = {"attempt_id": f"ATT-{run_id}-01", "run_id": run_id, "record_level": level, "failure_class": failure, "excluded_from_complete_denominator": True,
+                                             "counts_as_attempt": counts, "source_path": path, "source_anchor": anchor, "source_blob_sha": tree[path]}
+    return out
+
+
+KEYS = {"run": lambda r: r["run_id"], "pair": lambda r: (r["comparison_scope"], r["block_id"]), "attempt": lambda r: r["attempt_id"], "decision": lambda r: r["decision_ref"]}
+expected = expected_rows()
 
 
 def untraceable(t):
-    """Rows whose path and blob are not in the source commit, or whose values do not come from that blob."""
-    bad, by_id, refs = [], {r["run_id"]: r for r in t["run"]}, {d["decision_ref"] for d in t["decision"]}
-    for r in t["run"]:
-        if tree.get(r["source_path"]) != r["source_blob_sha"]:
-            bad.append(r["run_id"])
-            continue
-        data = x.read_blob(r["source_blob_sha"])
-        value = yaml.safe_load(data.decode("utf-8"))
-        meta_path = r["source_path"].replace("evaluation.yaml", "run-meta.yaml")
-        meta = yaml.safe_load(x.read_blob(tree[meta_path]).decode("utf-8"))
-        again = x.run_row(value, meta, (r["source_path"], c.blob_sha(data), tree[meta_path]))
-        if any(r[k] != v for k, v in again.items()):
-            bad.append(r["run_id"])
-    for p in t["pair"]:
-        if any((p[f"{side}_source_path"], p[f"{side}_source_blob_sha"]) != (by_id[p[f"{side}_run_id"]]["source_path"], by_id[p[f"{side}_run_id"]]["source_blob_sha"]) for side in ("baseline", "candidate")):
-            bad.append(p["block_id"])
-        if p["decision_ref"] is not None and p["decision_ref"] not in refs:
-            bad.append(p["decision_ref"])
-    return bad + [row["source_path"] for row in t["attempt"] + t["decision"] if tree.get(row["source_path"]) != row["source_blob_sha"]]
+    bad = []
+    for name, key in KEYS.items():
+        rows = [(key(row), {k: v for k, v in row.items() if k != "snapshot_id"}) for row in t[name]]
+        if sorted(map(str, (k for k, _ in rows))) != sorted(map(str, expected[name])):
+            bad.append(f"{name}: row set")
+        bad += [f"{name} {k}: {d}" for k, row in rows if k in expected[name] for d in c.diff_trees(expected[name][k], row)]
+    return bad
 
 
-check("V07 no untraceable row", untraceable(tables) == [], untraceable(tables))
-for name, change in [
-    ("run blob", lambda t: t["run"][0].update(source_blob_sha="0" * 40)), ("run value", lambda t: t["run"][0].update(input_tokens=1)),
-    ("pair blob", lambda t: t["pair"][0].update(baseline_source_blob_sha="0" * 40)), ("decision blob", lambda t: t["decision"][0].update(source_blob_sha="0" * 40)),
-    ("dangling decision", lambda t: t["pair"][0].update(decision_ref="none")),
-]:
-    broken = copy.deepcopy(tables)
-    change(broken)
-    check(f"V07 detects {name}", untraceable(broken) != [], "not detected")
+check("V07 every column of every row matches its source record", untraceable(tables) == [], untraceable(tables))
+for name in KEYS:
+    missed = []
+    for column in tables[name][0].keys() - {"snapshot_id"}:
+        broken = copy.deepcopy(tables)
+        broken[name][0][column] = "WRONG"
+        missed += [] if untraceable(broken) else [column]
+    check(f"V07 detects a wrong value in any {name} column", not missed, missed)
 rejected("V07 content that does not match its blob SHA", lambda: x.build_real(allow, seed_file, read=lambda sha: x.read_blob(sha) + b"\n"), "does not match its blob SHA")
 
 # ---- V09 local part: only the exported files and aea_analyze.py, outside the repository, without git or environment
@@ -262,6 +349,18 @@ shutil.copy(PLAN / "scripts" / "aea_analyze.py", clean)
 result = subprocess.run([sys.executable, "-I", "-S", "-B", "aea_analyze.py", "data"], capture_output=True, text=True, cwd=clean, env={})
 check("V09 runs outside the repository", result.returncode == 0, result.stderr)
 check("V09 exported files reproduce V02", result.returncode == 0 and diff(json.loads(result.stdout)) == [], result.stdout[:200])
+
+for name, change, needle in [
+    ("rows of another snapshot", lambda rows: [r | {"snapshot_id": "snap-other"} for r in rows], "another snapshot"),
+    ("one row of another snapshot", lambda rows: [rows[0] | {"snapshot_id": "snap-other"}, *rows[1:]], "another snapshot"),
+    ("synthetic rows", lambda rows: [r | {"run_kind": "synthetic"} for r in rows], "run_kind"),
+    ("a missing row", lambda rows: rows[1:], "expected_run_count"), ("a repeated row", lambda rows: [*rows[1:], rows[1]], "repeated run_id"),
+]:
+    mixed = tmp / "mixed"
+    shutil.copytree(target, mixed)
+    (mixed / "run.jsonl").write_text(x.serialize(change(a.read_table(mixed, "run"))), encoding="utf-8")
+    rejected(f"V09 re-analysis refuses {name}", lambda: a.analyze(mixed), needle)
+    shutil.rmtree(mixed)
 
 # ---- CLI
 result = run(PLAN / "scripts" / "aea_extract.py", "--out", tmp / "cli", cwd=REPO)

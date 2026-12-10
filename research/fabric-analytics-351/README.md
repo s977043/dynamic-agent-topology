@@ -38,5 +38,5 @@ python -B research/fabric-analytics-351/scripts/aea_extract.py --out /path/outsi
 
 ## 言えること・言えないこと
 
-- 言えること: 許可リストと fixture が設計どおりに働くこと、既存の summarizer / compare の出力を独立実装が許容誤差内で再現できること（実データ 18 件・16 件と異常系 fixture 7 ケースで、両スクリプトの全キー。[記録](evidence/pr-b-local.md)）。
+- 言えること: 許可リストと fixture が設計どおりに働くこと、既存の summarizer / compare の出力を独立実装が許容誤差内で再現できること（実データ 18 件・16 件は両スクリプトの全キー、異常系 fixture 7 ケースは `compare_paired_blocks.py` の全キー。[記録](evidence/pr-b-local.md)）。
 - 言えないこと: 実測データの分析が Fabric で動くこと（確認したのは合成データ 8 行の保存・読み出しだけ）、分析層が新しい発見を生むこと、EXP-001 の結論の一般化。EXP-001 の結論そのものを新規発見とは主張しない。

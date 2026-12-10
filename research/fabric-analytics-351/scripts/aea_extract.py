@@ -26,6 +26,18 @@ SOURCE_REPO = "s977043/dynamic-agent-topology"
 TABLES = ("snapshot", "run", "attempt", "pair", "decision")
 
 
+class StrictLoader(yaml.SafeLoader):
+    """SafeLoader that refuses repeated and merge keys, which would hide a field from the allowlist check."""
+
+    def construct_mapping(self, node, deep=False):
+        keys = [key.value for key, _ in node.value]
+        if "<<" in keys:
+            raise ValueError(f"merge key at line {node.start_mark.line + 1}")
+        if len({str(key) for key in keys}) != len(keys):
+            raise ValueError(f"duplicate key in the mapping at line {node.start_mark.line + 1}")
+        return super().construct_mapping(node, deep)
+
+
 def read_blob(sha):
     return subprocess.run(["git", "-C", str(c.REPO_ROOT), "cat-file", "blob", sha], capture_output=True, check=True).stdout
 
@@ -129,7 +141,7 @@ def build_real(allowlist, seed_file, commit=c.PINNED_COMMIT, read=read_blob):
             data = read(sha)
             if c.blob_sha(data) != sha:
                 raise ValueError(f"{path}: content does not match its blob SHA")
-            record = allowed_record(source_id, yaml.safe_load(data.decode("utf-8")), allowlist)
+            record = allowed_record(source_id, yaml.load(data.decode("utf-8"), Loader=StrictLoader), allowlist)
             records.setdefault(source_id, {})[path] = (record, sha)
     blob = {s["path"]: s["blob_sha"] for s in sources}
 

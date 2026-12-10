@@ -32,5 +32,5 @@ PYTHONDONTWRITEBYTECODE=1 python research/fabric-analytics-351/tests/test_plan_c
 
 ## 言えること・言えないこと
 
-- 言えること: 許可リストと fixture が設計どおりに働くこと、既存の summarizer / compare の出力を独立実装が許容誤差内で再現できること（実データ 18 件・16 件）。
+- 言えること: 許可リストと fixture が設計どおりに働くこと、既存の summarizer / compare の出力を独立実装が許容誤差内で再現できること（実データ 18 件・16 件。summarize は全キー、compare は件数・token/時間の delta・比・平均比のみ照合済みで、`nullReasons` などは未照合。[V02](verification/V01-V11.md)）。
 - 言えないこと: Fabric で動くこと（未実施）、分析層が新しい発見を生むこと、EXP-001 の結論の一般化。EXP-001 の結論そのものを新規発見とは主張しない。

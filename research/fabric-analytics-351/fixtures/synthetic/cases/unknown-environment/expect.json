@@ -1,0 +1,32 @@
+{
+  "description": "Both sides share an environment that is not in the registry. The canonical script cannot know and pairs them; the analytics layer must additionally mark the block not comparable (fail-closed).",
+  "baseline": "T0",
+  "candidate": "T1",
+  "asserts": [
+    {
+      "path": "status",
+      "equals": "PAIRED"
+    },
+    {
+      "path": "pairedBlockCount",
+      "equals": 1
+    }
+  ],
+  "aea": {
+    "registry": [
+      [
+        "syn-runtime",
+        "syn-model",
+        "high"
+      ]
+    ],
+    "comparable": {
+      "SYN-unk-b1": false
+    },
+    "reasons": {
+      "SYN-unk-b1": [
+        "UNKNOWN_ENVIRONMENT"
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "description": "T0 has no token fields (missing), null topologyAdherence (not measured) and null verifierFalseAccept (not applicable to T0). humanInterventions 0 is an observed zero. T1 of b2 has null verifierFalseAccept (not measured, because T1 has a Verifier).",
+  "baseline": "T0",
+  "candidate": "T1",
+  "asserts": [
+    {
+      "path": "pairedBlockCount",
+      "equals": 2
+    },
+    {
+      "path": "pairedBlocks[0].delta.totalTokens",
+      "equals": null
+    },
+    {
+      "path": "pairedBlocks[0].delta.humanInterventions",
+      "equals": 0
+    },
+    {
+      "path": "pairedBlocks[0].nullReasons",
+      "contains": "delta.totalTokens: value missing"
+    },
+    {
+      "path": "pairedBlocks[0].nullReasons",
+      "contains": "totalTokensRatio: value missing"
+    },
+    {
+      "path": "conditionMeans.T1.totalTokensRuns",
+      "equals": 2
+    }
+  ],
+  "aea": {
+    "registry": [
+      [
+        "syn-runtime",
+        "syn-model",
+        "high"
+      ]
+    ],
+    "comparable": {
+      "SYN-na-b1": true,
+      "SYN-na-b2": true
+    },
+    "valueStates": {
+      "SYN-na-b1-T0": {
+        "evidence.verifierFalseAccept": "not_applicable",
+        "collaboration.topologyAdherence": "not_measured",
+        "efficiency.inputTokens": "missing",
+        "collaboration.humanInterventions": "observed"
+      },
+      "SYN-na-b1-T1": {
+        "evidence.verifierFalseAccept": "observed",
+        "efficiency.inputTokens": "observed"
+      },
+      "SYN-na-b2-T1": {
+        "evidence.verifierFalseAccept": "not_measured"
+      }
+    }
+  }
+}

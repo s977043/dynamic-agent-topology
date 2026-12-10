@@ -1,0 +1,45 @@
+{
+  "description": "Block b2 has only T1. It must be reported invalid with a reason, not paired and not filled.",
+  "baseline": "T0",
+  "candidate": "T1",
+  "asserts": [
+    {
+      "path": "status",
+      "equals": "PARTIAL"
+    },
+    {
+      "path": "pairedBlockCount",
+      "equals": 1
+    },
+    {
+      "path": "invalidBlockCount",
+      "equals": 1
+    },
+    {
+      "path": "invalidBlocks[0].blockId",
+      "equals": "SYN-miss-b2"
+    },
+    {
+      "path": "invalidBlocks[0].reasons",
+      "contains": "conditions ['T1'], expected ['T0', 'T1']"
+    }
+  ],
+  "aea": {
+    "registry": [
+      [
+        "syn-runtime",
+        "syn-model",
+        "high"
+      ]
+    ],
+    "comparable": {
+      "SYN-miss-b1": true,
+      "SYN-miss-b2": false
+    },
+    "reasons": {
+      "SYN-miss-b2": [
+        "MISSING_OR_UNEXPECTED_CONDITION"
+      ]
+    }
+  }
+}

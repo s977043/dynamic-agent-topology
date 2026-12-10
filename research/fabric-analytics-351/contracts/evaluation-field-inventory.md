@@ -1,6 +1,6 @@
 # evaluation.yaml 18 件のフィールド別 公開可/不可 棚卸し
 
-**DRAFT（G2 通過、G1 の承認待ち）。承認前はどのフィールドもクラウドへ送らない。**
+**G1 承認済み（2026-12-11）。W06 の開始条件（[PLAN.md §5](../PLAN.md)）を満たすまで、どのフィールドもクラウドへ送らない。**
 基準 commit `d7586e399583fa822c7ba061731bc7715f0ef4b7`。対象は `experiments/EXP-001-t0-vs-t1/runs/pilot-codex/*/evaluation.yaml` の 18 件（読み取り専用）。
 
 - 正本は [public-field-allowlist.json](public-field-allowlist.json)（`run-evaluation` source）。本表はその人間向け対応表で、`tests/test_plan_contracts.py` が「18 件に実在するリーフ全 29 件 = 本表の行 = 許可リスト + 明示拒否」を機械照合する。表と許可リストがずれるとテストが落ちる。

@@ -1,6 +1,6 @@
 # 分析専用データ辞書（Agent Engineering Analytics・仮称）
 
-**DRAFT（G2 通過、G1 の承認待ち）。** DAT 本体の新しい artifact kind ではなく、`schemas/` も増やさない。分析層が内部で使う契約で、DAT の 5 plane・Runtime Mapping・Control Plane は変更しない。基準 commit は `d7586e399583fa822c7ba061731bc7715f0ef4b7`。
+**G2 通過・G1 承認済み（2026-12-11）。** DAT 本体の新しい artifact kind ではなく、`schemas/` も増やさない。分析層が内部で使う契約で、DAT の 5 plane・Runtime Mapping・Control Plane は変更しない。基準 commit は `d7586e399583fa822c7ba061731bc7715f0ef4b7`。
 
 機械可読な正本は次の 3 つ。本書は人間向けの対応表で、食い違ったら JSON と `tests/test_plan_contracts.py` を正とする。
 

@@ -118,6 +118,7 @@ rejected("V01 one run replaced by a copy of another", with_tree(lambda rows: [(r
 rejected("V01 unknown field", with_content(b"outcome:\n", b"outcome:\n  extra: 1\n"), "UNKNOWN_FIELD")
 rejected("V01 unknown field hidden by a duplicate key", with_content(b"outcome:\n", b"outcome:\n  unknown_field: 1\noutcome:\n"), "duplicate key")
 rejected("V01 unknown field hidden by a merge key", with_content(b"outcome:\n", b"outcome:\n  <<: {taskSuccess: false}\n"), "merge key")
+rejected("V01 unknown field hidden by a tagged merge key", with_content(b"outcome:\n", b"outcome:\n  !!merge other: {unknown_field: 1, taskSuccess: false}\n"), "merge key")
 rejected("V01 value outside the allowlist", with_content(b"runtime: codex", b"runtime: other"), "PATTERN")
 rejected("V01 another commit", lambda: x.build_real(allow, seed_file, commit="f" * 40), "pinned commit")
 
@@ -254,7 +255,8 @@ finally:
 check("V06 the next attempt writes normally", x.write_snapshot(tables, retry) == "written" and len(list((retry / snapshot["snapshot_id"]).iterdir())) == 5)
 
 # ---- V07 every column of every row, against expectations built here from the source records and the canonical output (not by aea_extract)
-tree = {p: s for p, s, _n, _m in real_tree(snapshot["source_commit"]) + real_tree(snapshot["source_commit"], "docs")}
+SOURCE_COMMIT = "d7586e399583fa822c7ba061731bc7715f0ef4b7"
+tree = {p: s for p, s, _n, _m in real_tree(SOURCE_COMMIT) + real_tree(SOURCE_COMMIT, "docs")}
 RUNS, DECISION = "experiments/EXP-001-t0-vs-t1/runs/pilot-codex", "experiments/EXP-001-t0-vs-t1/DECISION.md"
 EVALUATION_COLUMNS = {
     "run_id": "metadata.runId", "experiment": "metadata.experiment", "scenario": "metadata.scenario", "block_id": "metadata.blockId", "condition": "metadata.condition",
@@ -323,7 +325,13 @@ expected = expected_rows()
 
 
 def untraceable(t):
-    bad = []
+    (head,) = t["snapshot"]
+    bad = [] if head["source_commit"] == SOURCE_COMMIT else ["snapshot: source_commit"]
+    bad += [] if head["snapshot_id"] == f"snap-{head['stable_input_digest'][:16]}" else ["snapshot: snapshot_id"]
+    listed = {s["path"]: s["blob_sha"] for s in head["sources"]}
+    bad += [f"snapshot: {path}" for path, sha in listed.items() if tree.get(path) != sha]
+    bad += [f"{name} {key(row)}: snapshot_id" for name, key in KEYS.items() for row in t[name] if row["snapshot_id"] != head["snapshot_id"]]
+    bad += [f"snapshot: {row[column]} is not listed" for name in KEYS for row in t[name] for column in row if column.endswith("source_path") and row[column] not in listed]
     for name, key in KEYS.items():
         rows = [(key(row), {k: v for k, v in row.items() if k != "snapshot_id"}) for row in t[name]]
         if sorted(map(str, (k for k, _ in rows))) != sorted(map(str, expected[name])):
@@ -335,11 +343,19 @@ def untraceable(t):
 check("V07 every column of every row matches its source record", untraceable(tables) == [], untraceable(tables))
 for name in KEYS:
     missed = []
-    for column in tables[name][0].keys() - {"snapshot_id"}:
+    for column in tables[name][0]:
         broken = copy.deepcopy(tables)
         broken[name][0][column] = "WRONG"
         missed += [] if untraceable(broken) else [column]
     check(f"V07 detects a wrong value in any {name} column", not missed, missed)
+for name, change in [
+    ("another source commit", lambda s: s.update(source_commit="0" * 40)), ("another snapshot id", lambda s: s.update(snapshot_id="snap-other")),
+    ("another digest", lambda s: s.update(stable_input_digest="0" * 64)), ("another source blob", lambda s: s["sources"][0].update(blob_sha="0" * 40)),
+    ("an unlisted source", lambda s: s.update(sources=[e for e in s["sources"] if e["path"] != first])),
+]:
+    broken = copy.deepcopy(tables)
+    change(broken["snapshot"][0])
+    check(f"V07 detects {name} in the snapshot row", untraceable(broken) != [], "not detected")
 rejected("V07 content that does not match its blob SHA", lambda: x.build_real(allow, seed_file, read=lambda sha: x.read_blob(sha) + b"\n"), "does not match its blob SHA")
 
 # ---- V09 local part: only the exported files and aea_analyze.py, outside the repository, without git or environment

@@ -31,7 +31,7 @@ class StrictLoader(yaml.SafeLoader):
 
     def construct_mapping(self, node, deep=False):
         keys = [key.value for key, _ in node.value]
-        if "<<" in keys:
+        if any(key.tag == "tag:yaml.org,2002:merge" for key, _ in node.value):
             raise ValueError(f"merge key at line {node.start_mark.line + 1}")
         if len({str(key) for key in keys}) != len(keys):
             raise ValueError(f"duplicate key in the mapping at line {node.start_mark.line + 1}")

@@ -435,7 +435,7 @@ for name, change, needle in [
 
 # ---- CLI
 result = run(PLAN / "scripts" / "aea_extract.py", "--out", tmp / "cli", cwd=REPO)
-check("CLI writes the same snapshot", result.returncode == 0 and untraceable(read_back(tmp / "cli" / snapshot["snapshot_id"])) == [], result.stderr)
+check("CLI writes the same snapshot", result.returncode == 0 and json.loads(result.stdout)["snapshot_id"] == snapshot["snapshot_id"] and untraceable(read_back(tmp / "cli" / snapshot["snapshot_id"])) == [], result.stderr)
 result = run(PLAN / "scripts" / "aea_extract.py", "--out", REPO / "experiments" / "x", cwd=REPO)
 check("CLI refuses to write under experiments/", result.returncode == 2 and not (REPO / "experiments" / "x").exists(), result.stderr)
 

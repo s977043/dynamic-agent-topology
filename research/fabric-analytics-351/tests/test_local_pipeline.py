@@ -11,6 +11,7 @@ sys.dont_write_bytecode = True
 
 from pathlib import Path
 import copy
+import hashlib
 import json
 import re
 import shutil
@@ -320,18 +321,38 @@ def expected_rows():
     return out
 
 
+def expected_snapshot():
+    """The whole snapshot row, following contracts/data-dictionary.md section 1."""
+    sources = [{"path": path, "blob_sha": tree[path], "source_class": "CURATED_REF"} for path in ("docs/EXP-001_RETRY_51_ATTEMPTS.md", "docs/EXP-001_RETRY_T1_R01.md", DECISION)]
+    sources += [{"path": path, "blob_sha": tree[path], "source_class": "ALLOW_FIELDS"}
+                for path in ["experiments/EXP-001-t0-vs-t1/experiment.yaml", *(f"{RUNS}/{run_id}/{name}" for run_id in raw for name in ("evaluation.yaml", "run-meta.yaml"))]]
+    sources.sort(key=lambda s: s["path"])
+    free_text = {"status", "rule", "knownCaveat", "meaning", "reasonText", "localOnlyArtifactDir", "note", "attemptCountingRules", "decisionRules"}
+
+    def without(node, names):
+        if isinstance(node, dict):
+            return {k: without(v, names) for k, v in node.items() if k not in names}
+        return [without(v, names) for v in node] if isinstance(node, list) else node
+
+    seed = without(seed_file, free_text)
+    experiment = yaml.safe_load(source_text("experiments/EXP-001-t0-vs-t1/experiment.yaml"))
+    spec = without({k: experiment[k] for k in ("metadata", "spec")}, {"description", "question", "hypothesis", "scenarioSets", "metrics", "criteria"})
+    seed_sha = hashlib.sha256(json.dumps(seed, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    identity = f"commit={SOURCE_COMMIT}\nallowlist=0.2.0\ntransform=1.0.0\nseed={seed_sha}\n" + "".join(f"{s['path']}\0{s['blob_sha']}\n" for s in sources)
+    digest = hashlib.sha256(identity.encode()).hexdigest()
+    return {"snapshot_id": f"snap-{digest[:16]}", "run_kind": "real", "source_repo": "s977043/dynamic-agent-topology", "source_commit": SOURCE_COMMIT, "sources": sources,
+            "allowlist_version": "0.2.0", "transform_version": "1.0.0", "stable_input_digest": digest, "expected_run_count": 18, "expected_pair_count": 9,
+            "experiment_spec": spec, "curated_seed": seed}
+
+
 KEYS = {"run": lambda r: r["run_id"], "pair": lambda r: (r["comparison_scope"], r["block_id"]), "attempt": lambda r: r["attempt_id"], "decision": lambda r: r["decision_ref"]}
-expected = expected_rows()
+expected, expected_head = expected_rows(), expected_snapshot()
 
 
 def untraceable(t):
     (head,) = t["snapshot"]
-    bad = [] if head["source_commit"] == SOURCE_COMMIT else ["snapshot: source_commit"]
-    bad += [] if head["snapshot_id"] == f"snap-{head['stable_input_digest'][:16]}" else ["snapshot: snapshot_id"]
-    listed = {s["path"]: s["blob_sha"] for s in head["sources"]}
-    bad += [f"snapshot: {path}" for path, sha in listed.items() if tree.get(path) != sha]
-    bad += [f"{name} {key(row)}: snapshot_id" for name, key in KEYS.items() for row in t[name] if row["snapshot_id"] != head["snapshot_id"]]
-    bad += [f"snapshot: {row[column]} is not listed" for name in KEYS for row in t[name] for column in row if column.endswith("source_path") and row[column] not in listed]
+    bad = [f"snapshot: {d}" for d in c.diff_trees(expected_head, head)]
+    bad += [f"{name} {key(row)}: snapshot_id" for name, key in KEYS.items() for row in t[name] if row["snapshot_id"] != expected_head["snapshot_id"]]
     for name, key in KEYS.items():
         rows = [(key(row), {k: v for k, v in row.items() if k != "snapshot_id"}) for row in t[name]]
         if sorted(map(str, (k for k, _ in rows))) != sorted(map(str, expected[name])):
@@ -341,7 +362,7 @@ def untraceable(t):
 
 
 check("V07 every column of every row matches its source record", untraceable(tables) == [], untraceable(tables))
-for name in KEYS:
+for name in ("snapshot", *KEYS):
     missed = []
     for column in tables[name][0]:
         broken = copy.deepcopy(tables)
@@ -349,9 +370,9 @@ for name in KEYS:
         missed += [] if untraceable(broken) else [column]
     check(f"V07 detects a wrong value in any {name} column", not missed, missed)
 for name, change in [
-    ("another source commit", lambda s: s.update(source_commit="0" * 40)), ("another snapshot id", lambda s: s.update(snapshot_id="snap-other")),
-    ("another digest", lambda s: s.update(stable_input_digest="0" * 64)), ("another source blob", lambda s: s["sources"][0].update(blob_sha="0" * 40)),
-    ("an unlisted source", lambda s: s.update(sources=[e for e in s["sources"] if e["path"] != first])),
+    ("a digest wrong after its first 16 digits", lambda s: s.update(stable_input_digest=s["stable_input_digest"][:16] + "0" * 48)),
+    ("a wrong source_class", lambda s: s["sources"][0].update(source_class="WRONG")), ("a wrong source blob", lambda s: s["sources"][0].update(blob_sha="0" * 40)),
+    ("a missing run-meta source", lambda s: s["sources"].remove(next(e for e in s["sources"] if e["path"].endswith("run-meta.yaml")))),
 ]:
     broken = copy.deepcopy(tables)
     change(broken["snapshot"][0])

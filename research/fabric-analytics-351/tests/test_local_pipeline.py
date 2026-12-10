@@ -135,17 +135,26 @@ for value, needle in [("00000000-0000-4000-8000-000000000000", "uuid"), ("/Users
     rejected(f"output check rejects {needle}", lambda: x.check_tables(leaky, allow), needle)
 
 # ---- V02 every key of both canonical outputs, 18 and 16 runs
+# the canonical side is fixed here (block: DECISION.md Limitations 1 and 2, code: curated seed); it must not go through aea_analyze
+EXCLUDED = {"all_18": {}, "excl_env_confounded_16": {"EXP-001-train-normalize-name-r01": "environment_confounded"}}
 analysis = {}
-for scope in seed_file["comparisonScopes"]:
-    name, excluded = scope["scope"], a.scope_exclusions(snapshot["curated_seed"], scope["scope"])
-    files = [p for p in raw.values() if not any(p.parent.name.startswith(b) for b in excluded)]
+for name, excluded in EXCLUDED.items():
+    files = [p for run_id, p in raw.items() if run_id.rsplit("-", 1)[0] not in excluded]
     analysis[name] = {
         "summary": canonical("summarize_experiment.py", *files),
         "comparison": canonical("compare_paired_blocks.py", "--baseline", "T0", "--candidate", "T1", *[f"--exclude={b}={r}" for b, r in excluded.items()], *raw.values())}
 diff = lambda derived: c.diff_trees(analysis, derived)
-derived = {scope: {"summary": a.summarize([r for r in runs if r["block_id"] not in excluded]), "comparison": a.compare(runs, snapshot["experiment_spec"], excluded)}
-           for scope in analysis for excluded in [a.scope_exclusions(snapshot["curated_seed"], scope)]}
+
+
+def derive(exclusions):
+    return {scope: {"summary": a.summarize([r for r in runs if r["block_id"] not in excluded]), "comparison": a.compare(runs, snapshot["experiment_spec"], excluded)}
+            for scope in analysis for excluded in [exclusions(snapshot["curated_seed"], scope)]}
+
+
+derived = derive(a.scope_exclusions)
 check("V02 all keys match", diff(derived) == [], diff(derived))
+check("V02 detects another excluded block", diff(derive(lambda _seed, scope: {b.replace("r01", "r02"): r for b, r in EXCLUDED[scope].items()})) != [])
+check("V02 detects another exclusion reason", diff(derive(lambda _seed, scope: dict.fromkeys(EXCLUDED[scope], "other"))) != [])
 for name, change in [
     ("integer changed", lambda d: d["all_18"]["comparison"]["pairedBlocks"][0]["delta"].update(totalTokens=1)),
     ("integer became float", lambda d: d["all_18"]["comparison"].update(pairedBlockCount=9.0)),
@@ -191,8 +200,8 @@ for case in cases:
     check(f"V04 {case.name}: all keys match the canonical output", c.diff_trees(want, got) == [], c.diff_trees(want, got))
     pairs = {p["block_id"]: p for p in x.pair_rows(rows, syn_spec, "synthetic", {}, {tuple(e) for e in expect["aea"]["registry"]}, [], {})}
     check(f"V04 {case.name}: comparable", {b: p["comparable"] for b, p in pairs.items()} == expect["aea"]["comparable"], pairs)
-    for block, reasons in expect["aea"].get("reasons", {}).items():
-        check(f"V04 {case.name} {block}: reasons", pairs[block]["reject_reasons"] == sorted(reasons), pairs[block])
+    reasons = {block: sorted(expect["aea"].get("reasons", {}).get(block, [])) for block in expect["aea"]["comparable"]}
+    check(f"V04 {case.name}: reasons of every block", {b: p["reject_reasons"] for b, p in pairs.items()} == reasons, pairs)
     for block in want["pairedBlocks"]:
         row = pairs[block["blockId"]]
         check(f"V04 {case.name} {block['blockId']}: pair row keeps null and reasons",
@@ -377,6 +386,30 @@ for name, change in [
     broken = copy.deepcopy(tables)
     change(broken["snapshot"][0])
     check(f"V07 detects {name} in the snapshot row", untraceable(broken) != [], "not detected")
+
+
+def read_back(directory):
+    """The five written files, without the only column that is added at write time."""
+    out = {name: [json.loads(line) for line in (directory / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()] for name in ("snapshot", *KEYS)}
+    for row in out["snapshot"]:
+        del row["ingested_at"]
+    return out
+
+
+check("V07 the written files match the same expectations", untraceable(read_back(target)) == [], untraceable(read_back(target)))
+x.serialize = lambda rows: real_serialize([{k: v for k, v in row.items() if "attempt_id" not in row or k != "source_blob_sha"} for row in rows])
+x.write_snapshot(tables, tmp / "lossy")
+x.serialize = real_serialize
+check("V07 detects a column lost while writing", untraceable(read_back(tmp / "lossy" / snapshot["snapshot_id"])) != [])
+rehashed = [s["path"] for s in expected_head["sources"] if c.blob_sha(x.read_blob(s["blob_sha"])) != s["blob_sha"]]
+check("V07 the content of all 40 sources hashes to its blob SHA", len(expected_head["sources"]) == 40 and not rehashed, rehashed)
+read_shas = []
+c.tree_files = lambda commit, prefix: real_tree(commit, prefix) + [(first.replace("evaluation.yaml", "unlisted.yaml"), "f" * 40, 1, "100644")]
+try:
+    unlisted = x.build_real(allow, seed_file, read=lambda sha: read_shas.append(sha) or x.read_blob(sha))
+finally:
+    c.tree_files = real_tree
+check("V07 a path outside the allowlist is neither read nor extracted", unlisted == tables and "f" * 40 not in read_shas)
 rejected("V07 content that does not match its blob SHA", lambda: x.build_real(allow, seed_file, read=lambda sha: x.read_blob(sha) + b"\n"), "does not match its blob SHA")
 
 # ---- V09 local part: only the exported files and aea_analyze.py, outside the repository, without git or environment
@@ -390,6 +423,7 @@ check("V09 exported files reproduce V02", result.returncode == 0 and diff(json.l
 for name, change, needle in [
     ("rows of another snapshot", lambda rows: [r | {"snapshot_id": "snap-other"} for r in rows], "another snapshot"),
     ("one row of another snapshot", lambda rows: [rows[0] | {"snapshot_id": "snap-other"}, *rows[1:]], "another snapshot"),
+    ("one synthetic row", lambda rows: [rows[0] | {"run_kind": "synthetic"}, *rows[1:]], "run_kind"),
     ("synthetic rows", lambda rows: [r | {"run_kind": "synthetic"} for r in rows], "run_kind"),
     ("a missing row", lambda rows: rows[1:], "expected_run_count"), ("a repeated row", lambda rows: [*rows[1:], rows[1]], "repeated run_id"),
 ]:
@@ -401,7 +435,7 @@ for name, change, needle in [
 
 # ---- CLI
 result = run(PLAN / "scripts" / "aea_extract.py", "--out", tmp / "cli", cwd=REPO)
-check("CLI writes the same snapshot", result.returncode == 0 and json.loads(result.stdout)["snapshot_id"] == snapshot["snapshot_id"], result.stderr)
+check("CLI writes the same snapshot", result.returncode == 0 and untraceable(read_back(tmp / "cli" / snapshot["snapshot_id"])) == [], result.stderr)
 result = run(PLAN / "scripts" / "aea_extract.py", "--out", REPO / "experiments" / "x", cwd=REPO)
 check("CLI refuses to write under experiments/", result.returncode == 2 and not (REPO / "experiments" / "x").exists(), result.stderr)
 

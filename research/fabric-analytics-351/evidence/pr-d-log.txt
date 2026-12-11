@@ -1,0 +1,26 @@
+file aea_analyze.py fecefdd91e0294970964bf90f550f5f83e60a5ca6f7974ccd3c52b2b6c6d40d5
+file aea_contract.py 36983a73d86194e8bb48efea6578fa123d4e8466b0740c1bece1180fea9a4ca0
+file aea_extract.py 210f41c92639e5440597ad7b619ab23f9a737207c4e61a4c56b862874d0b8043
+file expected.json 54bd6e56aa988b4131a169c066a11e364deafc69bee0364cc83b00e7dba82288
+V04 control-mismatch runs 8 status INCONCLUSIVE {"ctl-b1": ["CONTROL_MISMATCH_RUNTIME"], "ctl-b2": ["CONTROL_MISMATCH_MODEL"], "ctl-b3": ["CONTROL_MISMATCH_EFFORT"], "ctl-b4": ["CONTROL_MISSING_EFFORT", "UNKNOWN_ENVIRONMENT"]}
+V04 duplicate-condition runs 5 status PARTIAL {"dup-b1": ["DUPLICATE_CONDITION"], "dup-b2": "comparable"}
+V04 missing-one-side runs 3 status PARTIAL {"miss-b1": "comparable", "miss-b2": ["MISSING_OR_UNEXPECTED_CONDITION"]}
+V04 na-null-missing-zero runs 4 status PAIRED {"na-b1": "comparable", "na-b2": "comparable"}
+V04 ok-pair runs 4 status PAIRED {"ok-b1": "comparable", "ok-b2": "comparable"}
+V04 unknown-environment runs 2 status PAIRED {"unk-b1": ["UNKNOWN_ENVIRONMENT"]}
+V04 zero-denominator runs 2 status PAIRED {"zero-b1": "comparable"}
+V04 PASS 7 cases, 28 rows, synthetic table dropped, real tables unchanged {"snapshot": 1, "run": 1, "attempt": 1, "pair": 1, "decision": 1}
+aggregates SHA-256 68e827d33075af29b073ef1ff9ca83b1e2721c4234a4ad8e711dec584790ed74
+V05 complete runs 18 = denominator of every rate {"T0": 9, "T1": 9}
+V05 recorded attempts 3 {"artifact_backed": 2, "mention_only": 1}, outside the denominator; unrecorded attempts: unknown
+V05 ATT-EXP-001-regression-safe-divide-r03-T0-01 | mention_only | model_not_started | counts as attempt: UNDECIDED | experiments/EXP-001-t0-vs-t1/DECISION.md
+V05 ATT-EXP-001-train-normalize-name-r01-T0-01 | artifact_backed | infrastructure_failure | counts as attempt: not recorded | docs/EXP-001_RETRY_51_ATTEMPTS.md
+V05 ATT-EXP-001-train-normalize-name-r01-T1-01 | artifact_backed | infrastructure_failure | counts as attempt: not recorded | docs/EXP-001_RETRY_T1_R01.md
+V03 all_18: 9 pairs | Decision on this scope: Keep T0 | token ratio 2.206354806778199
+V03 excl_env_confounded_16: 8 pairs, without train-normalize-name-r01 (environment_confounded) | Sensitivity only. Decision (Keep T0) was made on all_18 | token ratio 2.2198702433841073
+PASS spark 4.1.1.5.5.20261008.1 python 3.13.11 | work folder removed True
+V09 EXPORT snapshot.jsonl ee49d6a6692711129569e06b4f40fe2a5983e8bd4738d99085e4c3ac055a8797 <gzip + base64, omitted>
+V09 EXPORT run.jsonl 00d6426044298df047bd44ccad3e84139a8581c6acc45dca68a0abe61e508efd <gzip + base64, omitted>
+V09 EXPORT attempt.jsonl a53dc672a65b547613173f316f863f6df3afda33c57d8787edca35f3437ca0de <gzip + base64, omitted>
+V09 EXPORT pair.jsonl 93b9d63f3f5abfb8f356a315284fc287fedb46522894f940038cfca77d998853 <gzip + base64, omitted>
+V09 EXPORT decision.jsonl baab5852078c6638d328eee582d0d3a8c72e1eb423f12a0743d9c147813295cf <gzip + base64, omitted>

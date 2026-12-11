@@ -102,10 +102,10 @@
 1. G2 の通過（済み）。
 2. G1: 公開フィールド許可リストの承認（済み）。
 3. PR-B: 承認済み許可リストによるローカル抽出と、V01・V02・V04・V06・V07 のローカル検証、V09 のローカル分（下記）。Fabric・クラウドには送らない（合格、[記録](evidence/pr-b-local.md)。独立レビューは必須指摘なし）。
-4. W06・PR-C: 下の開始条件を満たした後、承認済み許可リストを通した snapshot を取り込み、V08 を実測する（V08 と V06 の Fabric 分は合格、[記録](evidence/pr-c-fabric.md)。V04・V09 の Fabric 分は未実施）。
+4. W06・PR-C: 下の開始条件を満たした後、承認済み許可リストを通した snapshot を取り込み、V08 を実測する（V08 と V06 の Fabric 分は合格、[記録](evidence/pr-c-fabric.md)。V04・V09 の Fabric 分は PR-D で合格、[記録](evidence/pr-d-fabric.md)）。
 5. 記事（W08）: V08 を実測するまでは **Draft** にとどめ、Fabric について書けるのは W04（合成データの保存・読み出し）までとする。G4・G5 とコンテスト応募の可否は、この Draft とは別に判定する。
 
-**V09 の分割**: PR-B で確認するのは「ローカル生成物（承認済み許可リストで抽出した公開データとローカルのコード）から、クリーンな環境で主要集計を再現できる」ことまで。Fabric からエクスポートした Notebook・データでの再現（Fabric 分）は PR-C では行わず、後続の PR で扱う。ローカル分の合格だけで V09 全体を達成済みとは扱わない。
+**V09 の分割**: PR-B で確認するのは「ローカル生成物（承認済み許可リストで抽出した公開データとローカルのコード）から、クリーンな環境で主要集計を再現できる」ことまで。Fabric からエクスポートした Notebook・データでの再現（Fabric 分）は PR-D で確認した（[記録](evidence/pr-d-fabric.md)）。ローカル分の合格だけで V09 全体を達成済みとは扱わない。
 
 実測データを Fabric に送るまでの条件。
 
@@ -138,7 +138,7 @@
 - **16 件の取り込み経路**: `summarize_experiment.py` は 16 ファイル入力、`compare_paired_blocks.py` は 18 ファイル + `--exclude`。入力が異なる（設計書 §4）。
 - **wallClockMs の精度**: run-kit-g の Run は秒精度の近似（DECISION.md 開示事項 6）。比較は可能だが精度の注記が必要。
 - **V06 の範囲**: 変換コードを変えたときは `TRANSFORM_VERSION` を手で上げる。上げ忘れても、既存の snapshot と行が違えば書き込みを拒否する。
-- **PR-C**: 実測データの Delta 化・Fabric 実行（V08）は実施済み（[記録](evidence/pr-c-fabric.md)）。Fabric からのエクスポート（V09）と fixture 7 ケース（V04）の Fabric 分は未実施。
+- **PR-C**: 実測データの Delta 化・Fabric 実行（V08）は実施済み（[記録](evidence/pr-c-fabric.md)）。Fabric からのエクスポート（V09）と fixture 7 ケース（V04）の Fabric 分は PR-D で実施済み（[記録](evidence/pr-d-fabric.md)）。
 - **CI 未配線**: 本テストを CI に載せるのは `spec-lint.yml` の変更（規則変更 PR）。載せるかは別判断。
 - 基準 commit が shallow clone に存在しない環境では、`tests/` は失敗する（E は省略しない）。
 - curated seed から落とした自由文の理由は分析テーブルに出ない。表示用の理由文が必要なら、列挙した理由コードとして追加する（レビューで決める）。

@@ -1,6 +1,6 @@
 # Agent Engineering Analytics（仮称）：Fabric PoC のローカル計画・契約（#351）
 
-**PROPOSED / G2 通過 / G1 承認 / G3 GO（W04・V08 合格）、[PLAN.md §5](PLAN.md)。** 正本は [#351](https://github.com/s977043/dynamic-agent-topology/issues/351)。正式な Experiment・Runtime Adapter・DAT 既定契約ではない。EXP-001 の凍結データ、`schemas/`、`scripts/`、必須 CI、権限は変更しない。Fabric に送ったのは、W04 の合成データ 8 行と、承認済み許可リストを通した EXP-001 の snapshot（5 表）、分析コードだけで、原本・拒否フィールドは送っていない。モデル実行・新規依存は 0 件。
+**PROPOSED / G2 通過 / G1 承認 / G3 GO（W04・V08 合格）、[PLAN.md §5](PLAN.md)。** 正本は [#351](https://github.com/s977043/dynamic-agent-topology/issues/351)。正式な Experiment・Runtime Adapter・DAT 既定契約ではない。EXP-001 の凍結データ、`schemas/`、`scripts/`、必須 CI、権限は変更しない。Fabric に送ったのは、W04 の合成データ 8 行と、承認済み許可リストを通した EXP-001 の snapshot（5 表）、分析コード、V06 用の合成データ 2 行だけで、原本・拒否フィールドは送っていない。モデル実行・新規依存は 0 件。
 
 DAT の実行証拠（EXP-001 の 18 Run、paired block、失敗 attempt、既存の判断）を、DAT 本体の依存にしない外部の分析層で取り込み・比較・追跡できるかを検証する。計画・契約・検証設計と合成データだけの Fabric 動作確認（W04）が PR-A、許可リストによるローカル抽出と検証が PR-B、実測データの Fabric への取り込みと照合（V08）が PR-C。
 
@@ -22,10 +22,10 @@ DAT の実行証拠（EXP-001 の 18 Run、paired block、失敗 attempt、既�
 | `scripts/aea_extract.py` | 基準 commit から許可リストを通して 5 表（JSON Lines）を書き出す。送信はしない |
 | `scripts/aea_analyze.py` | 書き出した表だけから主要集計を再現する（標準ライブラリのみ、単体で動く） |
 | `fabric/prepare_upload.py` | 送信前検査。許可リストを通した snapshot だけを Notebook のセルに変換する。送信はしない |
-| `fabric/v08_run.py` | Fabric Notebook で動かす V08 のコード（取り込み・Delta 往復・集計・SQL 照合・図） |
+| `fabric/v08_run.py` | Fabric Notebook で動かす V08 のコード（取り込み・Delta 往復・再投入・集計・SQL 照合・図） |
 | `tests/test_plan_contracts.py` | 契約・許可リスト・fixture の機械検査 |
 | `tests/test_local_pipeline.py` | 抽出と集計の検証（V01・V02・V04・V06・V07、V09 のローカル分） |
-| `tests/test_fabric_upload.py` | 送信前検査の正常系と負例、Notebook コードのうち Spark を使わない部分（型と行の照合）の検査 |
+| `tests/test_fabric_upload.py` | 送信前検査の正常系と負例、Notebook コードのうち Spark を使わない部分（型・行・SQL 結果の照合、再投入の判定）の検査 |
 | `evidence/pr-b-local.md` | PR-B のローカル検証の実行記録 |
 | `evidence/pr-c-fabric.md` | PR-C の送信前検査と Fabric 実行の記録 |
 

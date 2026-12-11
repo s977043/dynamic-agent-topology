@@ -74,7 +74,7 @@ snapshot の同一性（出典の同一性で決める。公開内容の同一�
 
 公開内容が同じかは、`snapshot_id` ではなく行の内容を比べて確かめる（公開内容の digest 列は持たない）。
 
-再投入規則: 同じ `snapshot_id` は upsert ではなく**置換しない**。行数・digest・集計が一致することを確認して終了する（V06）。別 snapshot は別 `snapshot_id` として併存し、混同しない。
+再投入規則: 同じ `snapshot_id` は upsert ではなく**置換しない**。`ingested_at` 以外の行と、行数・digest・集計が一致することを確認して終了する（V06）。保存済みの `ingested_at` は初回の値を残す。別 snapshot は別 `snapshot_id` として併存し、混同しない。
 
 ## 2. run（キー: `snapshot_id` + `run_id`）
 

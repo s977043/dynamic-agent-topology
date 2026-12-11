@@ -45,6 +45,10 @@
     },
     "reasons": {
       "SYN-zero-b1": []
+    },
+    "cells": {
+      "SYN-zero-b1-T0": {"verifier_false_accept": null, "verifier_false_accept_state": "not_applicable", "input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "total_tokens_state": "observed", "wall_clock_ms": 0},
+      "SYN-zero-b1-T1": {"verifier_false_accept": false, "verifier_false_accept_state": "observed", "input_tokens": 100, "output_tokens": 10, "total_tokens": 110, "total_tokens_state": "observed", "wall_clock_ms": 500}
     }
   }
 }

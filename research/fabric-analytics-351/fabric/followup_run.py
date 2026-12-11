@@ -2,13 +2,13 @@
 # Needs the pilot_ tables of v08_run.py in the default Lakehouse. No backslash in this file.
 from collections import Counter
 def screen(case, spec, rows, a, c, x):
-    """V04: differences between these rows and the canonical output, expect.json and the recorded value states."""
+    """V04: differences between these rows and the canonical output, expect.json and the recorded values and states."""
     pairs = x.pair_rows(rows, spec, "synthetic", {}, {tuple(entry) for entry in case["registry"]}, [], {})
     by_run = {r["run_id"]: r for r in rows}
     return (c.diff_trees(case["canonical"], a.compare(rows, spec, {}))
             + c.diff_trees(case["blocks"], {p["block_id"]: {k: p[k] for k in ["comparable", "reject_reasons"]} for p in pairs})
             + c.diff_trees(case["cells"], {run_id: {k: by_run.get(run_id, {}).get(k) for k in cells} for run_id, cells in case["cells"].items()}))
-def panel(pairs, decisions, scope):
+def panel(pairs, decisions, scope, expected):
     """V03: (title, bars) of one scope. The recorded decision is named only as what its own scope allows."""
     rows = [p for p in pairs if p["comparison_scope"] == scope]
     (judgment,) = [d for d in decisions if d["decision_ref"].endswith("#judgment")]
@@ -19,18 +19,22 @@ def panel(pairs, decisions, scope):
     assert all(p["exclusion_reason_code"] and p["exclusion_ref"] for p in left_out), "exclusion without reason"
     bars = sorted((p["block_id"], p["total_tokens_ratio"]) for p in rows if p["structural_status"] == "paired")
     assert len(bars) + len(left_out) == len(rows), "unexpected pair status"
+    content = [bars, sorted([p["block_id"], p["exclusion_reason_code"], p["exclusion_ref"]] for p in left_out)]
+    assert sha(json.dumps(content, ensure_ascii=False, sort_keys=True)) == expected, "blocks, ratios or exclusions differ from the record"
     note = "Decision on this scope: " + judgment["value"] if basis else "Sensitivity only. Decision (" + judgment["value"] + ") was made on " + judgment["scope"]
     title = scope + ": " + str(len(bars)) + " pairs"
     for p in left_out:
         title += ", without " + p["block_id"].replace("EXP-001-", "") + " (" + p["exclusion_reason_code"] + ")"
     return title + chr(10) + note, bars
-def attempt_lines(attempts, runs, conditions):
+def attempt_lines(attempts, runs, conditions, expected):
     """V05: recorded attempts beside the denominator. No rate is derived from them."""
     known = {r["run_id"] for r in runs}
-    assert len(known) == len(runs) == sum(v["runs"] for v in conditions.values()), "the denominator is not the complete runs"
+    assert len(known) == len(runs) and {k: v["runs"] for k, v in conditions.items()} == Counter(r["condition"] for r in runs), "the denominator is not the complete runs"
     assert all(x["excluded_from_complete_denominator"] is True and x["run_id"] in known for x in attempts), "attempt inside the denominator"
+    columns = ["attempt_id", "run_id", "record_level", "failure_class", "excluded_from_complete_denominator", "counts_as_attempt", "source_path", "source_anchor"]
+    assert sha(json.dumps(sorted([x[k] for k in columns] for x in attempts), ensure_ascii=False, sort_keys=True)) == expected, "attempts differ from the curated record"
     levels = Counter(x["record_level"] for x in attempts)
-    lines = ["complete runs " + str(len(runs)) + " = denominator of every rate " + json.dumps({k: v["runs"] for k, v in sorted(conditions.items())}),
+    lines = ["complete runs " + str(len(runs)) + ", by condition " + json.dumps({k: v["runs"] for k, v in sorted(conditions.items())}),
              "recorded attempts " + str(len(attempts)) + " " + json.dumps(dict(sorted(levels.items()))) + ", outside the denominator; unrecorded attempts: unknown"]
     for x in sorted(attempts, key=lambda x: x["attempt_id"]):
         lines.append(" | ".join([x["attempt_id"], x["record_level"], x["failure_class"], "counts as attempt: " + (x["counts_as_attempt"] or "not recorded"), x["source_path"]]))
@@ -102,12 +106,12 @@ digest = sha(json.dumps(result, ensure_ascii=False, sort_keys=True))
 assert digest == EXPECTED["result"], "aggregates differ from the local result"
 print("aggregates SHA-256", digest)
 (conditions,) = [v["conditions"] for v in result["all_18"]["summary"].values()]
-for line in attempt_lines(real["attempt"], real["run"], conditions):
+for line in attempt_lines(real["attempt"], real["run"], conditions, EXPECTED["shown"]["attempts"]):
     print("V05", line)
 import matplotlib.pyplot as plt
 fig, axes = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
 for ax, scope in zip(axes, ["all_18", "excl_env_confounded_16"]):
-    title, bars = panel(real["pair"], real["decision"], scope)
+    title, bars = panel(real["pair"], real["decision"], scope, EXPECTED["shown"]["panels"][scope])
     ax.barh([b.replace("EXP-001-", "") for b, _ in bars], [ratio for _, ratio in bars])
     ax.axvline(1, color="black", linewidth=1)
     ax.set_title(title, fontsize=10)

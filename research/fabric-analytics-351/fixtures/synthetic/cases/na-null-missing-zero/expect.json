@@ -54,6 +54,12 @@
       "SYN-na-b2-T1": {
         "evidence.verifierFalseAccept": "not_measured"
       }
+    },
+    "cells": {
+      "SYN-na-b1-T0": {"verifier_false_accept": null, "verifier_false_accept_state": "not_applicable", "topology_adherence": null, "topology_adherence_state": "not_measured", "input_tokens": null, "output_tokens": null, "total_tokens": null, "total_tokens_state": "missing", "human_interventions": 0},
+      "SYN-na-b1-T1": {"verifier_false_accept": false, "verifier_false_accept_state": "observed", "topology_adherence": 1.0, "topology_adherence_state": "observed", "input_tokens": 2000, "output_tokens": 200, "total_tokens": 2200, "total_tokens_state": "observed", "human_interventions": 0},
+      "SYN-na-b2-T0": {"verifier_false_accept": null, "verifier_false_accept_state": "not_applicable", "topology_adherence": 1.0, "topology_adherence_state": "observed", "input_tokens": 1000, "output_tokens": 100, "total_tokens": 1100, "total_tokens_state": "observed", "human_interventions": 0},
+      "SYN-na-b2-T1": {"verifier_false_accept": null, "verifier_false_accept_state": "not_measured", "topology_adherence": 1.0, "topology_adherence_state": "observed", "input_tokens": 2000, "output_tokens": 200, "total_tokens": 2200, "total_tokens_state": "observed", "human_interventions": 0}
     }
   }
 }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""V09 on Fabric: reproduce the main aggregates from a downloaded Notebook alone (#351). Connects to nothing.
+"""V09 on Fabric: reproduce the main aggregates from a downloaded Notebook (#351). Connects to nothing.
 
     python research/fabric-analytics-351/fabric/verify_export.py <notebook>.ipynb
 
 Data comes from the `V09 EXPORT` lines of the Notebook output and aea_analyze.py from the payload in its source.
-Both run in an empty environment, then every key is compared with the canonical scripts. Exit 0 = same, 2 = not.
+The aggregation uses nothing else and runs in an empty environment. The comparison after it needs this checkout and
+requirements-ci.txt: the cell text, the canonical scripts and a fresh extraction. Exit 0 = same, 2 = not.
 Keep the .ipynb out of the repository: it carries workspace and Lakehouse identifiers.
 """
 from pathlib import Path

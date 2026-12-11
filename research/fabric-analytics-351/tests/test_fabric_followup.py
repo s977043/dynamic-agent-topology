@@ -7,6 +7,7 @@ sys.dont_write_bytecode = True
 from pathlib import Path
 import copy
 import json
+import shutil
 import tempfile
 
 PLAN_ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +61,9 @@ def put(index, **values):
 for label, name, change in [
     ("a missing value filled with 0", "na-null-missing-zero", put(0, total_tokens=0)),
     ("a state turned into observed", "na-null-missing-zero", put(0, total_tokens_state="observed")),
+    ("a not applicable value filled, state kept", "na-null-missing-zero", put(0, verifier_false_accept=0.5)),
+    ("an unmeasured value filled, state kept", "na-null-missing-zero", put(0, topology_adherence=0.5)),
+    ("a missing input filled with 0, state kept", "na-null-missing-zero", put(0, input_tokens=0)),
     ("an observed 0 turned into null", "zero-denominator", put(0, total_tokens=None)),
     ("one duplicate dropped", "duplicate-condition", lambda rows: [r for r in rows if not r["run_id"].endswith("-again")]),
     ("a missing side filled", "missing-one-side", lambda rows: rows + [rows[0] | {"run_id": "SYN-x", "block_id": "SYN-miss-b2"}]),
@@ -71,7 +75,17 @@ for label, name, change in [
 
 tables = e.build_real(c.load_json(c.ALLOWLIST_PATH), c.load_json(PLAN_ROOT / "contracts" / "curated-seed.json"))
 pairs, decisions, attempts, runs = (tables[t] for t in ("pair", "decision", "attempt", "run"))
-panel, attempt_lines = notebook["panel"], notebook["attempt_lines"]
+shown = f.shown()
+
+
+def panel(pairs, decisions, scope):
+    return notebook["panel"](pairs, decisions, scope, shown["panels"][scope])
+
+
+def attempt_lines(attempts, runs, conditions):
+    return notebook["attempt_lines"](attempts, runs, conditions, shown["attempts"])
+
+
 title, bars = panel(pairs, decisions, "all_18")
 check("V03 the 18-run panel names the decision as its own", len(bars) == 9 and title.endswith("Decision on this scope: Keep T0"), title)
 title, bars = panel(pairs, decisions, "excl_env_confounded_16")
@@ -80,14 +94,46 @@ check("V03 the 16-run panel names the exclusion and the scope of the decision",
 linked = [p | {"decision_ref": "EXP-001/DECISION#judgment", "decision_scope_match": "basis"} for p in pairs]
 refused("V03 the decision on the 16-run scope is refused", lambda: panel(linked, decisions, "excl_env_confounded_16"), "wrong scope")
 refused("V03 an exclusion without reason is refused", lambda: panel([p | {"exclusion_reason_code": None} for p in pairs], decisions, "excl_env_confounded_16"), "without reason")
+R01 = "EXP-001-train-normalize-name-r01"
+refused("V03 a lost exclusion row is refused", lambda: panel([p for p in pairs if p["structural_status"] != "excluded"], decisions, "excl_env_confounded_16"), "differ from the record")
+refused("V03 a lost pair is refused", lambda: panel([p for p in pairs if p["block_id"] != R01], decisions, "all_18"), "differ from the record")
+refused("V03 a changed ratio is refused", lambda: panel([p | {"total_tokens_ratio": 1.0} if p["block_id"] == R01 else p for p in pairs], decisions, "all_18"), "differ from the record")
 
 conditions = {"T0": {"runs": 9}, "T1": {"runs": 9}}
 lines = attempt_lines(attempts, runs, conditions)
 check("V05 shows the denominator, the record levels and the unknown part",
-      "complete runs 18" in lines[0] and 'recorded attempts 3 {"artifact_backed": 2, "mention_only": 1}' in lines[1] and lines[1].endswith("unrecorded attempts: unknown") and len(lines) == 5, lines)
+      lines[0] == 'complete runs 18, by condition {"T0": 9, "T1": 9}' and 'recorded attempts 3 {"artifact_backed": 2, "mention_only": 1}' in lines[1] and lines[1].endswith("unrecorded attempts: unknown") and len(lines) == 5, lines)
 check("V05 keeps the undecided attempt undecided", sum("counts as attempt: UNDECIDED" in line for line in lines) == 1, lines)
 refused("V05 an attempt in the denominator is refused", lambda: attempt_lines(attempts, runs, conditions | {"T0": {"runs": 10}}), "denominator")
 refused("V05 an attempt marked as complete is refused", lambda: attempt_lines([attempts[0] | {"excluded_from_complete_denominator": False}], runs, conditions), "inside the denominator")
+refused("V05 an unrecorded attempt is refused", lambda: attempt_lines([*attempts, attempts[0] | {"attempt_id": "ATT-x"}], runs, conditions), "curated record")
+refused("V05 lost attempts are refused", lambda: attempt_lines([], runs, conditions), "curated record")
+refused("V05 a shifted denominator is refused", lambda: attempt_lines(attempts, runs, {"T0": {"runs": 10}, "T1": {"runs": 8}}), "denominator")
+
+
+def fixture(edit):
+    """The synthetic cases after `edit` changed a copy of the fixture folder, through the pre-send check."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(shutil.copytree(f.SYNTHETIC, Path(tmp) / "synthetic"))
+        edit(root)
+        f.check_synthetic(*f.synthetic_cases(root), runs)
+
+
+def replace(name, old, new):
+    def edit(root):
+        text = (root / name).read_text(encoding="utf-8")
+        assert old in text
+        (root / name).write_text(text.replace(old, new, 1), encoding="utf-8")
+    return edit
+
+
+OK_RUN = "cases/ok-pair/" + sorted(p.name for p in (f.SYNTHETIC / "cases" / "ok-pair").glob("*-evaluation.yaml"))[0]
+fixture(lambda root: None)
+refused("send: an unclassified spec field is refused", lambda: fixture(replace("experiment.synthetic.yaml", "  question:", "  extra: x\n  question:")), "unclassified spec fields ['spec.extra']")
+refused("send: an unclassified expectation is refused", lambda: fixture(replace("cases/ok-pair/expect.json", '"registry"', '"extra": 1, "registry"')), "unclassified expectation")
+refused("send: a name that is not synthetic is refused", lambda: fixture(replace(OK_RUN, "model: syn-model", "model: " + runs[0]["model"])), "not a synthetic fixture")
+refused("send: a measured value is refused", lambda: fixture(replace("cases/ok-pair/" + Path(OK_RUN).name, "wallClockMs: ", f"wallClockMs: {runs[0]['wall_clock_ms']} # ")), "equals a measured value")
+check("send: only the spec fields the analysis reads", {path for path, _ in c.flatten(spec)} == f.SENT_SPEC)
 
 stamped = tables | {"snapshot": [tables["snapshot"][0] | {"ingested_at": "2026-12-11T00:00:00.000001+00:00"}]}
 

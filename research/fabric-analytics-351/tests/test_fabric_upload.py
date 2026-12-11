@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-send check of W06 (#351, PR-C): only the allowlisted snapshot becomes a payload. Sends nothing."""
+"""Pre-send check of W06 and the row checks of the Notebook code (#351, PR-C). Sends nothing; needs no Spark."""
 from pathlib import Path
 import base64
 import gzip
@@ -53,9 +53,50 @@ with tempfile.TemporaryDirectory() as tmp:
     refuse("missing table", lambda bad: (bad / "attempt.jsonl").unlink(), "files must be exactly")
     refuse("changed value", edit("run.jsonl", '"input_tokens": 60182', '"input_tokens": 60183'), "run: differs")
     refuse("added field", edit("run.jsonl", '{"acceptance_passed"', '{"notes": "x", "acceptance_passed"'), "run: differs")
-    refuse("text in ingested_at", edit("snapshot.jsonl", '"ingested_at": "', '"ingested_at": "note '), "rejected")
+    stamp = json.loads((good / "snapshot.jsonl").read_text(encoding="utf-8"))["ingested_at"]
+    for name, value in (("text in ingested_at", "note " + stamp), ("ingested_at without a time zone", "2026-12-11T00:00:00"),
+                        ("ingested_at in another zone", "2026-12-11T09:00:00+09:00")):
+        refuse(name, edit("snapshot.jsonl", stamp, value), "ingested_at: not the UTC form")
+    refuse("impossible date in ingested_at", edit("snapshot.jsonl", stamp, "2026-13-11T00:00:00+00:00"), "rejected: ")
     refuse("synthetic run kind", edit("run.jsonl", '"run_kind": "real"', '"run_kind": "synthetic"'), "run: differs")
     refuse("another snapshot id", lambda bad: bad.rename(bad.parent / "snap-other"), "directory name")
+
+    def linked_directory(bad):
+        real = bad.rename(bad.parent / "real")
+        bad.symlink_to(real, target_is_directory=True)
+
+    def linked_table(bad):
+        real = (bad / "run.jsonl").rename(bad.parent / "run.jsonl")
+        (bad / "run.jsonl").symlink_to(real)
+
+    refuse("symlinked directory", linked_directory, "rejected: ")
+    refuse("symlinked table", linked_table, "rejected: ")
+
+    # Notebook code: the part before the first Spark call is plain Python.
+    notebook = {}
+    exec((PLAN_ROOT / "fabric" / "v08_run.py").read_text(encoding="utf-8").split("# SPARK FROM HERE")[0], notebook)
+    canon, flatten, DDL, NESTED = (notebook[k] for k in ("canon", "flatten", "DDL", "NESTED"))
+    source = {t: [json.loads(line) for line in (good / f"{t}.jsonl").read_text(encoding="utf-8").splitlines()] for t in DDL}
+    check("the row check accepts reordered rows", canon([{"n": 1}, {"n": 2}]) == canon([{"n": 2}, {"n": 1}]))
+    for name, other in (("1.0", {"n": 1.0}), ("true", {"n": True}), ("text", {"n": "1"}), ("null", {"n": None}), ("a missing key", {})):
+        check(f"the row check tells 1 from {name}", canon([{"n": 1}]) != canon([other]))
+    KINDS = {"string": str, "timestamp": str, "bigint": int, "double": float, "boolean": bool, "array<string>": list}
+
+    def misfits(tables):
+        out = []
+        for t, ddl in DDL.items():
+            columns = {name: (kind, rest) for name, kind, *rest in (column.split() for column in ddl.split(", "))}
+            for row in flatten(tables[t]):
+                if set(row) != set(columns):
+                    out.append((t, sorted(set(row) ^ set(columns))))
+                out += [(t, k, v) for k, v in row.items() if k in columns and
+                        not (type(v) is KINDS[columns[k][0]] or (v is None and not columns[k][1]))]
+        return out
+
+    check("the declared columns, types and nulls fit every row", misfits(source) == [], misfits(source)[:3])
+    check("a type change does not fit", misfits(source | {"run": [source["run"][0] | {"input_tokens": 1.0}]}) != [])
+    check("a null in a required column does not fit", misfits(source | {"run": [source["run"][0] | {"verdict": None}]}) != [])
+    check("nested columns survive the text form", all(json.loads(flatten([row])[0][k]) == row[k] for row in source["snapshot"] for k in NESTED))
 
 print(f"{sum(results)}/{len(results)} checks passed")
 sys.exit(not all(results))

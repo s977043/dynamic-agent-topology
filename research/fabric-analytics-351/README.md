@@ -25,7 +25,7 @@ DAT の実行証拠（EXP-001 の 18 Run、paired block、失敗 attempt、既�
 | `fabric/v08_run.py` | Fabric Notebook で動かす V08 のコード（取り込み・Delta 往復・集計・SQL 照合・図） |
 | `tests/test_plan_contracts.py` | 契約・許可リスト・fixture の機械検査 |
 | `tests/test_local_pipeline.py` | 抽出と集計の検証（V01・V02・V04・V06・V07、V09 のローカル分） |
-| `tests/test_fabric_upload.py` | 送信前検査の正常系 1 件と負例 7 件 |
+| `tests/test_fabric_upload.py` | 送信前検査の正常系と負例、Notebook コードのうち Spark を使わない部分（型と行の照合）の検査 |
 | `evidence/pr-b-local.md` | PR-B のローカル検証の実行記録 |
 | `evidence/pr-c-fabric.md` | PR-C の送信前検査と Fabric 実行の記録 |
 

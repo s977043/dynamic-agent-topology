@@ -43,6 +43,8 @@
 - 時刻は `snapshot.ingested_at` だけ。安定 digest・行・集計には使わない。
 - **物理テーブルは 5 つ**（snapshot / run / attempt / pair / decision）。Issue のテーブル候補のうち `experiments` は run の distinct による view、`evidence` は run の `source_*` 列と `v_evidence_trace` view で代替する（独立した本文テーブルは作らない。evidence の本文は送信禁止）。
 
+- **Fabric の Delta 表での型**: 列の型と null の可否は [fabric/v08_run.py](../fabric/v08_run.py) の `DDL` で宣言し、実際の表と照合する。snapshot の `sources`・`experiment_spec`・`curated_seed` は JSON 文字列で持つ。
+
 ## 1. snapshot（キー: `snapshot_id`）
 
 | 列 | 型 | null | 出所 | 備考 |

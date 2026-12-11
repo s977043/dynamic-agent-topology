@@ -56,6 +56,8 @@
 | `transform_version` | string | 不可 | PR-B で固定 | 同上 |
 | `stable_input_digest` | string(64) | 不可 | 導出 | sha256(source_commit, allowlist_version, transform_version, curated seed 投影の sha256, 昇順の `path NUL blob_sha`)。時刻・ファイル列挙の順序と重複を含まない。判断・attempt・環境などの訂正は seed の投影を通じて digest を変え、送らない自由文だけの変更では変わらない |
 | `expected_run_count` / `expected_pair_count` | integer | 不可 | curated seed | 18 / 9。取り込み後の実数と照合（V01） |
+| `experiment_spec` | struct | 不可 | experiment.yaml の許可フィールド | 条件と統制（同一 Runtime / Model / Effort）。書き出した表だけで再集計するために持つ（V09） |
+| `curated_seed` | struct | 不可 | curated seed の投影 | 比較スコープ・除外理由。同上 |
 | `ingested_at` | timestamp | 不可 | 取り込み時 | digest から除外する唯一の可変メタデータ |
 
 snapshot の同一性（出典の同一性で決める。公開内容の同一性とは別）:
@@ -68,7 +70,7 @@ snapshot の同一性（出典の同一性で決める。公開内容の同一�
 | seed の送らない自由文だけが変わる | 同じ | seed は投影を digest に入れる |
 | 許可リスト版・変換版が変わる | 別 | |
 
-公開内容が同じかを確かめたい場合は、送信する投影の digest を別の列として PR-B で持つ（本 PR では未実装）。
+公開内容が同じかは、`snapshot_id` ではなく行の内容を比べて確かめる（公開内容の digest 列は持たない）。
 
 再投入規則: 同じ `snapshot_id` は upsert ではなく**置換しない**。行数・digest・集計が一致することを確認して終了する（V06）。別 snapshot は別 `snapshot_id` として併存し、混同しない。
 
@@ -105,7 +107,7 @@ snapshot の同一性（出典の同一性で決める。公開内容の同一�
 | `failure_class` | enum | `infrastructure_failure` / `model_not_started` / `aborted` / `unknown`。記録のない分類を推測しない |
 | `excluded_from_complete_denominator` | boolean | v1 は常に true |
 | `source_path`, `source_anchor`, `source_blob_sha` | string | 公開文書への参照のみ |
-| `counts_as_attempt` | enum | `true` / `false` / `UNDECIDED`（レビューで決める。[PLAN.md](../PLAN.md) §未決事項） |
+| `counts_as_attempt` | enum | `true` / `false` / `UNDECIDED`。curated seed に記載がなければ null（推測で埋めない）（レビューで決める。[PLAN.md](../PLAN.md) §未決事項） |
 
 表示規則: 件数は「記録済み N 件」と書き、`record_level` の内訳を必ず併記する。EXP-001 では `mention_only` の `counts_as_attempt` が `UNDECIDED` の間、「記録 3 件（artifact あり 2 件・言及のみ 1 件）」と表示し、成功率の分母は完了 Run 18 件のままにする。全 attempt の網羅率・失敗確率・成功確率を出さない。未記録分は `unknown`（0 ではない）。
 
@@ -117,17 +119,17 @@ snapshot の同一性（出典の同一性で決める。公開内容の同一�
 | --- | --- | --- | --- |
 | `comparison_scope` | enum | curated seed | `all_18`（記述的。既存判断の基礎）/ `excl_env_confounded_16`（感度分析） |
 | `baseline_run_id`, `candidate_run_id` | string | run | 片側欠落なら null |
-| `structural_status` | enum | `compare_paired_blocks.py` | `paired` / `invalid` / `excluded` |
+| `structural_status` | enum | 独立実装（`compare_paired_blocks.py` と全キー照合） | `paired` / `invalid` / `excluded` |
 | `comparable` | boolean | 導出 | `structural_status = paired` かつ環境レジストリ内 |
 | `reject_reasons` | array<enum> | 導出 | `DUPLICATE_CONDITION`, `MISSING_OR_UNEXPECTED_CONDITION`, `CONTROL_MISMATCH_RUNTIME` / `_MODEL` / `_EFFORT`, `CONTROL_MISSING_EFFORT`, `UNKNOWN_ENVIRONMENT`, `EXCLUDED_BY_SCOPE`, `UNMAPPED_PROBLEM`。正本のメッセージを対応づけ、未対応の文言は `UNMAPPED_PROBLEM` で拒否（無視しない） |
 | `exclusion_reason_code`, `exclusion_ref` | string | curated seed | 例 `environment_confounded` + DECISION.md の節。自由文は送らない |
-| `evidence_gate_state` | enum | run | `all_gates_passed` / `gates_not_passed` / `not_recorded`（両側の gates と completeness の記述。良否の判定ではない） |
+| `evidence_gate_state` | enum | run | `all_gates_passed` / `gates_not_passed` / `not_recorded`（両側の gates と completeness の記述。良否の判定ではない）。両側とも `passed_gates = required_gates` かつ completeness 1 なら `all_gates_passed`、Run が 2 件そろわなければ `not_recorded` |
 | `decision_ref` | string | decision | 最終判断（`#judgment`）の参照。判断の根拠スコープ（`all_18`）の行にだけ入れ、それ以外は null。16 件の行に 18 件の判断を紐付けたら拒否（V03） |
 | `decision_scope_match` | enum | 導出 | `basis`（判断の根拠スコープ。`decision_ref` あり）/ `sensitivity_only`（判断の感度分析スコープ。`decision_ref` は null で、判断行の `sensitivity_scopes` から「判断は 18 件版」と併記する）/ `none`（該当する記録なし） |
 | `delta_*` | number/int | 正本と同じ式 | 片側が null なら null + 理由 |
 | `total_tokens_ratio`, `wall_clock_ms_ratio` | double | 正本と同じ式 | 分母 0・欠測は null + `null_reasons`（0 や推定で埋めない） |
 | `null_reasons` | array<string> | 正本の文言 | |
-| `source_*` | | | 両 Run の evaluation.yaml の commit / path / blob SHA へ辿れる |
+| `baseline_source_*`, `candidate_source_*` | string | run | 両 Run の evaluation.yaml の path / blob SHA。commit は snapshot の `source_commit` |
 
 ## 5. decision（キー: `snapshot_id` + `decision_ref`）
 

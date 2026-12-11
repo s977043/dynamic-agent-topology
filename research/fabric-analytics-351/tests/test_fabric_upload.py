@@ -80,6 +80,29 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the row check accepts reordered rows", canon([{"n": 1}, {"n": 2}]) == canon([{"n": 2}, {"n": 1}]))
     for name, other in (("1.0", {"n": 1.0}), ("true", {"n": True}), ("text", {"n": "1"}), ("null", {"n": None}), ("a missing key", {})):
         check(f"the row check tells 1 from {name}", canon([{"n": 1}]) != canon([other]))
+    decide, sql_agrees = notebook["decide"], notebook["sql_agrees"]
+
+    def fails(action, needle):
+        try:
+            action()
+        except AssertionError as error:
+            return needle in str(error)
+        return False
+
+    flat = {t: flatten(rows) for t, rows in source.items()}
+    later = flat | {"snapshot": [flat["snapshot"][0] | {"ingested_at": "2026-01-01T00:00:00.000001+00:00"}]}
+    changed = flat | {"run": [flat["run"][0] | {"input_tokens": 1}] + flat["run"][1:]}
+    check("a new snapshot is written", decide({t: [] for t in flat}, flat) == "written")
+    check("the same snapshot is left unchanged", decide(flat, flat) == "unchanged")
+    check("the same snapshot at another time is left unchanged", decide(flat, later) == "unchanged")
+    check("a changed row is refused", fails(lambda: decide(flat, changed), "not replaced"))
+    check("a half-written snapshot is refused", fails(lambda: decide(flat | {"decision": []}, flat), "not replaced"))
+    means = {"T0": {"runs": 9, "meanTotalTokens": 10.0, "meanWallClockMs": 5.0}, "T1": {"runs": 9, "meanTotalTokens": 20.0, "meanWallClockMs": 6.0}}
+    sql = [{"condition": k, "n": m["runs"], "tokens": m["meanTotalTokens"], "ms": m["meanWallClockMs"]} for k, m in means.items()]
+    check("matching SQL totals pass", sql_agrees(sql, means) is None)
+    check("no SQL rows are refused", fails(lambda: sql_agrees([], means), "SQL conditions"))
+    check("a missing SQL condition is refused", fails(lambda: sql_agrees(sql[:1], means), "SQL conditions"))
+    check("a different SQL value is refused", fails(lambda: sql_agrees([sql[0], sql[1] | {"tokens": 20.001}], means), "SQL differs"))
     KINDS = {"string": str, "timestamp": str, "bigint": int, "double": float, "boolean": bool, "array<string>": list}
 
     def misfits(tables):

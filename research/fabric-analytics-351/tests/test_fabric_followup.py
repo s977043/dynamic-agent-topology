@@ -116,7 +116,7 @@ def fixture(edit):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(shutil.copytree(f.SYNTHETIC, Path(tmp) / "synthetic"))
         edit(root)
-        f.check_synthetic(*f.synthetic_cases(root), runs)
+        f.checked_cases(runs, root)
 
 
 def replace(name, old, new):
@@ -133,6 +133,8 @@ refused("send: an unclassified spec field is refused", lambda: fixture(replace("
 refused("send: an unclassified expectation is refused", lambda: fixture(replace("cases/ok-pair/expect.json", '"registry"', '"extra": 1, "registry"')), "unclassified expectation")
 refused("send: a name that is not synthetic is refused", lambda: fixture(replace(OK_RUN, "model: syn-model", "model: " + runs[0]["model"])), "not a synthetic fixture")
 refused("send: a measured value is refused", lambda: fixture(replace("cases/ok-pair/" + Path(OK_RUN).name, "wallClockMs: ", f"wallClockMs: {runs[0]['wall_clock_ms']} # ")), "equals a measured value")
+refused("send: a renamed case is refused", lambda: fixture(lambda root: (root / "cases/ok-pair").rename(root / "cases/REVIEW_MARKER")), "not the approved fixtures")
+refused("send: a changed value outside the measured columns is refused", lambda: fixture(replace(OK_RUN, "agentInvocations: ", f"agentInvocations: {runs[0]['agent_invocations']} # ")), "not the approved fixtures")
 check("send: only the spec fields the analysis reads", {path for path, _ in c.flatten(spec)} == f.SENT_SPEC)
 
 stamped = tables | {"snapshot": [tables["snapshot"][0] | {"ingested_at": "2026-12-11T00:00:00.000001+00:00"}]}

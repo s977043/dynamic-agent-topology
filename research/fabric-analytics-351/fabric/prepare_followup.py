@@ -62,6 +62,22 @@ def check_synthetic(spec, cases, real_runs):
                 raise ValueError(f"{name}: {column} equals a measured value")
 
 
+def approved(folder_root):
+    """Refuse fixture files that differ from approved-fixtures.json: case names, rows and expectations are pinned."""
+    pinned = c.load_json(PLAN_ROOT / "fabric" / "approved-fixtures.json")["files"]
+    found = {str(p.relative_to(folder_root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder_root.rglob("*")) if p.is_file()}
+    if found != pinned:
+        raise ValueError(f"not the approved fixtures: {sorted(set(found.items()) ^ set(pinned.items()))[:3]}")
+
+
+def checked_cases(real_runs, folder_root=SYNTHETIC):
+    """What the cell may carry of the fixtures, after every pre-send check."""
+    spec, cases = synthetic_cases(folder_root)
+    check_synthetic(spec, cases, real_runs)
+    approved(folder_root)
+    return spec, cases
+
+
 def synthetic_cases(folder_root=SYNTHETIC):
     """Run rows of each fixture case with what the canonical script and expect.json say about them."""
     spec = yaml.safe_load((folder_root / "experiment.synthetic.yaml").read_text(encoding="utf-8"))
@@ -112,9 +128,8 @@ def real_result():
 
 
 def cell():
-    spec, cases = synthetic_cases()
     snapshot_id, result, real_runs = real_result()
-    check_synthetic(spec, cases, real_runs)
+    spec, cases = checked_cases(real_runs)
     files = {name: (PLAN_ROOT / "scripts" / name).read_bytes() for name in CODE}
     files["expected.json"] = json.dumps({"spec": spec, "cases": cases, "result": result, "shown": shown()}, ensure_ascii=False, sort_keys=True).encode("utf-8")
     helpers = (PLAN_ROOT / "fabric" / "v08_run.py").read_text(encoding="utf-8").split("# SPARK FROM HERE")[0]

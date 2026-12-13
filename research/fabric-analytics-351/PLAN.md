@@ -1,13 +1,13 @@
 # #351 計画・契約・検証設計（PR-A）
 
-**PROPOSED / G2 通過 / G1 承認 / G3 GO（合成データのみ、W04 合格）。実測データは Fabric に送っていない（§5）。** 正本は [#351](https://github.com/s977043/dynamic-agent-topology/issues/351) と実行計画 v1.0（2026-12-05 コメント）。本書は W01 の残りと W03 のローカル成果物、W02・W04 の結果の記録。
+**PROPOSED / G2 通過 / G1 承認 / G3 GO（W04・V08 合格）。** 実測データを Fabric に送ったのは W06（PR-C）以降で、許可リストを通した snapshot だけ（§5）。 正本は [#351](https://github.com/s977043/dynamic-agent-topology/issues/351) と実行計画 v1.0（2026-12-05 コメント）。本書は W01 の残りと W03 のローカル成果物、W02・W04 の結果の記録。
 
 区分: **[実測]** 実行して得た出力、**[設計]** 本 PR で決めた案、**[未確認]** 確認していないこと。
 
 ## 1. 境界（変更しないもの）
 
 - EXP-001 の凍結データ（`experiments/EXP-001-t0-vs-t1/**`）、`scripts/`、`schemas/`、`docs/`、`.github/`、AGENTS.md / CLAUDE.md / `.claude` / `.codex`。差分 0 は `tests/test_plan_contracts.py` の E8 が `git diff` / `git status` で検査する（`experiments/` は基準 commit、それ以外は `origin/main` との merge-base が比較先）。
-- 実 API、秘密情報の読み取り、新規依存、新規有料モデル実行は行っていない。Fabric に作ったのは W04 用の Workspace・Lakehouse・Notebook と合成データ 8 行のテーブルだけで、EXP-001 のデータは送っていない（§5）。
+- 実 API、秘密情報の読み取り、新規依存、新規有料モデル実行は行っていない。W04 の時点で Fabric に作ったのは Workspace・Lakehouse・Notebook と合成データ 8 行のテーブルだけだった。W06 以降に送ったものは §5 と各 PR の記録に書く。
 - 検証スクリプトは Python 3.12 + `requirements-ci.txt`（PyYAML・jsonschema）のみ。CI（`spec-lint.yml`）へは配線しない（変更すると規則変更 PR になる）。
 
 ## 2. W01 実測ログ（基準 commit での読み取り専用監査）

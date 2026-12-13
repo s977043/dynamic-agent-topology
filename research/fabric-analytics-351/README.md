@@ -24,7 +24,7 @@ DAT の実行証拠（EXP-001 の 18 Run、paired block、失敗 attempt、既�
 | `fabric/prepare_upload.py` | 送信前検査。許可リストを通した snapshot だけを Notebook のセルに変換する。送信はしない |
 | `fabric/v08_run.py` | Fabric Notebook で動かす V08 のコード（取り込み・Delta 往復・再投入・集計・SQL 照合・図） |
 | `fabric/prepare_followup.py`・`fabric/followup_run.py` | 2 つ目の Notebook セル（V04 の合成ケース、V03・V05 の表示、V09 の書き出し）を作る。実測データは含めない |
-| `fabric/verify_export.py` | ダウンロードした Notebook だけから主要集計を再現し、正本と照合する（V09） |
+| `fabric/verify_export.py` | ダウンロードした Notebook から取り出したものだけで主要集計を再現し、このリポジトリの正本と照合する（V09） |
 | `tests/test_plan_contracts.py` | 契約・許可リスト・fixture の機械検査 |
 | `tests/test_local_pipeline.py` | 抽出と集計の検証（V01・V02・V04・V06・V07、V09 のローカル分） |
 | `tests/test_fabric_upload.py` | 送信前検査の正常系と負例、Notebook コードのうち Spark を使わない部分（型・行・SQL 結果の照合、再投入の判定）の検査 |
@@ -48,5 +48,5 @@ python -B research/fabric-analytics-351/scripts/aea_extract.py --out /path/outsi
 
 ## 言えること・言えないこと
 
-- 言えること: 許可リストと fixture が設計どおりに働くこと、既存の summarizer / compare の出力を独立実装が許容誤差内で再現できること（実データ 18 件・16 件は両スクリプトの全キー、異常系 fixture 7 ケースは `compare_paired_blocks.py` の全キー。[記録](evidence/pr-b-local.md)）。EXP-001 の主要集計が Fabric 上でもローカルと同じ値になること（[記録](evidence/pr-c-fabric.md)）。異常系 fixture が Fabric 上でも同じ判定になることと、Fabric からエクスポートした Notebook だけで主要集計を再現できること（[記録](evidence/pr-d-fabric.md)）。
+- 言えること: 許可リストと fixture が設計どおりに働くこと、既存の summarizer / compare の出力を独立実装が許容誤差内で再現できること（実データ 18 件・16 件は両スクリプトの全キー、異常系 fixture 7 ケースは `compare_paired_blocks.py` の全キー。[記録](evidence/pr-b-local.md)）。EXP-001 の主要集計が Fabric 上でもローカルと同じ値になること（[記録](evidence/pr-c-fabric.md)）。異常系 fixture が Fabric 上でも同じ判定になることと、Fabric からエクスポートした Notebook の中身だけで主要集計を再現できること（[記録](evidence/pr-d-fabric.md)）。
 - 言えないこと: 分析層が新しい発見を生むこと、EXP-001 の結論の一般化。EXP-001 の結論そのものを新規発見とは主張しない。

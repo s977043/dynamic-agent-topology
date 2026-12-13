@@ -1,7 +1,7 @@
 file aea_analyze.py fecefdd91e0294970964bf90f550f5f83e60a5ca6f7974ccd3c52b2b6c6d40d5
 file aea_contract.py 36983a73d86194e8bb48efea6578fa123d4e8466b0740c1bece1180fea9a4ca0
 file aea_extract.py 210f41c92639e5440597ad7b619ab23f9a737207c4e61a4c56b862874d0b8043
-file expected.json 54bd6e56aa988b4131a169c066a11e364deafc69bee0364cc83b00e7dba82288
+file expected.json fc3040351f7d951ccbc2972d95b4af4a51734a25881d54344cf2bc057f4afcf8
 V04 control-mismatch runs 8 status INCONCLUSIVE {"ctl-b1": ["CONTROL_MISMATCH_RUNTIME"], "ctl-b2": ["CONTROL_MISMATCH_MODEL"], "ctl-b3": ["CONTROL_MISMATCH_EFFORT"], "ctl-b4": ["CONTROL_MISSING_EFFORT", "UNKNOWN_ENVIRONMENT"]}
 V04 duplicate-condition runs 5 status PARTIAL {"dup-b1": ["DUPLICATE_CONDITION"], "dup-b2": "comparable"}
 V04 missing-one-side runs 3 status PARTIAL {"miss-b1": "comparable", "miss-b2": ["MISSING_OR_UNEXPECTED_CONDITION"]}
@@ -11,7 +11,7 @@ V04 unknown-environment runs 2 status PAIRED {"unk-b1": ["UNKNOWN_ENVIRONMENT"]}
 V04 zero-denominator runs 2 status PAIRED {"zero-b1": "comparable"}
 V04 PASS 7 cases, 28 rows, synthetic table dropped, real tables unchanged {"snapshot": 1, "run": 1, "attempt": 1, "pair": 1, "decision": 1}
 aggregates SHA-256 68e827d33075af29b073ef1ff9ca83b1e2721c4234a4ad8e711dec584790ed74
-V05 complete runs 18 = denominator of every rate {"T0": 9, "T1": 9}
+V05 complete runs 18, by condition {"T0": 9, "T1": 9}
 V05 recorded attempts 3 {"artifact_backed": 2, "mention_only": 1}, outside the denominator; unrecorded attempts: unknown
 V05 ATT-EXP-001-regression-safe-divide-r03-T0-01 | mention_only | model_not_started | counts as attempt: UNDECIDED | experiments/EXP-001-t0-vs-t1/DECISION.md
 V05 ATT-EXP-001-train-normalize-name-r01-T0-01 | artifact_backed | infrastructure_failure | counts as attempt: not recorded | docs/EXP-001_RETRY_51_ATTEMPTS.md

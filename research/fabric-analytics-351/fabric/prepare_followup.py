@@ -65,6 +65,9 @@ def check_synthetic(spec, cases, real_runs):
 def approved(folder_root):
     """Refuse fixture files that differ from approved-fixtures.json: case names, rows and expectations are pinned."""
     pinned = c.load_json(PLAN_ROOT / "fabric" / "approved-fixtures.json")["files"]
+    links = [str(p.relative_to(folder_root)) for p in folder_root.rglob("*") if p.is_symlink()]
+    if folder_root.is_symlink() or links:
+        raise ValueError(f"not the approved fixtures: symbolic link {links[:3]}")
     found = {str(p.relative_to(folder_root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder_root.rglob("*")) if p.is_file()}
     if found != pinned:
         raise ValueError(f"not the approved fixtures: {sorted(set(found.items()) ^ set(pinned.items()))[:3]}")

@@ -135,6 +135,7 @@ refused("send: a name that is not synthetic is refused", lambda: fixture(replace
 refused("send: a measured value is refused", lambda: fixture(replace("cases/ok-pair/" + Path(OK_RUN).name, "wallClockMs: ", f"wallClockMs: {runs[0]['wall_clock_ms']} # ")), "equals a measured value")
 refused("send: a renamed case is refused", lambda: fixture(lambda root: (root / "cases/ok-pair").rename(root / "cases/REVIEW_MARKER")), "not the approved fixtures")
 refused("send: a changed value outside the measured columns is refused", lambda: fixture(replace(OK_RUN, "agentInvocations: ", f"agentInvocations: {runs[0]['agent_invocations']} # ")), "not the approved fixtures")
+refused("send: a case added through a symbolic link is refused", lambda: fixture(lambda root: (root / "cases/REVIEW_MARKER").symlink_to(root / "cases/ok-pair")), "symbolic link")
 check("send: only the spec fields the analysis reads", {path for path, _ in c.flatten(spec)} == f.SENT_SPEC)
 
 stamped = tables | {"snapshot": [tables["snapshot"][0] | {"ingested_at": "2026-12-11T00:00:00.000001+00:00"}]}

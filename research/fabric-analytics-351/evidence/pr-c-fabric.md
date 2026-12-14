@@ -48,7 +48,7 @@ Delta の表では、`snapshot` の構造化列（`sources`・`experiment_spec`�
 
 ![Fabric Notebook の実行ログの後半](v08-log-2.png)
 
-18 件版の図（`*` は T0 と T1 で環境が異なるペア）。16 件版の図は作っていない:
+18 件版の図（`*` は T0 と T1 で環境が異なるペア）。16 件版の図は [PR-D](pr-d-fabric.md) で作った:
 
 ![T1 / T0 の token 比](v08-chart.png)
 
@@ -63,7 +63,7 @@ Delta の表では、`snapshot` の構造化列（`sources`・`experiment_spec`�
 
 ## この記録で言えないこと
 
-- V04 の Fabric 分（合成 fixture 7 ケース）と、V09 の Fabric 分（エクスポートした Notebook・データからの再現）は未実施。
+- V04 の Fabric 分（合成 fixture 7 ケース）と、V09 の Fabric 分（エクスポートした Notebook・データからの再現）。[PR-D](pr-d-fabric.md) で実施した。
 - 実測の snapshot を 2 つ、同じ表に並べたときの Fabric 上の挙動。確かめたのは、合成データを別の表に置いた場合だけ。
 - 一時表と一時ファイルの削除が完了したこと。セルの中で削除するが、結果は画面に出していない。
 - Fabric でなければできない分析があること。ここで示したのは、既存の集計が Fabric 上でも同じ値になること。

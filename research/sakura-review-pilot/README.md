@@ -38,7 +38,7 @@ PYTHONDONTWRITEBYTECODE=1 python3.12 research/sakura-review-pilot/scripts/evalua
 
 SQLite `synchronous=FULL` のcommitでin-flightを保存してからfake送信する。ファイルロックで同時起動を拒否、全予定callを開始時に確保、完了済み/失敗済みは再送しない。Train/Test共通cap、固定seed/matrix/freezeを照合する。cap到達後の未送信はplannedのまま残す。SQLite破損・結果不正は保持して拒否する。ローカルファイル改竄への暗号学的耐性は提供しない。
 
-401/403・redirect・予期しないHTTP・model変更・秘密パターンは永続STOP。429/5xxは失敗として保持し自動再試行0回。timeoutはunknown、クラッシュのin-flightも再開時unknownとし、自動再発行しない。Aが失敗すればB/Cはupstream-failure。これは、実通信に対する安全性の実証ではない。別moduleに固定HTTPS URL・redirect禁止・timeout・承認Gateを追加した。自動retryは0回。新差分の独立レビューと実測preflightは別途必要。
+401/403・redirect・予期しないHTTP・model変更・秘密パターンは永続STOP。429/5xxは失敗として保持し自動再試行0回。timeoutはunknown、クラッシュのin-flightも再開時unknownとし、自動再発行しない。Aが失敗すればB/Cはupstream-failure。これは、実通信に対する安全性の実証ではない。別moduleに固定HTTPS URL・redirect禁止・timeout・承認Gateを追加した。自動retryは0回。追加済みの接続/Gate準備は別セッションの独立レビューとCIを経てmerge済み。実測preflightは未実施で別途必要。今後の差分は新たに独立レビューが要る。
 
 保存は形式検証済みfindings、usageの数値3項目、時間、状態、UTC開始/終了、request hash、HTTP status、許容値だけのfinish reason、内部で生成したfailure reasonのみ。不正JSON・打切り・model不一致でも観測した数値usageを保持する。raw応答・ヘッダー・エラー本文・内部reasoning・環境変数は保存しない。既知の秘密形式は拒否するが、任意の秘密を完全に検知する保証はない。**公開は別の人手確認を要する。** `.gitignore` は補助であり、無害化やGit外保存の代わりではない。
 
@@ -63,7 +63,7 @@ G0で確認したmainは `ed4b1082a290005c7c0b010ddb709def77521e64`。#340 head 
 
 無償プラン・モデル利用可能・RAG 0件・料金0円表示は依頼時点の観測。トークン保存は本人申告で技術検証していない。残量表示「-」と表示不一致の注意により最新残量・費用は未確定。
 
-**残Gate:** G1の限定的feasibility/役割指示pilotとしてのケース採択は別セッションで確認済み（実務代表性/難易度/効果は未実証、本人のcaseAcceptanceRefは必要）、G2の独立レビュー/関連CI、G3の最新プラン/残量/費用/Operator/対象head/範囲/期限の明示承認、G4実測preflight/Train、G5の設定・oracle・採否/負担基準の凍結とTest承認。G3でTestを許可しない。表示制約で残量・費用を判断できなければNO-GO。本タスク中の実APIは常に禁止。追加したAPI接続/Gateの候補は新差分としてレビューし、実動作はG3以降にのみ確認する。
+**残Gate:** G1の限定的feasibility/役割指示pilotとしてのケース採択は別セッションで確認済み（実務代表性/難易度/効果は未実証、本人のcaseAcceptanceRefは必要）、G2（接続/Gate準備の独立レビュー・CIは完了。今後の差分は再度必要）、G3の最新プラン/残量/費用/Operator/対象head/範囲/期限の明示承認、G4実測preflight/Train、G5の設定・oracle・採否/負担基準の凍結とTest承認。G3でTestを許可しない。表示制約で残量・費用を判断できなければNO-GO。本タスク中の実APIは常に禁止。今後追加するAPI接続/Gateの差分は新たにレビューし、実動作はG3以降にのみ確認する。
 
 将来の承認案は、reviewedHead/CI・Operator/環境・公開合成入力だけの送信範囲・allowedStages・上限・予想費用・停止条件・単一のGit外台帳・validUntilを埋めて提示する。候補はpreflight≤6、Train18、Test108、通常≤132、hard cap200（未承認）。空欄や期限切れの承認では実行しない。
 

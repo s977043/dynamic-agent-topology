@@ -87,4 +87,4 @@ H1反例は、`complexity=low`・`ambiguity=low`・`risk=high` で、`existingEv
 - **River Review**: [PR #2881](https://github.com/s977043/river-review/pull/2881)のVerification-First評価と[PR #2900](https://github.com/s977043/river-review/pull/2900)の状態遷移レビューを正本候補として参照。反例を新しい独立の判定エンジンにせず、既存evaluation/fixtureへ取り込めるか先に確認する。
 - **DAT**: #277はCLOSEDで、H1は未採用。採用するには別途の事前比較と人間の意思決定が必要。計算結果をPolicy・public contract・実モデル起動許可へ昇格させない。
 
-**このPoCを変更するときのGate**: Python 3.12 CI、exact-head diff、別セッションの独立レビュー、凍結対象への変更ゼロ、Human-only操作の不実行を確認する。いずれか不明ならmergeせず、検証が成功したと主張しない。TLA+を追加する判断は、再試行・並行・状態遷移の反例が既存テストでは取りこぼされる実例を確認してから行う。
+**このPoCを変更するときのGate**: merge条件は [AGENTS.md](../../AGENTS.md) と [AGENT_HARNESS](../AGENT_HARNESS.md) のHOTL規約に従う。加えて、本PoCのテストは必須CIに未配線なので、CIの成功ではなく `scripts/test_audit_routing_states.py` をPython 3.12で実行した結果で確認する。凍結対象への変更ゼロ、Human-only操作の不実行も確認する。いずれか不明ならmergeせず、検証が成功したと主張しない。TLA+を追加する判断は、再試行・並行・状態遷移の反例が既存テストでは取りこぼされる実例を確認してから行う。

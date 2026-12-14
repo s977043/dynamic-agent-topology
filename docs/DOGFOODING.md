@@ -117,4 +117,19 @@ Consumer側では、既存のTask / Spec / CI governanceへDAT Artifactを追加
 - 記録の単位: 2026-10-23 以降の記録は作業の区切り単位、それ以前はウェーブ単位で、両者が混在している。H1 は記録単位の取得率なので、この混在は判定に影響しない
 - 未取得の主因の見立て（推測・未確認）: 未取得 9 件のうち 8 件が `endedAt` の `unknown` で、記録時に終了時刻を確かめる情報源がなかった可能性がある
 - 次の手順（判定時点では候補、同日に実施）: 2026-10-23 に adapter の記録手順（`adapters/claude-code/RUN_OBSERVATION.md`・`adapters/codex/RUN_OBSERVATION.md`）を、ほかに確かな終了時刻がなければ `endedAt` に記録時刻を入れる形に変えた。H1 の再判定は、この変更の後に保存した記録だけを対象にし、それより前の記録と合算しない。変更したこと自体を取得率の改善の証拠として扱わない
-- H2（`topologyEquivalent` の再現性）は未判定
+- H2（`topologyEquivalent` の再現性）は、この測定の時点では未判定（後の判定は下の「OBS-H1 再判定と OBS-H2」）
+
+## OBS-H1 再判定と OBS-H2 — RunObservation の段階 4 の判定
+
+上の OBS-H1（2026-10-23、中間）の後に行った判定です。条件・除外・独立レビューの詳細は、各コメントを正本とします。
+
+| 仮説 | 判定日 | 対象 | 結果 | 判定 | 記録 |
+|---|---|---|---|---|---|
+| H1（取得率） | 2026-10-25 | `startedAt` が 2026-10-23T04:48Z 以降の 23 件・7 project | `outcome` 100%、`endedAt` 87%、`reviews` の指摘数 96%、`rework` 100%、`runtime` 100%、`model` 87% | **支持** | [#223 の H1 コメント](https://github.com/s977043/dynamic-agent-topology/issues/223#issuecomment-6391127012) |
+| H2（構成分類の再現性） | 2026-10-27 | H1 と同じ 23 件 | 独立した 2 判定者の一致 23 / 23、`unknown` 0 | **支持** | [#223 の H2 コメント](https://github.com/s977043/dynamic-agent-topology/issues/223#issuecomment-6426770476) |
+
+限界:
+
+- 記録はすべてエージェント（Organizer）が書いたもので、取得率は手順が回っていることを示すだけで、記録内容の正しさは示さない
+- H2 の一致は分類規則の明確さを示すだけで、構成の効果は示さない。構成は T1 に偏る（T0 4、T1 14、T2 3、T3 2）
+- H2 で見つかった見直し候補は [RUN_OBSERVATION_DESIGN.md](RUN_OBSERVATION_DESIGN.md) §10 の U4・U5（未決定）

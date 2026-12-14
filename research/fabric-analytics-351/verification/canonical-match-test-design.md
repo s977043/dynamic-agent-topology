@@ -49,9 +49,9 @@
 | `summarize_experiment.py` | condition 別の全キー（`runs`、`taskSuccessRate`、`regressionRate`、`meanHumanInterventions`、`meanTopologyAdherence`、`meanEvidenceCompleteness`、`meanTotalTokens`、`meanWallClockMs`、`verifierFalseAcceptRate`） | なし |
 | `compare_paired_blocks.py` | `pairedBlockCount`、ブロックごとの `delta.totalTokens`・`delta.wallClockMs`・`totalTokensRatio`・`wallClockMsRatio`、`meanTotalTokensRatio`、`meanWallClockMsRatio`、`invalidBlockCount` = 0、除外ブロック ID | 上記以外の `delta.*`、`nullReasons`、invalid・excluded の理由、`status` |
 
-V02 の「全キー一致」は、PR-B で正本 JSON の全キーを投影に含めてから満たす。現時点の試作が示すのは上表の左列だけ。
+上表は PR-A の試作の範囲。PR-B の `tests/test_local_pipeline.py` では、右列を含む両スクリプトの全キーが 18 件・16 件で一致した（[記録](../evidence/pr-b-local.md)）。
 
-欠測・分母 0（fixture `na-null-missing-zero`・`zero-denominator`）は、本 PR では**正本の出力**を `expect.json` と照合しただけで、分析側の変換が同じ null・理由・集計対象を出すことは検査していない。PR-B と PR-C の合格条件に次を入れる: 同じ fixture を分析側の変換（ローカル・Spark）に通し、ペアの delta・ratio の null、`null_reasons`、集計に含めた Run の集合を正本の出力と照合する。
+欠測・分母 0（fixture `na-null-missing-zero`・`zero-denominator`）は、PR-A では**正本の出力**を `expect.json` と照合しただけで、分析側の変換が同じ null・理由・集計対象を出すことは検査していない。PR-B と PR-C の合格条件に次を入れる（PR-B のローカル分は 7 ケースすべて合格）: 同じ fixture を分析側の変換（ローカル・Spark）に通し、ペアの delta・ratio の null、`null_reasons`、集計に含めた Run の集合を正本の出力と照合する。
 - 16 件: `summarize_experiment.py` は除外ブロックを外した 16 ファイルで実行（除外オプションがない）。`compare_paired_blocks.py` は 18 ファイルに `--exclude <blockId>=<理由>` を付けて実行（除外ブロックが入力にないとエラーになるため）。両者の入力が異なることを手順に明記する。
 - 件数: run 18 / ペア 9 / 16 件は run 16 / ペア 8。各 condition 9 と 8。
 

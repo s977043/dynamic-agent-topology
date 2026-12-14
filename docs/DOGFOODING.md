@@ -132,4 +132,6 @@ Consumer側では、既存のTask / Spec / CI governanceへDAT Artifactを追加
 
 - 記録はすべてエージェント（Organizer）が書いたもので、取得率は手順が回っていることを示すだけで、記録内容の正しさは示さない
 - H2 の一致は分類規則の明確さを示すだけで、構成の効果は示さない。構成は T1 に偏る（T0 4、T1 14、T2 3、T3 2）
+- H2 の判定は記録値（`topologyBasis`・`reviews[]`）に依存する。記録の誤りは 2 判定者が同じように引き継ぐので、一致率を上げる方向に働きうる
+- 2 判定者のうち 1 人の独立性・盲検は、Organizer の確認のみ（独立レビューでは照合していない）
 - H2 で見つかった見直し候補は [RUN_OBSERVATION_DESIGN.md](RUN_OBSERVATION_DESIGN.md) §10 の U4・U5（未決定）

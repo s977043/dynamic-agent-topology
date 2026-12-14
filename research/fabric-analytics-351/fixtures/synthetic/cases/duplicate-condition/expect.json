@@ -1,0 +1,41 @@
+{
+  "description": "Block b1 contains two T0 runs (distinct run ids, same block). The block must be invalid; no run is chosen silently.",
+  "baseline": "T0",
+  "candidate": "T1",
+  "asserts": [
+    {
+      "path": "status",
+      "equals": "PARTIAL"
+    },
+    {
+      "path": "invalidBlockCount",
+      "equals": 1
+    },
+    {
+      "path": "invalidBlocks[0].blockId",
+      "equals": "SYN-dup-b1"
+    },
+    {
+      "path": "invalidBlocks[0].reasons",
+      "contains": "duplicate conditions ['T0']"
+    }
+  ],
+  "aea": {
+    "registry": [
+      [
+        "syn-runtime",
+        "syn-model",
+        "high"
+      ]
+    ],
+    "comparable": {
+      "SYN-dup-b1": false,
+      "SYN-dup-b2": true
+    },
+    "reasons": {
+      "SYN-dup-b1": [
+        "DUPLICATE_CONDITION"
+      ]
+    }
+  }
+}

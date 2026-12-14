@@ -1,0 +1,35 @@
+apiVersion: dat/v1alpha1
+kind: RunEvaluation
+metadata:
+  runId: SYN-dup-b2-T0
+  experiment: SYN-AEA-t0-vs-t1
+  scenario: syn-dup
+  condition: T0
+  blockId: SYN-dup-b2
+executionContext:
+  runtime: syn-runtime
+  model: syn-model
+  effort: high
+outcome:
+  taskSuccess: true
+  regressionDetected: false
+  acceptanceCriteriaPassed: 1
+  acceptanceCriteriaTotal: 1
+collaboration:
+  topologyAdherence: 1.0
+  boundaryViolations: 0
+  handoffFailures: 0
+  humanInterventions: 0
+evidence:
+  requiredGates: 1
+  passedGates: 1
+  completeness: 1.0
+  verifierFalseAccept: null
+efficiency:
+  agentInvocations: 1
+  coordinationTransitions: 0
+  wallClockMs: 10000
+  inputTokens: 1000
+  outputTokens: 100
+verdict: pass
+notes: SYNTHETIC FIXTURE. Not a measurement. Never mix with real runs.

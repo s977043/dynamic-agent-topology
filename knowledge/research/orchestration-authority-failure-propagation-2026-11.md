@@ -8,7 +8,7 @@
 > [#63](https://github.com/s977043/dynamic-agent-topology/issues/63)（knowledge integrity）。
 >
 > これはソースの研究取込と **段階的評価計画** であり、Topology・Routing Policy・権限契約の変更、
-> 実モデルの実行、追加課金、既存構成の採用/廃止、PRのマージ承認ではない。
+> 実モデルの実行、追加課金、既存構成の採用/廃止、いかなるPRのマージ承認でもない。
 
 ## 1. 入力の出どころと確認限界
 
@@ -105,7 +105,7 @@ SNS図のブログ公開例は説明用であり、この試験で実際に投�
 | G5 Adoption decision | keep / fold / expand / revert / inconclusive | Task class、sample、欠測、E2E品質、追加Cost、危険操作の証拠に基づく独立Judgment | 追加のAgent数や成功ログだけでは採用しない |
 
 **重要**: G0を完了してもG1〜G5の実行許可にはならない。実モデルの起動・予算承認はOperatorが別途判断する。
-EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。AAT・River Review・PlanGateも本PRでは編集しない。
+EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。AAT・River Review・PlanGateも本資料では編集しない。
 
 ## 6. 比較条件と指標（既存契約を再利用）
 
@@ -123,7 +123,7 @@ EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。A
 - 配送確認の合成fixtureが回帰の発見に有用でも、その少数ケースから企業業務一般への
   比較結果や統計的非劣性を主張しない。採用閾値・必要sample数は事前登録時に確定。
 
-## 7. 本取込の多視点セルフレビュー（独立承認ではない）
+## 7. 本資料作成時の多視点セルフレビュー（独立承認ではない）
 
 以下は**文書作成セッション内の観点別レビュー**であり、別セッション・別モデルの
 独立AgentレビューやGitHub PR Approveではない。
@@ -139,9 +139,9 @@ EXP-001のFrozen 33 blobs、既存Run、schema、CIやRuleを変更しない。A
 
 **マージゲート**: [AGENTS.md](../../AGENTS.md) と [AGENT_HARNESS](../../docs/AGENT_HARNESS.md) の
 HOTL規約に従う。本資料は条件を追加しない。
-独立レビューの代替として本表を使わない。未達ならPRはHOLD、モデル実験も開始しない。
+独立レビューの代替として本表を使わない。未達なら変更はHOLD、モデル実験も開始しない。
 
-## 8. 後続の着手順（本PRの範囲外）
+## 8. 後続の着手順（本資料の範囲外）
 
 1. #93のIssueでこの研究候補を管理し、#248のoracle範囲と重複しない最小Offline負側ケースを定義。
 2. C0/C1/C2/C5の入力と期待判定を固定した、実モデル非依存の小さなテストPRを別途作成。

@@ -24,6 +24,23 @@ AIエージェント（オーケストレーター）が、タスクに必要な
 
 初めてDATを知る方は、[図解アーキテクチャ解説・日本語リファレンス](docs/ARCHITECTURE_GUIDE.ja.md) から設計思想・実践例・実験結果を読めます。既存仕様の一覧は [Documentation](docs/README.md) を参照してください。
 
+## Quick Demo｜独立した検証役を加えると何が変わる？
+
+EXP-001 の3種類の課題では、単独のエージェント（T0）と独立した検証役を加えた構成（T1）の成功率はともに **100%** でした。T1 の平均トークン消費量は T0 の **2.21倍**。この条件では T0 を維持しました。[実験条件と判断の根拠](experiments/EXP-001-t0-vs-t1/DECISION.md)
+
+公開済みの記録から結果を再集計できます。Python 3.12 を使った macOS / Linux の例です。セットアップ後はオフラインで実行でき、APIキーもモデルの起動も不要です。
+
+```sh
+git clone https://github.com/s977043/dynamic-agent-topology.git
+cd dynamic-agent-topology
+demo_env=$(mktemp -d)
+python3.12 -m venv "$demo_env"
+"$demo_env/bin/python" -m pip install -r requirements-ci.txt
+"$demo_env/bin/python" examples/quick-demo/demo.py
+```
+
+最初の集計は完了した18件が対象です。実行環境が異なる1ペアを除いた16件でも、平均トークン比は **2.22倍** でした。ほかの課題やモデルでの効果は別途検証が必要です。
+
 ## 5 分で試す
 
 Skill は 2 つだけです。`dat-select` が着手前に構成を選び、`dat-observe` が完了時に記録・集計します。Skill は構成を提案・記録するだけで、ランタイムの設定は変更しません。仕様と手動 adapter は下記を参照してください。

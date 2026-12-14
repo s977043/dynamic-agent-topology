@@ -24,6 +24,23 @@ DAT is a runtime-agnostic specification and set of skills that lets an AI agent 
 
 New to DAT? Start with the [illustrated architecture guide (Japanese)](docs/ARCHITECTURE_GUIDE.ja.md) for design principles, practical examples, and experiment results. See [Documentation (Japanese)](docs/README.md) for the existing specifications and guides.
 
+## Quick Demo — What changes when you add an independent verifier?
+
+Across three EXP-001 pilot scenarios, a single agent (T0) and a worker with an independent verifier (T1) both achieved **100%** task success. T1 used **2.21×** as many tokens on average. The team kept T0 for these conditions. [Pilot design and decision](experiments/EXP-001-t0-vs-t1/DECISION.md)
+
+Recompute the results from the published records with Python 3.12 on macOS or Linux. After setup, the demo runs offline without an API key or model invocation.
+
+```sh
+git clone https://github.com/s977043/dynamic-agent-topology.git
+cd dynamic-agent-topology
+demo_env=$(mktemp -d)
+python3.12 -m venv "$demo_env"
+"$demo_env/bin/python" -m pip install -r requirements-ci.txt
+"$demo_env/bin/python" examples/quick-demo/demo.py
+```
+
+The first summary covers 18 completed runs. Excluding one pair with different execution environments leaves 16 runs and a mean token ratio of **2.22×**. Other tasks and models need separate evaluation.
+
 ## Try it in 5 minutes
 
 There are only two skills: `dat-select` picks a structure before you start, and `dat-observe` records and summarizes when you finish. The skills only propose and record a structure; they do not change runtime settings. The specification and manual adapters are described below.

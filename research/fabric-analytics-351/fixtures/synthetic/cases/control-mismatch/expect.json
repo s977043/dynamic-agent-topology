@@ -1,0 +1,84 @@
+{
+  "description": "Runtime, Model, Effort differ between T0 and T1 in b1-b3; b4 lacks effort on T0. Every block must be rejected, and with no valid pair the status must be INCONCLUSIVE.",
+  "baseline": "T0",
+  "candidate": "T1",
+  "asserts": [
+    {
+      "path": "status",
+      "equals": "INCONCLUSIVE"
+    },
+    {
+      "path": "pairedBlockCount",
+      "equals": 0
+    },
+    {
+      "path": "invalidBlockCount",
+      "equals": 4
+    },
+    {
+      "path": "invalidBlocks[0].reasons",
+      "contains": "mixes runtimes"
+    },
+    {
+      "path": "invalidBlocks[1].reasons",
+      "contains": "mixes models"
+    },
+    {
+      "path": "invalidBlocks[2].reasons",
+      "contains": "mixes effort levels"
+    },
+    {
+      "path": "invalidBlocks[3].reasons",
+      "contains": "requires effort values"
+    },
+    {
+      "path": "meanTotalTokensRatio",
+      "equals": null
+    }
+  ],
+  "aea": {
+    "registry": [
+      [
+        "syn-runtime",
+        "syn-model",
+        "high"
+      ],
+      [
+        "syn-runtime-b",
+        "syn-model",
+        "high"
+      ],
+      [
+        "syn-runtime",
+        "syn-model-b",
+        "high"
+      ],
+      [
+        "syn-runtime",
+        "syn-model",
+        "low"
+      ]
+    ],
+    "comparable": {
+      "SYN-ctl-b1": false,
+      "SYN-ctl-b2": false,
+      "SYN-ctl-b3": false,
+      "SYN-ctl-b4": false
+    },
+    "reasons": {
+      "SYN-ctl-b1": [
+        "CONTROL_MISMATCH_RUNTIME"
+      ],
+      "SYN-ctl-b2": [
+        "CONTROL_MISMATCH_MODEL"
+      ],
+      "SYN-ctl-b3": [
+        "CONTROL_MISMATCH_EFFORT"
+      ],
+      "SYN-ctl-b4": [
+        "CONTROL_MISSING_EFFORT",
+        "UNKNOWN_ENVIRONMENT"
+      ]
+    }
+  }
+}

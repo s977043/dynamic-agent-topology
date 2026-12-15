@@ -311,12 +311,14 @@
       "id": "L-020",
       "observation": "RunObservation の H1（取得率）で `endedAt` だけが 80% に届かず、判定が INCONCLUSIVE（中間）になった（他の 5 項目は 95% 以上）。未取得の主因は推測・未確認",
       "evidence": {
-        "description": "2026-10-23 の測定。21 件・6 リポジトリで `endedAt` 13/21（61.9%）、`model` 20/21、他 4 項目 21/21。`docs/DOGFOODING.md` の OBS-H1",
-        "urls": []
+        "description": "2026-10-23 の測定。21 件・6 リポジトリで `endedAt` 13/21（61.9%）、`model` 20/21、他 4 項目 21/21。`docs/DOGFOODING.md` の OBS-H1。同日に adapter の記録手順を変え、変更後の記録だけで 2026-10-25 に判定し直して支持（`endedAt` 87%。Issue #223 comment 6391127012。変更による改善とは確かめていない）",
+        "urls": [
+          "https://github.com/s977043/dynamic-agent-topology/issues/223#issuecomment-6391127012"
+        ]
       },
       "count": 1,
       "state": "candidate",
-      "countermeasure": "候補: dat-observe の記録手順で `endedAt` に記録時刻を入れ、変更後の新しい記録で H1 を判定し直す",
+      "countermeasure": "実施済み: adapter の記録手順で、ほかに確かな終了時刻がなければ `endedAt` に記録時刻を入れる",
       "observedDates": [
         "2026-10-23"
       ]

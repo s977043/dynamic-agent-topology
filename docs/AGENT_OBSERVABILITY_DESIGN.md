@@ -46,7 +46,7 @@ projection の出力は決定論的な view model とする。項目名は候補
 暫定判定は次のとおり。独立レビュー後に確定する。
 
 - **B1（静的な状態表・CLI 要約）を先に進める。** 既存の trace・RunObservation・Topology の読み取りだけで、実行（粗い）・検証・依存関係・鮮度（`observedAt` がある範囲）を出せる。
-- **Authorization と attempt は既存契約で表現できない。** B1 では常に `unknown` とし、足すかどうかは schema 改定を伴うため Human 判断に回す（§6）。
+- **Authorization と attempt は既存契約で表現できない。** B1 では常に `unknown` とし、足すかどうかは schema 改定を伴うため Human 判断に回す（§8）。
 - **ライブ表示は成立しない。** heartbeat も有効な閾値もない静的記録は「再生」または「静的」と明示し、ライブとして表示しない。
 - C1（ローカル HTML）は、B1 を O3 で測った後に、操作負担が残る場合だけ検討する。
 
@@ -65,10 +65,21 @@ projection の出力は決定論的な view model とする。項目名は候補
 - raw 入力の自由記述（`details` を含む）は出力しない。許可リストの項目だけを表示する。
 - 実行完了、検証合格、承認を別の軸で保つ（Reviewer ≠ Verifier、Attestation ≠ Verification の既存分離を守る）。
 
-## 7. 決定待ち
+## 7. O1 の実装
+
+`python scripts/agent_observability.py <trace> --as-of <ISO 時刻> [--topology <yaml>] [--stale-after-seconds N] [--format json|table]`
+
+- 入力は保存済みの trace 1 件で、出力は常に「再生」（`mode: replay`）。同じ入力・topology・`--as-of` なら同じ出力になる。入力ファイルは変更しない。
+- §3 からの具体化: Execution は `start` と `finish` が両方あり、矛盾（`finish` 後のイベント、同じ sequence の内容違い）がないときだけ `completed`。それ以外は `unknown`。`running`・`failed` は出さない。Verification は `verify` イベントの件数だけを出し、結果は常に `unknown`（trace に合否の項目がない）。Freshness は `--stale-after-seconds` を渡し、時刻の診断がないときだけ `current` / `stale` を出す。
+- 診断コードは `no_start_observed`・`no_finish_observed`・`event_after_finish`・`sequence_conflict`・`duplicate_event_ignored`・`events_out_of_order`・`timestamp_invalid`・`timestamp_after_as_of`・`timestamp_regression`・`handoff_without_target`・`violation_observed`・`topology_mismatch`・`identifier_rejected`・`input_unparseable`・`schema_invalid`。
+- `details`・`artifact` は読まず、識別子（英数字と `_.:-`、64 文字以内）以外の文字列は出力しない。
+- 合成ケースと期待値は [fixtures/agent-observability/cases.yaml](../fixtures/agent-observability/cases.yaml)、テストは `scripts/test_agent_observability.py`（`spec-lint.yml` に配線）。既存のサンプル trace（`examples/experiment-run/`）では、actor 数が `summary.agentInvocations`、観測した handoff 数が `summary.coordinationTransitions` と一致することも確かめる。
+- 限界: 識別子の形式を満たす秘密値は出力に残り得る。実ランタイムのイベントは扱わない（O4）。
+
+## 8. 決定待ち
 
 | 項目 | 決める人 | 推奨 |
 | --- | --- | --- |
 | Authorization・attempt を表す項目を既存 schema に足すか | Human | 足さず、B1 では `unknown` のまま測る。必要性が実測で出たら別 Issue |
-| O1 への着手 | 独立レビュー後に Agent | §4 の暫定判定に問題がなければ着手 |
+| O3（合成 fixture での故障注入・再生と、非機密の既存記録での shadow 比較）への着手 | Operator | O1 の PR が merge されたあと、対象記録を Operator が許可する |
 | 実モデル起動・課金・Runtime 取り込み（O4） | Human / Operator | 本書の範囲外 |

@@ -171,6 +171,9 @@ jobs:
       - name: Test read-only provenance audit (observational, not an acceptance gate)
         run: PYTHONDONTWRITEBYTECODE=1 python scripts/test_audit_provenance.py
 
+      - name: Test read-only agent observability projection
+        run: PYTHONDONTWRITEBYTECODE=1 python scripts/test_agent_observability.py
+
       - name: Test experiment operator kit
         run: python scripts/test_operator_kit.py
 

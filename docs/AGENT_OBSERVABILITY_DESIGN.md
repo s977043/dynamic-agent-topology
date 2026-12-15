@@ -18,6 +18,8 @@
 | `topologies/canonical/`・`baselines/` | 宣言された構成（P0 / T0〜T3） | 観測された構成ではない |
 | [HUMAN_ATTENTION_PILOT](HUMAN_ATTENTION_PILOT.md)（#287） | 注意時間の手動 worksheet と paired 比較の手順 | projection の入力ではない。H1 の測定にだけ使う |
 
+`adapters/claude-code/capabilities.yaml` と `adapters/codex/capabilities.yaml` は `runtime_hooks`・`permission_scoping` を `native` と宣言するが、実行時のイベントや許可状態の記録形式は定めていない。取り込み方は O4 で別途確かめる。2026-12-15 時点の open PR は #376（Quick Demo の回帰テスト）で、projection と対象が重ならない。#349・#351・#268 は、本書の対象（実行状態の読み取り専用表示）と責務が別で、#349 は RunObservation の比較品質、#351 は実験結果の分析、#268 は Evidence-first 方針である。
+
 リポジトリ内に、Issue #357 のコメントにある SG-55〜60 や permission-change の語彙は見つからなかった。外部 Host の合成ケースは未照合で、本書では前提にしない。Codex の開発版 PR（コメントに挙がる #67507 など）も未確認のため、Runtime 取り込みの根拠にしない。
 
 ## 3. view model の項目と出所
@@ -52,7 +54,7 @@ projection の出力は決定論的な view model とする。項目名は候補
 
 | 区分 | 内容 |
 | --- | --- |
-| 変更予定（O1 以降、別 PR） | 非凍結の合成 fixture と期待値、決定論的な projection スクリプトとそのテスト、`spec-lint.yml` への配線 |
+| 変更予定（O1 以降、別 PR） | 非凍結の合成 fixture と期待値、決定論的な projection スクリプトとそのテスト、`spec-lint.yml` への配線（required CI workflow の変更になるため、その PR は rule-change PR として Human が merge する） |
 | 変更しない | `schemas/`・`fixtures/exp-001/`・EXP-001 凍結ファイル・既存 validator の判定・Runtime 設定・権限 |
 | やらない | 常駐サーバー・新 DB・LLM 呼び出し・外部 OSS の実行や依存追加・自動復旧や自動 merge・許可の付与や推論 |
 

@@ -13,7 +13,7 @@
 Dynamic Agent Topology (DAT) helps you choose the simplest team that can reliably complete a task. Its provider-independent specification and skills help you compare outcomes with the extra tokens, time and human oversight that coordination takes. You decide how to run the work. DAT does not launch agents or change runtime settings.
 
 - **See the evidence** — [Replay the Quick Demo](#demo) without an API key.
-- **Try a task** — [First Task](examples/first-task/README.md) · [Claude Code](docs/guides/claude-code.md) · [Codex](docs/guides/codex.md)
+- **Try a task** — [First Task](examples/first-task/README.md#english) · [Claude Code](docs/guides/claude-code.md#english) · [Codex](docs/guides/codex.md#english)
 - **Explore the design** — [Illustrated guide (Japanese)](docs/ARCHITECTURE_GUIDE.ja.md) · [Documentation (Japanese)](docs/README.md)
 
 <a id="demo"></a>
@@ -35,7 +35,7 @@ python3.12 -m venv "$demo_env"
 
 The first summary covers 18 completed runs. Excluding one pair with different execution environments leaves 16 runs and a mean token ratio of **2.22×**. Other tasks and models need separate evaluation.
 
-[Check the sample output](examples/quick-demo/README.md), then [try choosing a team for a task](examples/first-task/README.md). The demo reads existing records. Using an AI tool for your own task may incur charges.
+[Check the sample output](examples/quick-demo/README.md), then [try choosing a team for a task](examples/first-task/README.md#english). The demo reads existing records. Using an AI tool for your own task may incur charges.
 
 ## Try it in 5 minutes
 
@@ -61,7 +61,7 @@ Fields and redaction rules are in the [run observation design](docs/RUN_OBSERVAT
 
 ## From one agent to a team
 
-Start with a deterministic pipeline (P0) when fixed steps suffice. For work requiring judgment, compare a single agent (T0) with an independent verifier (T1), additional review (T2) or a specialized team (T3). Add coordination only when the evidence justifies its cost.
+Start with a deterministic pipeline (P0) when fixed steps suffice. For work requiring judgment, compare a single agent (T0) with a worker plus an independent verifier (T1), the same team with a reviewer added (T2) or a specialized team (T3). Add coordination only when the evidence justifies its cost.
 
 - [Architecture](docs/ARCHITECTURE.md) · [Manual adapters](adapters/) · [Repository guide](docs/REPOSITORY_GUIDE.md)
 - [Adopt in an existing project](docs/QUICKSTART.md) · [Adoption stages](docs/ADOPTION.md) · [Diagnostics](docs/ENGINEERING_LAYERS.md)
@@ -73,7 +73,7 @@ Start with a deterministic pipeline (P0) when fixed steps suffice. For work requ
 
 The evaluation considers not only task success, but regression, human intervention, tokens, latency, topology adherence, and verifier false accepts.
 
-DAT also evaluates the **marginal contribution of internal capabilities** such as roles, skills, and verifiers through paired ablation. Being invoked is activation evidence, not effectiveness evidence. See [Experiment Protocol](docs/EXPERIMENTS.md#capability-level-ablation) and [Metrics](docs/METRICS.md#capability-contributionderived-comparison).
+DAT also evaluates the **marginal contribution of internal capabilities** such as roles, skills, and verifiers through paired ablation. Being invoked is activation evidence, not effectiveness evidence. See [Experiment Protocol](docs/EXPERIMENTS.md#capability-level-ablation) and [Metrics](docs/METRICS.md#capability-contribution).
 
 See the [Repository Guide (Japanese)](docs/REPOSITORY_GUIDE.md) for repository structure, evidence boundaries, and issue dependencies.
 

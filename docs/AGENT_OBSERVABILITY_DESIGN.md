@@ -18,7 +18,7 @@
 | `topologies/canonical/`・`baselines/` | 宣言された構成（P0 / T0〜T3） | 観測された構成ではない |
 | [HUMAN_ATTENTION_PILOT](HUMAN_ATTENTION_PILOT.md)（#287） | 注意時間の手動 worksheet と paired 比較の手順 | projection の入力ではない。H1 の測定にだけ使う |
 
-`adapters/claude-code/capabilities.yaml` と `adapters/codex/capabilities.yaml` は `runtime_hooks`・`permission_scoping` を `native` と宣言するが、実行時のイベントや許可状態の記録形式は定めていない。取り込み方は O4 で別途確かめる。2026-12-15 時点の open PR は #376（Quick Demo の回帰テスト）で、projection と対象が重ならない。#349・#351・#268 は、本書の対象（実行状態の読み取り専用表示）と責務が別で、#349 は RunObservation の比較品質、#351 は実験結果の分析、#268 は Evidence-first 方針である。
+`adapters/claude-code/capabilities.yaml` と `adapters/codex/capabilities.yaml` は `runtime_hooks`・`permission_scoping` を `native` と宣言するが、実行時のイベントや許可状態の記録形式は定めていない。取り込み方は O4 で別途確かめる。2026-12-15 時点の open PR は #376（Quick Demo の回帰テスト）で、projection と対象が重ならない。#349・#351・#268 は、本書の対象（実行状態の読み取り専用表示）と責務が別で、#349 は RunObservation の比較品質、#351 は Agent Engineering Analytics の PoC、#268 は Evidence-first 方針である。
 
 リポジトリ内に、Issue #357 のコメントにある SG-55〜60 や permission-change の語彙は見つからなかった。外部 Host の合成ケースは未照合で、本書では前提にしない。Codex の開発版 PR（コメントに挙がる #67507 など）も未確認のため、Runtime 取り込みの根拠にしない。
 

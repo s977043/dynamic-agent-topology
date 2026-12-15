@@ -74,8 +74,8 @@ def unknown_view(as_of, source, diagnostics):
 
 def load_trace(path):
     """Return (trace, diagnostic). A trace is returned only when it passes the schema."""
-    text = path.read_text(encoding="utf-8")
     try:
+        text = path.read_text(encoding="utf-8")
         data = json.loads(text) if path.suffix == ".json" else yaml.load(text, Loader=_Loader)
     except (ValueError, yaml.YAMLError):
         return None, "input_unparseable"
@@ -93,12 +93,16 @@ def declared_edges(topology_path, subject_name, diagnostics):
     except (ValueError, yaml.YAMLError):
         diagnostics.add("topology_unparseable")
         return UNKNOWN
-    name = topology.get("metadata", {}).get("name") if isinstance(topology, dict) else None
-    if name != subject_name:
+    metadata = topology.get("metadata") if isinstance(topology, dict) else None
+    raw_edges = topology.get("edges") or [] if isinstance(topology, dict) else None
+    if not isinstance(metadata, dict) or not isinstance(raw_edges, list) or not all(isinstance(e, dict) for e in raw_edges):
+        diagnostics.add("topology_unparseable")
+        return UNKNOWN
+    if metadata.get("name") != subject_name:
         diagnostics.add("topology_mismatch")
         return UNKNOWN
     edges = []
-    for edge in topology.get("edges", []) or []:
+    for edge in raw_edges:
         edges.append({
             "from": safe_id(edge.get("from"), diagnostics),
             "to": safe_id(edge.get("to"), diagnostics),

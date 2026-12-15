@@ -40,18 +40,25 @@ with tempfile.TemporaryDirectory() as tmp:
         if "rawText" in case:
             path = tmp / f"{name}.json"
             path.write_text(case["rawText"], encoding="utf-8")
+        elif "rawBytesHex" in case:
+            path = tmp / f"{name}.yaml"
+            path.write_bytes(bytes.fromhex(case["rawBytesHex"]))
         else:
             path = tmp / f"{name}.yaml"
             path.write_text(yaml.safe_dump(case["trace"], sort_keys=False), encoding="utf-8")
         args = [path, "--as-of", as_of]
         if "topology" in case:
             args += ["--topology", ROOT / case["topology"]]
+        if "topologyText" in case:
+            topology_path = tmp / f"{name}.topology.yaml"
+            topology_path.write_text(case["topologyText"], encoding="utf-8")
+            args += ["--topology", topology_path]
         if "staleAfterSeconds" in case:
             args += ["--stale-after-seconds", case["staleAfterSeconds"]]
         before = sha(path)
         first = run(*args)
         second = run(*args)
-        if first.returncode != 0:
+        if first.returncode != 0 or first.stderr:
             failures.append(f"{name}: exit {first.returncode}: {first.stderr}")
             continue
         if first.stdout != second.stdout:

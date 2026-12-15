@@ -360,3 +360,80 @@ cases:
     expect:
       <<: *unknown_view
       diagnostics: [schema_invalid]
+
+  - name: non-utf8-trace
+    rawBytesHex: "fffe7b"
+    expect:
+      <<: *unknown_view
+      diagnostics: [input_unparseable]
+
+  - name: topology-metadata-not-a-mapping
+    topologyText: "metadata: [1]\n"
+    trace: &t0_trace
+      <<: *trace
+      executionSubject: {kind: AgentTopology, name: T0-single-agent}
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: finish, actor: worker}
+    expect: &t0_unparseable_view
+      <<: *view
+      subject: {kind: AgentTopology, name: T0-single-agent}
+      actors: [{actorRef: worker, events: 2}]
+      diagnostics: [topology_unparseable]
+
+  - name: topology-edge-not-a-mapping
+    topologyText: "metadata: {name: T0-single-agent}\nedges: [abc]\n"
+    trace: *t0_trace
+    expect: *t0_unparseable_view
+
+  - name: topology-edges-not-a-list
+    topologyText: "metadata: {name: T0-single-agent}\nedges: {a: 1}\n"
+    trace: *t0_trace
+    expect: *t0_unparseable_view
+
+  - name: second-finish
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: finish, actor: worker}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      execution: {status: unknown}
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [event_after_finish]
+
+  - name: freshness-at-threshold
+    staleAfterSeconds: 3600
+    trace: &boundary_trace
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker, timestamp: "2026-12-15T10:59:00Z"}
+        - {sequence: 1, type: finish, actor: worker, timestamp: "2026-12-15T11:00:00Z"}
+    expect:
+      <<: *view
+      freshness: {status: current, lastObservedAt: "2026-12-15T11:00:00Z", ageSeconds: 3600}
+      actors: [{actorRef: worker, events: 2}]
+
+  - name: freshness-just-over-threshold
+    staleAfterSeconds: 3599
+    trace: *boundary_trace
+    expect:
+      <<: *view
+      freshness: {status: stale, lastObservedAt: "2026-12-15T11:00:00Z", ageSeconds: 3600}
+      actors: [{actorRef: worker, events: 2}]
+
+  - name: duplicate-sequence-first-wins
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: action, actor: worker}
+        - {sequence: 1, type: handoff, actor: worker, target: verifier}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      execution: {status: unknown}
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [sequence_conflict]

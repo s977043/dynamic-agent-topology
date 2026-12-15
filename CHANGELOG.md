@@ -6,6 +6,8 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 
 ## Unreleased
 
+- `scripts/agent_observability.py` and `docs/AGENT_OBSERVABILITY_DESIGN.md` add a read-only, deterministic projection of one saved ExecutionTrace into a state table (`unknown` where the trace cannot support a value), tested on synthetic cases by `scripts/test_agent_observability.py` in spec-lint; no schema change and no real model run (#357).
+
 ## 0.8.0 — 2026-12-09
 
 Content candidate: `f17a9e0642ee215e152047098c5a62fbaff17778`.

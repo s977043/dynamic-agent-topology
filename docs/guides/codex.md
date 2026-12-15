@@ -17,7 +17,7 @@ codex plugin add dat@dat-marketplace
 
 Codex CLI で新しいセッションを開き、次の文を送ります。
 
-> dat-select で構成だけ選んでください。公開 README の誤字を1か所直す低リスクの作業です。差分は目視で確認できます。修正はまだ行わないでください。
+> dat-select で構成だけ選んでください。公開 README の誤字を1か所直す低リスクの作業です。複雑さも曖昧さも低く、差分は目視で確認できます。修正はまだ行わないでください。
 
 [dat-select](../../skills/dat-select/SKILL.md) が構成、該当した分岐、不明な入力を示せば確認完了です。選択保留なら不足情報を補います。構成は自動適用されません。引き継ぎ用にリポジトリ外（例 `~/.dat/pending/`）に一時記録を作ることがあります。
 
@@ -53,7 +53,7 @@ codex plugin add dat@dat-marketplace
 
 Start a new Codex CLI session and send this request.
 
-> Use dat-select to choose a team for a low-risk task. I need to fix one typo in a public README and can check the diff visually. Do not make the edit yet.
+> Use dat-select to choose a team for a low-risk task with low complexity and low ambiguity. I need to fix one typo in a public README and can check the diff visually. Do not make the edit yet.
 
 Look for the structure, matching rule and missing inputs in the [dat-select](../../skills/dat-select/SKILL.md) response. If selection is deferred, supply the missing information. The skill leaves runtime configuration unchanged. It may write a temporary handoff outside the repository, for example in `~/.dat/pending/`.
 

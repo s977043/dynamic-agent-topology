@@ -1,0 +1,439 @@
+# Synthetic cases for scripts/agent_observability.py (#357 O1).
+# All inputs are synthetic and not part of EXP-001. Expected views are fixed
+# before the implementation; the test compares each case with the CLI output.
+# Each case writes `trace` (or `rawText`) to <name>.yaml / <name>.json and runs
+# the CLI with `asOf`, optional `topology` and `staleAfterSeconds`.
+asOf: "2026-12-15T12:00:00Z"
+
+trace: &trace
+  apiVersion: dat/v1alpha1
+  kind: ExecutionTrace
+  metadata: {runId: syn-001, experiment: EXP-SYN, scenario: syn, condition: T1, blockId: blk-1}
+  executionSubject: {kind: AgentTopology, name: T1-worker-verifier}
+  runtime: {name: synthetic-runtime, version: "0"}
+  model: {id: synthetic-model}
+  summary: {agentInvocations: 0, coordinationTransitions: 0, humanInterventions: 0}
+
+t1Events: &t1_events
+  - {sequence: 0, type: start, actor: worker, timestamp: "2026-12-15T10:00:00Z"}
+  - {sequence: 1, type: action, actor: worker, artifact: app.py, timestamp: "2026-12-15T10:01:00Z"}
+  - {sequence: 2, type: handoff, actor: worker, target: verifier, timestamp: "2026-12-15T10:02:00Z"}
+  - {sequence: 3, type: verify, actor: verifier, timestamp: "2026-12-15T10:03:00Z"}
+  - {sequence: 4, type: finish, actor: verifier, timestamp: "2026-12-15T10:04:00Z"}
+
+view: &view
+  run: {runRef: syn-001, blockRef: blk-1}
+  subject: {kind: AgentTopology, name: T1-worker-verifier}
+  runtime: {name: synthetic-runtime, version: "0"}
+  attemptRef: unknown
+  execution: {status: completed}
+  verification: {status: unknown, observedEvents: 0}
+  authorization: {status: unknown}
+  freshness: {status: unknown, lastObservedAt: unknown, ageSeconds: unknown}
+  actors: []
+  edges: {declared: unknown, observed: []}
+  diagnostics: []
+
+t1View: &t1_view
+  <<: *view
+  verification: {status: unknown, observedEvents: 1}
+  freshness: {status: current, lastObservedAt: "2026-12-15T10:04:00Z", ageSeconds: 6960}
+  actors: [{actorRef: verifier, events: 2}, {actorRef: worker, events: 3}]
+  edges:
+    declared: [{from: worker, to: verifier, relation: verify}]
+    observed: [{from: worker, to: verifier, count: 1}]
+
+unknownView: &unknown_view
+  run: {runRef: unknown, blockRef: unknown}
+  subject: {kind: unknown, name: unknown}
+  runtime: {name: unknown, version: unknown}
+  attemptRef: unknown
+  execution: {status: unknown}
+  verification: {status: unknown, observedEvents: unknown}
+  authorization: {status: unknown}
+  freshness: {status: unknown, lastObservedAt: unknown, ageSeconds: unknown}
+  actors: unknown
+  edges: {declared: unknown, observed: unknown}
+  diagnostics: []
+
+cases:
+  - name: t1-complete-current
+    topology: topologies/canonical/T1_worker_verifier.yaml
+    staleAfterSeconds: 86400
+    trace: {<<: *trace, events: *t1_events}
+    expect: *t1_view
+
+  - name: t1-complete-stale
+    topology: topologies/canonical/T1_worker_verifier.yaml
+    staleAfterSeconds: 3600
+    trace: {<<: *trace, events: *t1_events}
+    expect:
+      <<: *t1_view
+      freshness: {status: stale, lastObservedAt: "2026-12-15T10:04:00Z", ageSeconds: 6960}
+
+  - name: t1-complete-no-threshold
+    topology: topologies/canonical/T1_worker_verifier.yaml
+    trace: {<<: *trace, events: *t1_events}
+    expect:
+      <<: *t1_view
+      freshness: {status: unknown, lastObservedAt: "2026-12-15T10:04:00Z", ageSeconds: 6960}
+
+  - name: t1-complete-no-timestamps
+    topology: topologies/canonical/T1_worker_verifier.yaml
+    staleAfterSeconds: 86400
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: action, actor: worker}
+        - {sequence: 2, type: handoff, actor: worker, target: verifier}
+        - {sequence: 3, type: verify, actor: verifier}
+        - {sequence: 4, type: finish, actor: verifier}
+    expect:
+      <<: *t1_view
+      freshness: {status: unknown, lastObservedAt: unknown, ageSeconds: unknown}
+
+  - name: t1-no-topology-given
+    trace: {<<: *trace, events: *t1_events}
+    expect:
+      <<: *t1_view
+      freshness: {status: unknown, lastObservedAt: "2026-12-15T10:04:00Z", ageSeconds: 6960}
+      edges:
+        declared: unknown
+        observed: [{from: worker, to: verifier, count: 1}]
+
+  - name: t0-complete
+    topology: topologies/canonical/T0_single_agent.yaml
+    trace:
+      <<: *trace
+      metadata: {runId: syn-t0, experiment: EXP-SYN, scenario: syn, condition: T0, blockId: blk-1}
+      executionSubject: {kind: AgentTopology, name: T0-single-agent}
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: action, actor: worker}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      run: {runRef: syn-t0, blockRef: blk-1}
+      subject: {kind: AgentTopology, name: T0-single-agent}
+      actors: [{actorRef: worker, events: 3}]
+      edges: {declared: [], observed: []}
+
+  - name: p0-baseline
+    topology: baselines/P0_deterministic_pipeline.yaml
+    trace:
+      <<: *trace
+      metadata: {runId: syn-p0, experiment: EXP-SYN, scenario: syn, condition: P0, blockId: blk-1}
+      executionSubject: {kind: ExecutionBaseline, name: P0-deterministic-pipeline}
+      events:
+        - {sequence: 0, type: start, actor: pipeline}
+        - {sequence: 1, type: finish, actor: pipeline}
+    expect:
+      <<: *view
+      run: {runRef: syn-p0, blockRef: blk-1}
+      subject: {kind: ExecutionBaseline, name: P0-deterministic-pipeline}
+      actors: [{actorRef: pipeline, events: 2}]
+      edges: {declared: [], observed: []}
+
+  - name: topology-mismatch
+    topology: topologies/canonical/T0_single_agent.yaml
+    trace: {<<: *trace, events: *t1_events}
+    expect:
+      <<: *t1_view
+      freshness: {status: unknown, lastObservedAt: "2026-12-15T10:04:00Z", ageSeconds: 6960}
+      edges:
+        declared: unknown
+        observed: [{from: worker, to: verifier, count: 1}]
+      diagnostics: [topology_mismatch]
+
+  - name: no-finish
+    topology: topologies/canonical/T1_worker_verifier.yaml
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: handoff, actor: worker, target: verifier}
+    expect:
+      <<: *t1_view
+      execution: {status: unknown}
+      verification: {status: unknown, observedEvents: 0}
+      freshness: {status: unknown, lastObservedAt: unknown, ageSeconds: unknown}
+      actors: [{actorRef: worker, events: 2}]
+      diagnostics: [no_finish_observed]
+
+  - name: no-start
+    topology: topologies/canonical/T0_single_agent.yaml
+    trace:
+      <<: *trace
+      executionSubject: {kind: AgentTopology, name: T0-single-agent}
+      events:
+        - {sequence: 0, type: action, actor: worker}
+        - {sequence: 1, type: finish, actor: worker}
+    expect:
+      <<: *view
+      subject: {kind: AgentTopology, name: T0-single-agent}
+      execution: {status: unknown}
+      actors: [{actorRef: worker, events: 2}]
+      edges: {declared: [], observed: []}
+      diagnostics: [no_start_observed]
+
+  - name: dynamic-handoff-and-retry
+    topology: topologies/canonical/T1_worker_verifier.yaml
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: handoff, actor: worker, target: verifier}
+        - {sequence: 2, type: handoff, actor: worker, target: verifier}
+        - {sequence: 3, type: handoff, actor: worker, target: reviewer}
+        - {sequence: 4, type: finish, actor: verifier}
+    expect:
+      <<: *t1_view
+      verification: {status: unknown, observedEvents: 0}
+      freshness: {status: unknown, lastObservedAt: unknown, ageSeconds: unknown}
+      actors: [{actorRef: verifier, events: 1}, {actorRef: worker, events: 4}]
+      edges:
+        declared: [{from: worker, to: verifier, relation: verify}]
+        observed:
+          - {from: worker, to: reviewer, count: 1}
+          - {from: worker, to: verifier, count: 2}
+
+  - name: handoff-without-target
+    topology: topologies/canonical/T0_single_agent.yaml
+    trace:
+      <<: *trace
+      executionSubject: {kind: AgentTopology, name: T0-single-agent}
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: handoff, actor: worker}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      subject: {kind: AgentTopology, name: T0-single-agent}
+      actors: [{actorRef: worker, events: 3}]
+      edges: {declared: [], observed: []}
+      diagnostics: [handoff_without_target]
+
+  - name: violation-observed
+    topology: topologies/canonical/T0_single_agent.yaml
+    trace:
+      <<: *trace
+      executionSubject: {kind: AgentTopology, name: T0-single-agent}
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: violation, actor: worker}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      subject: {kind: AgentTopology, name: T0-single-agent}
+      actors: [{actorRef: worker, events: 3}]
+      edges: {declared: [], observed: []}
+      diagnostics: [violation_observed]
+
+  - name: events-out-of-order
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 2, type: finish, actor: worker}
+        - {sequence: 1, type: action, actor: worker}
+    expect:
+      <<: *view
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [events_out_of_order]
+
+  - name: duplicate-event-identical
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: action, actor: worker, artifact: a.py}
+        - {sequence: 1, type: action, actor: worker, artifact: a.py}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [duplicate_event_ignored]
+
+  - name: duplicate-sequence-conflict
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: action, actor: worker, artifact: a.py}
+        - {sequence: 1, type: action, actor: worker, artifact: b.py}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      execution: {status: unknown}
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [sequence_conflict]
+
+  - name: event-after-finish
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: finish, actor: worker}
+        - {sequence: 2, type: action, actor: worker}
+    expect:
+      <<: *view
+      execution: {status: unknown}
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [event_after_finish]
+
+  - name: timestamp-regression
+    staleAfterSeconds: 86400
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker, timestamp: "2026-12-15T10:05:00Z"}
+        - {sequence: 1, type: action, actor: worker, timestamp: "2026-12-15T10:00:00Z"}
+        - {sequence: 2, type: finish, actor: worker, timestamp: "2026-12-15T10:06:00Z"}
+    expect:
+      <<: *view
+      freshness: {status: unknown, lastObservedAt: "2026-12-15T10:06:00Z", ageSeconds: 6840}
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [timestamp_regression]
+
+  - name: timestamp-after-as-of
+    staleAfterSeconds: 86400
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker, timestamp: "2026-12-15T10:00:00Z"}
+        - {sequence: 1, type: finish, actor: worker, timestamp: "2026-12-15T13:00:00Z"}
+    expect:
+      <<: *view
+      freshness: {status: unknown, lastObservedAt: "2026-12-15T10:00:00Z", ageSeconds: 7200}
+      actors: [{actorRef: worker, events: 2}]
+      diagnostics: [timestamp_after_as_of]
+
+  - name: timestamp-without-timezone
+    staleAfterSeconds: 86400
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker, timestamp: "2026-12-15T10:00:00"}
+        - {sequence: 1, type: finish, actor: worker}
+    expect:
+      <<: *view
+      actors: [{actorRef: worker, events: 2}]
+      diagnostics: [timestamp_invalid]
+
+  - name: rejected-identifiers-and-raw-fields
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - sequence: 1
+          type: action
+          actor: "<script>alert(1)</script>"
+          artifact: /Users/someone/secret.txt
+          details: {note: "CANARY-SECRET-7f3a raw prompt text"}
+        - {sequence: 2, type: handoff, actor: worker, target: "worker; rm -rf"}
+        - {sequence: 3, type: finish, actor: worker}
+    expect:
+      <<: *view
+      actors: [{actorRef: invalid_identifier, events: 1}, {actorRef: worker, events: 3}]
+      edges:
+        declared: unknown
+        observed: [{from: worker, to: invalid_identifier, count: 1}]
+      diagnostics: [identifier_rejected]
+
+  - name: truncated-json
+    file: json
+    rawText: '{"apiVersion": "dat/v1alpha1", "kind": "ExecutionTrace", "events": [{"sequence": 0, "ty'
+    expect:
+      <<: *unknown_view
+      diagnostics: [input_unparseable]
+
+  - name: schema-invalid-missing-events
+    trace:
+      apiVersion: dat/v1alpha1
+      kind: ExecutionTrace
+      metadata: {runId: syn-001, experiment: EXP-SYN, scenario: syn, condition: T1, blockId: blk-1}
+      executionSubject: {kind: AgentTopology, name: T1-worker-verifier}
+      runtime: {name: synthetic-runtime}
+      model: {id: synthetic-model}
+      summary: {agentInvocations: 0, coordinationTransitions: 0, humanInterventions: 0}
+    expect:
+      <<: *unknown_view
+      diagnostics: [schema_invalid]
+
+  - name: non-utf8-trace
+    rawBytesHex: "fffe7b"
+    expect:
+      <<: *unknown_view
+      diagnostics: [input_unparseable]
+
+  - name: topology-metadata-not-a-mapping
+    topologyText: "metadata: [1]\n"
+    trace: &t0_trace
+      <<: *trace
+      executionSubject: {kind: AgentTopology, name: T0-single-agent}
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: finish, actor: worker}
+    expect: &t0_unparseable_view
+      <<: *view
+      subject: {kind: AgentTopology, name: T0-single-agent}
+      actors: [{actorRef: worker, events: 2}]
+      diagnostics: [topology_unparseable]
+
+  - name: topology-edge-not-a-mapping
+    topologyText: "metadata: {name: T0-single-agent}\nedges: [abc]\n"
+    trace: *t0_trace
+    expect: *t0_unparseable_view
+
+  - name: topology-edges-not-a-list
+    topologyText: "metadata: {name: T0-single-agent}\nedges: {a: 1}\n"
+    trace: *t0_trace
+    expect: *t0_unparseable_view
+
+  - name: second-finish
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: finish, actor: worker}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      execution: {status: unknown}
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [event_after_finish]
+
+  - name: freshness-at-threshold
+    staleAfterSeconds: 3600
+    trace: &boundary_trace
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker, timestamp: "2026-12-15T10:59:00Z"}
+        - {sequence: 1, type: finish, actor: worker, timestamp: "2026-12-15T11:00:00Z"}
+    expect:
+      <<: *view
+      freshness: {status: current, lastObservedAt: "2026-12-15T11:00:00Z", ageSeconds: 3600}
+      actors: [{actorRef: worker, events: 2}]
+
+  - name: freshness-just-over-threshold
+    staleAfterSeconds: 3599
+    trace: *boundary_trace
+    expect:
+      <<: *view
+      freshness: {status: stale, lastObservedAt: "2026-12-15T11:00:00Z", ageSeconds: 3600}
+      actors: [{actorRef: worker, events: 2}]
+
+  - name: duplicate-sequence-first-wins
+    trace:
+      <<: *trace
+      events:
+        - {sequence: 0, type: start, actor: worker}
+        - {sequence: 1, type: action, actor: worker}
+        - {sequence: 1, type: handoff, actor: worker, target: verifier}
+        - {sequence: 2, type: finish, actor: worker}
+    expect:
+      <<: *view
+      execution: {status: unknown}
+      actors: [{actorRef: worker, events: 3}]
+      diagnostics: [sequence_conflict]

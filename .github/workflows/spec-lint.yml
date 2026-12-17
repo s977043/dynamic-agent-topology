@@ -131,6 +131,9 @@ jobs:
       - name: Experiment summary smoke test
         run: python scripts/summarize_experiment.py examples/experiment-run/*-evaluation.yaml
 
+      - name: Test Quick Demo
+        run: PYTHONDONTWRITEBYTECODE=1 python scripts/test_quick_demo.py
+
       - name: Test paired block comparison
         run: PYTHONDONTWRITEBYTECODE=1 python scripts/test_compare_paired_blocks.py
 

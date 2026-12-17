@@ -47,3 +47,84 @@ def compare_reviews(a3_passes, b3_passes, oracle, critical):
         }
 
     return delta("A3-A1", a1, a3), delta("B3-A3", a3, b3)
+
+
+def _ids(values):
+    if not isinstance(values, list) or any(
+        not isinstance(item, str) or not item.strip() for item in values
+    ):
+        raise ValueError("expected list of IDs")
+    return set(values)
+
+
+def _summary(rows, retained):
+    if any(row["status"] != "ok" for row in rows):
+        return None
+    matches = [item for row in rows for item in row["matches"]]
+    found = set(matches)
+    kept = None if retained is None else _ids(retained)
+    if kept is not None and not kept <= found:
+        raise ValueError("aggregate contains unobserved IDs")
+    return {
+        "falsePositives": len(set().union(*(_ids(r["falsePositives"]) for r in rows))),
+        "duplicateRate": (len(matches) - len(found)) / len(matches) if matches else None,
+        "aggregationLoss": sorted(found - kept) if kept is not None else None,
+    }
+
+
+def measure(rows, oracle, critical, retained):
+    """Measure a single aligned block. A1 never adds a physical execution."""
+    from compare_paired_blocks import EVALUATION_SCHEMA, schema_validator, total_tokens
+
+    validator = schema_validator(EVALUATION_SCHEMA)
+    if set(rows) != {"A3", "B3"} or any(len(group) != 3 for group in rows.values()):
+        raise ValueError("expected A3 and B3 with three slots each")
+    refs, runs = set(), set()
+    controls = None
+    costs, tokens, attempts = [], [], []
+    matches = {"A3": [], "B3": []}
+    for condition, group in rows.items():
+        for index, row in enumerate(group, 1):
+            status = row["status"]
+            ref = row.get("executionRef")
+            if status not in {"ok", "timeout", "failed", "missing", "uncertain"}:
+                raise ValueError("unknown status")
+            if status != "missing" or ref is not None:
+                if not isinstance(ref, str) or not ref.strip() or ref in refs:
+                    raise ValueError("invalid or reused executionRef")
+                refs.add(ref)
+            elif row.get("costMicros") is not None or row.get("evaluation") is not None:
+                raise ValueError("unattributed execution data")
+            attempts.append((condition, index, ref, status))
+            cost = row.get("costMicros")
+            if cost is not None and (type(cost) is not int or cost < 0):
+                raise ValueError("invalid costMicros")
+            costs.append(cost)
+            evaluation = row.get("evaluation")
+            if evaluation is not None:
+                if not validator.is_valid(evaluation):
+                    raise ValueError("invalid RunEvaluation")
+                meta = evaluation["metadata"]
+                if (meta["condition"] != condition or meta["runId"] in runs
+                        or not all(value.strip() for value in meta.values())):
+                    raise ValueError("invalid run identity")
+                runs.add(meta["runId"])
+                key = (meta["experiment"], meta["scenario"], meta["blockId"],
+                       evaluation["executionContext"])
+                if controls is not None and controls != key:
+                    raise ValueError("block or execution context mismatch")
+                controls = key
+            tokens.append(total_tokens(evaluation) if evaluation is not None else None)
+            if status == "ok" and (evaluation is None or evaluation["verdict"] == "inconclusive"
+                                   or row.get("matches") is None):
+                raise ValueError("missing or inconclusive evaluation")
+            matches[condition].append(row["matches"] if status == "ok" else None)
+
+    pairs = compare_reviews(matches["A3"], matches["B3"], oracle, critical)
+    groups = dict(rows, A1=rows["A3"][:1])
+    return {
+        "pairs": pairs, "attempts": attempts,
+        "tokens": sum(tokens) if None not in tokens else None,
+        "costMicros": sum(costs) if None not in costs else None,
+        **{key: _summary(group, retained.get(key)) for key, group in groups.items()},
+    }

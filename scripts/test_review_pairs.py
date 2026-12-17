@@ -50,5 +50,82 @@ class ReviewPairs(unittest.TestCase):
         self.assertEqual(self.compare()[1]["gained"], [])
 
 
+def fixture():
+    def slot(condition, index):
+        ref = f"{condition}-{index}"
+        return dict(
+            executionRef=ref, costMicros=10, status="ok", matches=["a"],
+            falsePositives=[], evaluation=dict(
+                apiVersion="dat/v1alpha1", kind="RunEvaluation", verdict="pass",
+                metadata=dict(runId=ref, experiment="demo", scenario="case",
+                              blockId="snapshot-r1", condition=condition),
+                executionContext=dict(runtime="mock", model="fixture"),
+                outcome=dict(taskSuccess=True, regressionDetected=False,
+                             acceptanceCriteriaPassed=1, acceptanceCriteriaTotal=1),
+                collaboration=dict(topologyAdherence=1, boundaryViolations=0,
+                                   handoffFailures=0, humanInterventions=0),
+                evidence=dict(requiredGates=1, passedGates=1, completeness=1),
+                efficiency=dict(inputTokens=2, outputTokens=1, wallClockMs=5,
+                                agentInvocations=1, coordinationTransitions=0)))
+    return {key: [slot(key, i) for i in range(3)] for key in ("A3", "B3")}
+
+
+class Integration(unittest.TestCase):
+    def setUp(self):
+        self.rows = fixture()
+
+    def report(self):
+        from review_pairs import measure
+        return measure(self.rows, {"a"}, {"a"}, {"A1": ["a"], "A3": ["a"], "B3": []})
+
+    def test_accounting(self):
+        result = self.report()
+        self.assertEqual(result["costMicros"], 60)
+        self.assertEqual(result["tokens"], 18)
+        self.assertEqual(result["B3"]["aggregationLoss"], ["a"])
+        self.assertAlmostEqual(result["A3"]["duplicateRate"], 2 / 3)
+
+    def test_timeout(self):
+        self.rows["B3"][1] = dict(status="timeout", executionRef="t", costMicros=5)
+        result = self.report()
+        self.assertEqual(result["costMicros"], 55)
+        self.assertIsNone(result["tokens"])
+        self.assertEqual(result["pairs"][0]["status"], "COMPLETE")
+        self.assertIsNone(result["B3"])
+
+    def test_mismatch(self):
+        for key in ("blockId", "condition", "runId"):
+            self.rows = fixture()
+            self.rows["B3"][0]["evaluation"]["metadata"][key] = "A3-0"
+            with self.assertRaises(ValueError):
+                self.report()
+
+    def test_unattributed_cost(self):
+        self.rows["B3"][1] = dict(status="missing", costMicros=5)
+        with self.assertRaises(ValueError):
+            self.report()
+
+    def test_context_mismatch_even_on_timeout(self):
+        slot = self.rows["B3"][1]
+        slot["status"] = "timeout"
+        slot["evaluation"]["executionContext"]["model"] = "other"
+        with self.assertRaises(ValueError):
+            self.report()
+
+    def test_reuse(self):
+        self.rows["B3"][0]["executionRef"] = "A3-0"
+        with self.assertRaises(ValueError):
+            self.report()
+
+    def test_clean_false_positive(self):
+        from review_pairs import measure
+        for row in self.rows["A3"] + self.rows["B3"]:
+            row.update(matches=[], falsePositives=["fp"])
+        result = measure(self.rows, set(), set(), {})
+        self.assertEqual(result["A3"]["falsePositives"], 1)
+        self.assertIsNone(result["A3"]["aggregationLoss"])
+        self.assertIsNone(result["pairs"][0]["recall_delta"])
+
+
 if __name__ == "__main__":
     unittest.main()

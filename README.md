@@ -2,8 +2,7 @@
 
 [日本語](README.md) | [English](README_en.md)
 
-> **AIソフトウェア開発のための、適応的かつEvidence-drivenなAgent Topology。**  
-> **どのAgent Topologyが、どの条件で、どれだけのコストに対して有効なのか？**
+> **そのタスク、AIエージェントをもう1人増やす価値はありますか？**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Status: Manual adoption-ready](https://img.shields.io/badge/Status-Manual%20adoption--ready-green.svg)](docs/NORTH_STAR.md)
@@ -11,18 +10,13 @@
 [![CodeQL](https://github.com/s977043/dynamic-agent-topology/actions/workflows/codeql.yml/badge.svg)](https://github.com/s977043/dynamic-agent-topology/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/s977043/dynamic-agent-topology/badge)](https://scorecard.dev/viewer/?uri=github.com/s977043/dynamic-agent-topology)
 
-**Dynamic Agent Topology (DAT)** は、AI Agent Teamの構造を設計・選択・評価・改善するための、Provider非依存の仕様と実験基盤です。
+Dynamic Agent Topology（DAT）は、タスクを確実に解決できる最も単純なチーム構成を選ぶための、プロバイダーに依存しない仕様とSkillです。検証役やレビュー担当を加えたときの成果を、トークン消費量・所要時間・人間の確認負担と照らし合わせます。実行方法は利用者が決めます。DATがエージェントを起動したり、設定を自動変更したりすることはありません。
 
-DATは、次の原則から始めます。
+- **結果を確かめる** — [Quick Demo](#demo) で公開記録を再集計（APIキー不要）
+- **自分で試す** — [最初のタスク](examples/first-task/README.md) · [Claude Code](docs/guides/claude-code.md) · [Codex](docs/guides/codex.md)
+- **仕組みを知る** — [図解ガイド](docs/ARCHITECTURE_GUIDE.ja.md) · [ドキュメント一覧](docs/README.md)
 
-> **タスクを確実に解ける、最も単純なTopologyを使う。**  
-> **追加の協調コストを正当化できるEvidenceがあるときだけ、Topologyを複雑化する。**
-
-ここでいう協調コストには、TokenやLatencyだけでなく、人間の監督・割り込み・同時判断の増加も含みます。
-
-AIエージェント（オーケストレーター）が、タスクに必要な最も単純なチーム構成を根拠付きで選び、実行を記録して振り返るための、ランタイム非依存の仕様とSkillです。構成を自動実行するものではありません。
-
-初めてDATを知る方は、[図解アーキテクチャ解説・日本語リファレンス](docs/ARCHITECTURE_GUIDE.ja.md) から設計思想・実践例・実験結果を読めます。既存仕様の一覧は [Documentation](docs/README.md) を参照してください。
+<a id="demo"></a>
 
 ## Quick Demo｜独立した検証役を加えると何が変わる？
 
@@ -41,9 +35,11 @@ python3.12 -m venv "$demo_env"
 
 最初の集計は完了した18件が対象です。実行環境が異なる1ペアを除いた16件でも、平均トークン比は **2.22倍** でした。ほかの課題やモデルでの効果は別途検証が必要です。
 
+[出力例](examples/quick-demo/README.md) と見比べたら、[最初のタスク](examples/first-task/README.md) で構成を選んでみましょう。デモは公開記録を読み取ります。自分のタスクでAIを使う際には、利用環境に応じて料金が発生することがあります。
+
 ## 5 分で試す
 
-Skill は 2 つだけです。`dat-select` が着手前に構成を選び、`dat-observe` が完了時に記録・集計します。Skill は構成を提案・記録するだけで、ランタイムの設定は変更しません。仕様と手動 adapter は下記を参照してください。
+Skill は 2 つだけです。`dat-select` が着手前に構成を選び、`dat-observe` が完了時に記録・集計します。Skill は構成を提案・記録するだけで、ランタイムの設定は変更しません。
 
 前提: `dat-select` は追加の道具なしで使えます。`dat-observe` の保存・集計には Python 3 と `jsonschema`・`pyyaml` が必要です（例: `python3 -m pip install jsonschema pyyaml`。ない場合は記録を表示するだけで保存しません）。保存にはファイル書き込みとコマンド実行の許可が要ります。プラグインの版（manifest の `version`）は Skill の更新に合わせて上がり、記録の `datVersion` に入る DAT 仕様の版（`CITATION.cff`）とは別です。
 
@@ -63,142 +59,13 @@ Skill は 2 つだけです。`dat-select` が着手前に構成を選び、`dat
 
 記録の項目と秘匿規則は [ウェーブ観察記録の設計案](docs/RUN_OBSERVATION_DESIGN.md) にあります。記録は観察件数であり、構成の優劣の根拠ではありません。
 
-## DATが目指すもの
+## 構成の選び方
 
-DATは、単に「複数Agentをどう並べるか」を定義するものではありません。
+固定手順で解けるなら、まず自動処理（P0）を検討します。判断が必要な作業は単独エージェント（T0）を基準に、独立した検証役の追加（T1）、レビュー担当の追加（T2）、専門チーム（T3）を比較します。複雑な構成を採用するのは追加の負担に見合う根拠があるときだけです。
 
-```text
-Knowledge & Benchmarks
-        ↓
-Hypothesis
-        ↓
-Topology Specification
-        ↓
-Runtime Mapping
-        ↓
-Execution
-        ↓
-Evidence & Trace
-        ↓
-Evaluation
-        ↓
-Ablation
-        ↓
-Adopt / Reject / Evolve
-```
-
-Topologyを経験則だけで採用せず、**仮説 → 実行 → 証拠 → 評価 → 改善**のループで検証します。
-
-## DATではないもの
-
-- **固定Topologyのカタログではありません。** Canonical Topologyはベストプラクティスではなく、比較・検証するための仮説とBaselineです。
-- **新しいAgent Runtimeではありません。** Claude Code / Codex / Gemini CLI / Antigravityなど、既存Runtime上での利用を想定しています。
-- **Multi-Agent至上主義ではありません。** Deterministic PipelineとSingle Agentを第一級のBaselineとして扱います。
-- **Agentの自己評価をGround Truthとはみなしません。** 利用可能な場合は、deterministic / observableなEvidenceを優先します。
-
-## Topologyの中核要素
-
-DATではTopologyを単なるPrompt Graphとして扱いません。
-
-1. **Role Contract** — Agentが担う責務と期待される成果物
-2. **Permission Boundary** — Prompt上の役割と、実際に許可されたCapabilityを分離
-3. **Context Boundary** — AgentごとのContextとArtifactをスコープ
-4. **Explicit Dependencies** — Agent間のhandoffや依存関係を明示
-5. **Evidence** — deterministic / observable / judgment evidence
-6. **Routing & Escalation** — Topologyそのものと、Topology選択ポリシーを分離
-7. **Topology Adherence** — 宣言した組織構造と、実際の実行結果の一致度を評価
-
-## Baseline / Canonical Topology
-
-| ID | 構成 | 目的 |
-|---|---|---|
-| P0 | Deterministic Pipeline | Agentを使わない最小Baseline |
-| T0 | Single Agent | 低coordination-costの標準Baseline |
-| T1 | Worker → Verifier | 独立Verificationの価値を検証 |
-| T2 | Worker → Reviewer → Verifier | 独立Judgmentの価値を検証 |
-| T3 | Specialized Team | 高複雑度タスクでの専門化を検証 |
-
-Dynamic RoutingはTopologyではなく、`policies/` 配下のControl Planeとして別に定義します。
-
-## Dynamicとは何か
-
-DATにおけるDynamicは、単にAgent数を増やすことではありません。
-
-```text
-Select
-→ Observe
-→ Escalate / De-escalate
-→ Recompose
-→ Evaluate
-```
-
-現在は、まず **Topology SelectionとEscalation** を中心に扱います。  
-将来的には、実行中のDe-escalationやRecompositionまで検証対象にします。
-
-## 既存プロジェクトへの導入
-
-DAT導入は、Multi-Agent化と同義ではありません。
-
-```text
-A0 Assess
-→ A1 Bind Evidence
-→ A2 Observe
-→ A3 Recommend
-→ A4 Canary
-→ A5 Dynamic
-```
-
-| Stage | 内容 |
-|---|---|
-| A0 Assess | Repository / CI / Runtime / 既存Agent設定を確認 |
-| A1 Bind | Test / Lint / Buildなど既存Evidenceを接続 |
-| A2 Observe | 現行Workflowを変更せずBaselineを取得 |
-| A3 Recommend | Topologyの推奨だけを行う |
-| A4 Canary | 限定したTaskでTopologyを実行 |
-| A5 Dynamic | Evidenceに基づく動的なTopology適応 |
-
-**A5に到達すること自体が成功ではありません。**  
-A2 / A3 / 固定T0・T1が最適なProjectも想定しています。
-
-まず試す場合は [Quick Start](docs/QUICKSTART.md)、設計詳細は [Brownfield Adoption Protocol](docs/ADOPTION.md) を参照してください。
-
-失敗の切り分けと複雑化判断には [Engineering Layer Diagnostics](docs/ENGINEERING_LAYERS.md) を使います。
-
-## 対象Runtime
-
-DATはRuntime / Model / Roleを分離して扱います。
-
-初期対象：
-
-- Claude Code
-- Codex
-- Gemini CLI
-- Antigravity
-
-Runtime固有の差分は `adapters/` に閉じ込め、Canonical Topologyを特定Runtimeの設定形式に依存させない方針です。
-
-## リポジトリ構成
-
-```text
-docs/         North Star / Architecture / Glossary / Metrics / Adoption
-knowledge/    Source ledger / Research Note / 採用済み設計原則
-schemas/      DATのMachine-readableな仕様
-roles/        Canonical Role Contract
-baselines/    Agentを使わないExecution Baseline
-topologies/   Canonical Agent Topology
-policies/     Routing / Escalation Policy
-adapters/     Runtime Adapter
-experiments/  実験定義・Scenario Set
-fixtures/     再現可能な小規模Scenario fixture
-harness/      Experiment Artifactの検証・集計Harness
-examples/     Brownfield導入例
-```
-
-## Dogfooding
-
-v0.2.1 Manual adoption kitは、外部Repository `s977043/notionnext-blog` にA2 Observe / Codex / T0固定で導入し、consumer PRとmerge後mainのDAT validationが成功しています。
-
-詳細: [Dogfooding Evidence](docs/DOGFOODING.md)
+- [設計](docs/ARCHITECTURE.md) · [手動アダプター](adapters/) · [リポジトリ構成](docs/REPOSITORY_GUIDE.md)
+- [既存プロジェクトで試す](docs/QUICKSTART.md) · [段階的な導入](docs/ADOPTION.md) · [問題の切り分け](docs/ENGINEERING_LAYERS.md)
+- [外部プロジェクトへの導入例](docs/DOGFOODING.md) — PRとマージ後のmainで検証に成功しました。生産性への効果は未確認です。
 
 ## 最初の実験
 
@@ -206,7 +73,7 @@ v0.2.1 Manual adoption kitは、外部Repository `s977043/notionnext-blog` にA2
 
 同一Task / Runtime / Model / EffortでT0とT1を繰り返し実行し、Task SuccessだけでなくRegression、Human Intervention、Token、Latency、Topology Adherence、Verifier False Acceptを合わせて評価します。
 
-Topology全体だけでなく、Role / Skill / Verifierなど**内部Capabilityの限界寄与**もpaired ablationで評価します。「呼ばれた」は効果の証拠ではありません。詳細は [Experiment Protocol — Capability-level ablation](docs/EXPERIMENTS.md#capability-level-ablation) と [Metrics — Capability contribution](docs/METRICS.md#capability-contributionderived-comparison) を参照してください。
+Topology全体だけでなく、Role / Skill / Verifierなど**内部Capabilityの限界寄与**もpaired ablationで評価します。「呼ばれた」は効果の証拠ではありません。詳細は [Experiment Protocol — Capability-level ablation](docs/EXPERIMENTS.md#capability-level-ablation) と [Metrics — Capability contribution](docs/METRICS.md#capability-contribution) を参照してください。
 
 全体の構成・Evidenceの到達点・Issueの関係は [Repository Guide](docs/REPOSITORY_GUIDE.md) を参照してください。
 
@@ -233,35 +100,6 @@ DATはいま仕様追加フェーズではなく、**Evidence acquisitionフェ�
 DATは既存研究・公式知見をそのまま流用せず、**Source ClaimとDAT側の採用判断を分離**して管理します。
 
 Sourceの参照・採用状態は [knowledge/sources.yaml](knowledge/sources.yaml) に記録します。`adopted` が空のSourceは参照・調査済みでも、現在のDAT契約へ採用されたことを意味しません。Research candidateと採用済み原則の境界、追加・再評価ルールは [Knowledge Base](knowledge/README.md) を参照してください。
-
-## 現在の状態
-
-**Manual adoption-ready（公開済みversionはGit tagとGitHub Releaseで確認してください）**
-
-現在は、以下の土台を整備しています。
-
-- North Star / Architecture / Glossary
-- Role / Topology / Runtime / Evaluation Schema
-- P0 Execution Baseline / Canonical Topology T0〜T3
-- Routing / Escalation Policy
-- Brownfield Adoption Protocol
-- External Project Validator
-- Runtime Binding / DAT Lock
-- GitHub Actions integration template
-- Runtime Adapter Contract
-- Knowledge Base
-- Schema / Semantic Validation CI
-- EXP-001: T0 vs T1
-- ExecutionTrace / RunEvaluation Schema
-- Run Evaluationの条件別集計
-
-別リポジトリへの手動導入と検証は可能です。Runtime Adapterの自動compile/applyとAgent実行オーケストレーションはまだ実装しません。
-
-## Guiding Principle
-
-> **Do not assume a topology is better. Test it.**
-
-Topologyは「良さそうだから採用する」のではなく、Evidenceで比較し、必要ならAblationし、採用・棄却・改善を判断します。
 
 ## Contributing / Security
 

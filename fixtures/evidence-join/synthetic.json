@@ -1,0 +1,111 @@
+{
+  "plan": {
+    "version": "v0",
+    "key": {
+      "repoRef": "synthetic/app",
+      "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "workRef": "W1",
+      "criterionRef": "AC1",
+      "specDigest": "ffcdb813996eee90c993a967c47d0890aee2359618a88713c7591716f5696c5f",
+      "runRef": "run1",
+      "attemptRef": "try2"
+    },
+    "asOf": "2026-12-19T01:00:00Z",
+    "ttlSeconds": 3600,
+    "pins": {
+      "PlanGate": "014658414549233dc1e7127f7d9b98c32d33a1dad0a85551365d825cf470a88b",
+      "AAT": "f4eb96dbf95032cc762921d62d254053754e701ca3b55f0c9535bf93dae9a9e9",
+      "DAT": "bdac3406efce4da8b6d4bbed8a44fb67e48f7d7a2440dc7f49a7ca8b50579ce7",
+      "RiverReview": "8edd7572ea677af6bd969e8a785aa127f0cc7b30b3c6560624da937d9b952615"
+    },
+    "independentQA": true
+  },
+  "records": [
+    {
+      "version": "v0",
+      "producer": "PlanGate",
+      "key": {
+        "repoRef": "synthetic/app",
+        "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workRef": "W1",
+        "criterionRef": "AC1",
+        "specDigest": "ffcdb813996eee90c993a967c47d0890aee2359618a88713c7591716f5696c5f",
+        "runRef": "run1",
+        "attemptRef": "try2"
+      },
+      "sourceRevision": "1111111111111111111111111111111111111111",
+      "observedAt": "2026-12-19T00:30:00Z",
+      "procedureRef": "procedure-0",
+      "data": {
+        "specState": "current"
+      },
+      "artifactDigest": "014658414549233dc1e7127f7d9b98c32d33a1dad0a85551365d825cf470a88b"
+    },
+    {
+      "version": "v0",
+      "producer": "AAT",
+      "key": {
+        "repoRef": "synthetic/app",
+        "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workRef": "W1",
+        "criterionRef": "AC1",
+        "specDigest": "ffcdb813996eee90c993a967c47d0890aee2359618a88713c7591716f5696c5f",
+        "runRef": "run1",
+        "attemptRef": "try2"
+      },
+      "sourceRevision": "2222222222222222222222222222222222222222",
+      "observedAt": "2026-12-19T00:30:00Z",
+      "procedureRef": "procedure-1",
+      "data": {
+        "client": "synthetic",
+        "capabilityDigest": "709523528f4df152c0cfbb352eda593872fd6bd72543de62ca8d1f0b4c19cdb6",
+        "mode": "observed"
+      },
+      "artifactDigest": "f4eb96dbf95032cc762921d62d254053754e701ca3b55f0c9535bf93dae9a9e9"
+    },
+    {
+      "version": "v0",
+      "producer": "DAT",
+      "key": {
+        "repoRef": "synthetic/app",
+        "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workRef": "W1",
+        "criterionRef": "AC1",
+        "specDigest": "ffcdb813996eee90c993a967c47d0890aee2359618a88713c7591716f5696c5f",
+        "runRef": "run1",
+        "attemptRef": "try2"
+      },
+      "sourceRevision": "3333333333333333333333333333333333333333",
+      "observedAt": "2026-12-19T00:30:00Z",
+      "procedureRef": "procedure-2",
+      "data": {
+        "execution": "completed",
+        "observedEvents": 1,
+        "authorization": "unknown"
+      },
+      "artifactDigest": "bdac3406efce4da8b6d4bbed8a44fb67e48f7d7a2440dc7f49a7ca8b50579ce7"
+    },
+    {
+      "version": "v0",
+      "producer": "RiverReview",
+      "key": {
+        "repoRef": "synthetic/app",
+        "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workRef": "W1",
+        "criterionRef": "AC1",
+        "specDigest": "ffcdb813996eee90c993a967c47d0890aee2359618a88713c7591716f5696c5f",
+        "runRef": "run1",
+        "attemptRef": "try2"
+      },
+      "sourceRevision": "4444444444444444444444444444444444444444",
+      "observedAt": "2026-12-19T00:30:00Z",
+      "procedureRef": "procedure-3",
+      "data": {
+        "verification": "passed",
+        "audit": "verified",
+        "kind": "target"
+      },
+      "artifactDigest": "8edd7572ea677af6bd969e8a785aa127f0cc7b30b3c6560624da937d9b952615"
+    }
+  ]
+}

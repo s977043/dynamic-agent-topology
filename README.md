@@ -15,6 +15,7 @@ Dynamic Agent Topology（DAT）は、タスクを確実に解決できる最も�
 - **結果を確かめる** — [Quick Demo](#demo) で公開記録を再集計（APIキー不要）
 - **自分で試す** — [最初のタスク](examples/first-task/README.md) · [Claude Code](docs/guides/claude-code.md) · [Codex](docs/guides/codex.md)
 - **仕組みを知る** — [図解ガイド](docs/ARCHITECTURE_GUIDE.ja.md) · [ドキュメント一覧](docs/README.md)
+- [よくある質問とトラブルシューティング](docs/FAQ.md)
 
 <a id="demo"></a>
 

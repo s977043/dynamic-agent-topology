@@ -15,6 +15,7 @@ Dynamic Agent Topology (DAT) helps you choose the simplest team that can reliabl
 - **See the evidence** — [Replay the Quick Demo](#demo) without an API key.
 - **Try a task** — [First Task](examples/first-task/README.md#english) · [Claude Code](docs/guides/claude-code.md#english) · [Codex](docs/guides/codex.md#english)
 - **Explore the design** — [Illustrated guide (Japanese)](docs/ARCHITECTURE_GUIDE.ja.md) · [Documentation (Japanese)](docs/README.md)
+- [FAQ and troubleshooting](docs/FAQ.md#english)
 
 <a id="demo"></a>
 

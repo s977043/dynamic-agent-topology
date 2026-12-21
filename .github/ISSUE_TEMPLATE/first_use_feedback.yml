@@ -1,0 +1,49 @@
+name: First use feedback
+description: 初めて試した感想や迷った箇所を共有 / Share a first impression or a stumbling block.
+title: "[First use] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **公開投稿です。** 個人情報、秘密値、非公開コード、ログ、画面画像は載せないでください。
+        This is public. Omit personal information, secrets, private code, logs and screenshots.
+        脆弱性は公開せず [SECURITY.md](https://github.com/s977043/dynamic-agent-topology/blob/main/SECURITY.md) へ。
+        Follow the security policy privately for vulnerabilities.
+        質問は Usage or adoption question、不具合は Bug report を選んでください。
+        For help or bugs, use the question or bug form.
+  - type: dropdown
+    id: step
+    attributes:
+      label: 試した箇所 / Step
+      options:
+        - README
+        - Quick Demo
+        - First Task
+        - Claude Code
+        - Codex
+        - その他 / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: 結果 / Outcome
+      options:
+        - 自力で完了 / Finished independently
+        - 支援ありで完了 / Finished with help
+        - 途中で停止 / Stopped
+        - まだ試していない・不明 / Not attempted or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 気づいた点 / What stood out?
+      description: 役立った点や迷った箇所を一言で。 / Briefly describe what helped or where you got stuck.
+      placeholder: "例 / Example: I found the demo but could not tell which output meant success."
+    validations:
+      required: true
+  - type: input
+    id: suggestion
+    attributes:
+      label: 改善案（任意） / Suggested improvement (optional)

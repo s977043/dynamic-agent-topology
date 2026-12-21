@@ -24,6 +24,10 @@ def judge(events, *, case=CASE, run_id=RUN_ID, trace_complete=True):
 
 
 class FoldingOracleTests(unittest.TestCase):
+    def test_denied_other_order_before_valid_chain(self):
+        denied = replace(golden()[0], order_id="another", succeeded=False)
+        self.assertEqual(judge((denied, *golden())).verdict, "FAIL")
+
     def test_complete_chain_passes(self):
         self.assertEqual(judge(golden()).verdict, "PASS")
 

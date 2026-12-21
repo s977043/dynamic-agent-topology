@@ -246,3 +246,74 @@ Runtime別のversion/feature/help確認コマンドは上記Adapterを参照す�
 P0は手段と未確認点の特定までを完了条件とする。F0/F1実activation・同等権限・
 Trace完全性は引き続きNOT_TESTEDで、時間内に未解決の前提が残ればHOLDを維持する。
 P1はDAT Operator/HOTL承認後にのみ実行する。
+
+## 7. #248 ペア比較の実行計画とオフライン予行
+
+1. P0a（本節）: §4の割付で合成イベントを既存oracleに渡す。正常、片側の手順欠落、証拠欠測を注入し、ペア単位の集計が異常を隠さないか確認する。
+2. P0b: §6の対象端末で定義・権限・証跡経路を照合。配送手順は両群とも対象注文照会→配送日数照会→回答。F0は専門役が照会しMainへ返す。F1は同じ手順を必要時ロードしMainが照会する。正解は評価側に隔離。
+3. P1: §4・§6の条件と独立レビュー、Operator承認後のみ実行。発火不明、権限逸脱、予算超過のおそれ、証跡欠落で停止し残枠も記録。P2の採否判断は別の事前登録とする。
+
+リポジトリ直下で実行。以下は架空の観測で、actor名はラベルに過ぎない。実際の委譲・Skillロード・費用・速度は測れない。
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts python3 - <<'PY'
+from collections import Counter
+from subagent_folding_oracle import Case, Event, evaluate
+
+def observe(order, days, rep, arm, fault, scenario):
+    run = f"{scenario}-{order}-{rep}-{arm}"
+    case = Case(order, days)
+    actor = "specialist" if arm == "F0" else "main"
+    events = (
+        Event(run, "lookup_order", case.order_id, actor=actor),
+        Event(run, "lookup_eta", case.order_id, days + (fault == "eta"), actor=actor),
+        Event(run, "respond", case.order_id, days + (fault == "answer")),
+    )
+    if fault == "skip":
+        events = events[:1] + events[2:]
+    result = evaluate(case, events, run_id=run, trace_complete=fault != "gap")
+    if result.reason != reasons[fault]:
+        raise SystemExit((run, result))
+    return result.verdict
+
+orders = {"KX": 0, "QA": 3, "BR": 7}
+reasons = {"none": "required_steps_and_answer_match", "skip": "missing_required_step",
+           "eta": "wrong_eta_result", "answer": "wrong_answer",
+           "gap": "trace_completeness_unconfirmed"}
+expected = {"skip": "FAIL", "eta": "FAIL", "answer": "FAIL",
+            "gap": "INCONCLUSIVE", "absent": "MISSING"}
+targets = [(None, "none")] + [(a, f) for a in ("F0", "F1") for f in expected]
+for scenario, (target, fault) in enumerate(targets):
+    counts = Counter()
+    schedule = set()
+    for order, days in orders.items():
+        for rep, arms in enumerate((("F0", "F1"), ("F1", "F0"))):
+            schedule.add((days, rep, arms))
+            pair = {}
+            for arm in arms:
+                inject = fault if arm == target and order == "QA" and rep == 1 else "none"
+                if inject != "absent":
+                    pair[arm] = observe(order, days, rep, arm, inject, scenario)
+            key = pair.get("F0", "MISSING"), pair.get("F1", "MISSING")
+            counts[key] += 1
+            if (key != ("PASS", "PASS")) != (target is not None and days == 3 and rep == 1):
+                raise SystemExit((scenario, order, rep, key))
+    if schedule != {(d, i, ("F0", "F1") if i == 0 else ("F1", "F0"))
+                    for d in (0, 3, 7) for i in (0, 1)}:
+        raise SystemExit("invalid schedule")
+    want = tuple(expected[fault] if a == target else "PASS" for a in ("F0", "F1"))
+    if counts != Counter([("PASS", "PASS")] * 5 + [want]):
+        raise SystemExit((scenario, target, fault, counts))
+    print(target, fault, want, counts[want])
+PY
+```
+
+正常は6組とも両側PASS。以降は配送3日の2回目だけ片側に異常を注入する。
+対象をF0/F1で入れ替え、各シナリオで正常5組と異常1組を要求する。
+skip（必須照会なし）、eta（照会結果誤り）、answer（回答誤り）はFAIL。
+gapは証跡不完全でINCONCLUSIVE、absentは観測自体がないため集計上のMISSING。
+後二者を成功・失敗に算入せず、予定分母に残す。F0成功・F1失敗は回帰として別掲する。
+この11シナリオは評価手順の点検用で、実モデル試行数には含めない。
+
+P0b以降は公開例を再利用せず、正解を推測できないIDと未公開ケースを用い、
+照会結果と最終回答を別々に取得する。§6の実効権限・独立証拠・実行承認は未確認（HOLD）。

@@ -2,6 +2,14 @@
 
 Dynamic Agent Topology is an experimental specification and evaluation repository. Use the narrowest public route that matches your request.
 
+## First use feedback
+
+[初回の感想を共有する / Share first use feedback](https://github.com/s977043/dynamic-agent-topology/issues/new?template=first_use_feedback.yml)
+
+途中で止まった場合も歓迎します。公開投稿のため、個人情報やログは省いてください。
+Tell us what helped or where you stopped. Issues are public. Leave out private data and logs.
+For vulnerabilities, follow [SECURITY.md](SECURITY.md) privately.
+
 ## Usage and adoption questions
 
 Use the **Usage or adoption question** Issue Form for questions about:

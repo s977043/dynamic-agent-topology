@@ -10,7 +10,7 @@ DATは、ソフトウェア開発に使うエージェントの構成を選び�
 
 > 対象は確認時点のmain（Unreleased変更を含み得る）です。仕様バージョンとプラグインのバージョンは別です。この表の版数はmainを公開リリースと同一視するものではありません。仕様と説明に差がある場合は、正本のArtifactとSchemaを優先してください。
 
-**読み方** — 初めての方は01〜03章、日常の開発で試す方は04〜06章と09章、実験の根拠を知りたい方は07〜08章から。用語・正本の索引は10章です。既存文書の入口は[Documentation](README.md)を参照してください。
+**読み方** — 初めての方は[全体像](#01なぜdatが必要なのか)から03章まで読み、[バグ修正の例](#06具体例小さなバグ修正をどう扱うか)で流れを追ってください。日常の開発には04〜06章と[段階導入](#09既存プロジェクトへの段階導入)、実験の根拠には07章と[EXP-001の結果](#08実測exp-001でt0を維持した理由)を参照してください。用語索引は10章、既存文書の入口は[Documentation](README.md)です。
 
 ## 01｜なぜDATが必要なのか
 
@@ -110,15 +110,18 @@ Topologyは組織の形、Routing Policyはどの形を選ぶか、Escalation Po
 
 ```mermaid
 flowchart TD
- A["R0の入力を確認<br/>分岐を判定できなければ選択保留"]
- A --> B["複雑さ・曖昧さがともに低い<br/>一致 → T0"]
- B -- 不一致 --> C["強いEvidence・中リスク<br/>一致 → T1"]
- C -- 不一致 --> D["高リスク<br/>一致 → T2"]
- D -- 不一致 --> H["選択保留<br/>必要な入力を確認"]
- %% R0とE0を同じ列に並べるための非表示リンク
- H ~~~ E
- E["T0〜T2が一致した場合<br/>E0と照合"]
- E --> F["上限超過 → 理由を示して人に確認<br/>上限内 → 構成を提案"]
+ A["R0を上から照合"] --> B{"複雑さ・曖昧さがともに低い？"}
+ B -- 不一致 --> C{"強いEvidence・中リスク？"}
+ C -- 不一致 --> D{"高リスク？"}
+ B -- "一致 T0" --> E{"E0の上限内？"}
+ C -- "一致 T1" --> E
+ D -- "一致 T2" --> E
+ D -- 不一致 --> H["選択保留・入力を確認"]
+ B -. 判定不能 .-> H
+ C -. 判定不能 .-> H
+ D -. 判定不能 .-> H
+ E -- はい --> F["構成を提案"]
+ E -- いいえ --> G["理由を示して人に確認"]
 ```
 
 **重要な現行仕様の注意点：** 最初の分岐はriskを参照しないため、複雑さと曖昧さがlowならhigh riskでもT0を提案し得ます。この挙動が意図されたものかは未確定です。T0提案は高リスク操作や独立検査の省略を許可するものではありません。ここではPolicyを修正・再定義しません。
@@ -158,9 +161,15 @@ codex plugin marketplace add s977043/dynamic-agent-topology
 codex plugin add dat@dat-marketplace
 ```
 
-導入したら、着手前に「dat-selectでこのタスクの構成を選んで」、作業終了時に「dat-observeで記録して」と依頼します。集計は「dat-observeで集計して」と依頼します。実際の利用可否はインストール先のRuntime・バージョン・権限に依存します。
+> **運用上の追補（2026-12-21 JST）** — 12月7日の確認対象以降に加わった[dat-selectの手順](../skills/dat-select/SKILL.md)では、構成を選ぶ前に開始時刻 `startedAt` と難易度 `taskDifficulty` を決めます。取得・判断できない値は `unknown` とし、選択後に両方を控えてdat-observeへ引き継ぎます。同じウェーブで選び直しても初回値を保ちます。
 
-記録・集計にはPython 3、`jsonschema`、`pyyaml` が必要です。保存はコマンド実行・ファイル書き込み許可が前提です。保存前に全文字列値を確認し、secret、private source、会話やレビュー本文、個人環境の絶対パスなどを含めないことを確かめます。非公開のPR・ブランチ・リポジトリ名・個人名は仮名にします。CLIの検証成功はこの秘匿確認の代わりにはなりません。検証を通過した記録だけをリポジトリ外（既定 `~/.dat/observations`）へ置きます。依存が利用できないときは未保存として報告します。`endedAt: unknown` はsaveで既定拒否されます。`dat/v1alpha2` を使用する前に同一storeのすべての読取側が対応していることを確認し、移行の詳細はdat-observeの手順を参照してください。
+導入したら、着手前に「dat-selectでこのタスクの構成を選んで」、作業終了時に「dat-observeで記録案を作り、保存前に見せて」と依頼します。集計は「dat-observeで集計して」と依頼します。実際の利用可否はインストール先のRuntime・バージョン・権限に依存します。
+
+記録・集計にはPython 3、`jsonschema`、`pyyaml` が必要です。保存はコマンド実行・ファイル書き込み許可が前提です。
+
+**保存前の確認** — 全文字列値を確認し、secret、private source、会話やレビュー本文、個人環境の絶対パスなどを含めないことを確かめます。非公開のPR・ブランチ・リポジトリ名・個人名は仮名にします。CLIの検証成功はこの秘匿確認の代わりにはなりません。検証を通過した記録だけをリポジトリ外（既定 `~/.dat/observations`）へ置きます。依存が利用できないときは未保存として報告します。`endedAt: unknown` はsaveで既定拒否されます。
+
+**移行時の確認** — `dat/v1alpha2` を使用する前に同一storeのすべての読取側が対応していることを確認し、移行の詳細はdat-observeの手順を参照してください。
 
 出典：[README](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/README.md) ／ [dat-select](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/skills/dat-select/SKILL.md) ／ [dat-observe](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/skills/dat-observe/SKILL.md)
 
@@ -177,7 +186,7 @@ codex plugin add dat@dat-marketplace
 | 5. 観測 | 実際の委託、レビュー、手戻り、介入などを記録 | RunObservation |
 | 6. 次の判断 | 不足があれば別の構成を比較する仮説にする | 比較の目的・条件 |
 
-選んだ構成と、実行後に分類した `topologyEquivalent` は同じとは限りません。たとえば、委託をしていなくても別セッション・別モデル・人が最終的に受け入れた成果物（`artifacts[].ref`）を検証し、そのレビューを `role: verifier` の根拠レビューとして記録したなら、観測上のT1になり得ます。助言だけの独立レビューとは区別します。詳細な判定順序と例外はRunObservationの設計書が正本です。
+選んだ構成と、実行後に分類した `topologyEquivalent` は同じとは限りません。たとえば、委託をしていなくても別セッション・別モデル・人が最終的に受け入れた成果物（`artifacts[].ref`）を検証し、そのレビューを `role: verifier` の根拠レビューとして記録したなら、観測上のT1になり得ます。助言だけの独立レビューとは区別します。判定の背景は非規範的なRunObservation設計案を参照してください。記録時は05章のdat-observeの手順と対応するSchemaを確認します。
 
 出典：[Adoption](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/ADOPTION.md) ／ [RunObservation Design](https://github.com/s977043/dynamic-agent-topology/blob/d7586e399583fa822c7ba061731bc7715f0ef4b7/docs/RUN_OBSERVATION_DESIGN.md)
 
@@ -227,15 +236,17 @@ flowchart TD
 | Topology Adherence（平均） | 1.0 | 1.0 | この完了Run集合では同値 |
 | Evidence Completeness（平均） | 1.0 | 1.0 | この完了Run集合では同値 |
 | Boundary Violations（全Run） | 0 | 0 | 観測された違反なし |
-| Verifier False Accept Rate | N/A | 0% | T0にはVerifierがいない |
+| Verifier False Accept Rate | N/A | 0% | T0にはVerifierがいない。T1は全件成功のため、不正解を検出できるかは未評価 |
 
 環境差のあるtrain-normalize-name r01の1ペアは18件の主集計に含めています。このペア内の差は記述にとどめ、Topologyの違いには帰属させません。このペアを除外した感度分析（16 Run、各条件8 Run）でも、成功率はともに100%、平均token比は2.220、平均wall clock比は1.388であり、判断は反転しませんでした。事前基準のうち、成功率の非劣性と重大な境界違反なしは満たしましたが、回帰または介入の改善、およびtoken増加50%以内または品質改善による正当化を満たさなかったため、この範囲ではT0を維持する判断となりました。
 
-**解釈上の制約：** 比較対象が少なく、T0がすでに解ける難度で品質指標に床・天井効果があります。1ペアに環境差があり、Verifierの初期文脈・時間計測方法にもばらつきがあります。したがってT1一般の否定や、他Model・他Runtime・難しいTaskへの一般化はできません。また、tokenはcached inputを含む集計であり、請求額の比較ではありません。
+**解釈上の制約：** 比較対象が少なく、T0がすでに解ける難度で品質指標に床・天井効果があります。1ペアに環境差があり、Verifierの初期文脈・時間計測方法にもばらつきがあります。したがってT1一般の否定や、他Model・他Runtime・難しいTaskへの一般化はできません。
+
+**計測方法** — tokenは原則としてcached inputを含む最終 `total_token_usage` で、請求額を表しません。`run-kit-g` のWall Clockは `date` の出力差による秒精度の近似で、モデル単体の処理時間とは異なります。`train-normalize-name-r01` のT0はtoken算出方法の記載がなく、時間はセッションのタイムスタンプからミリ秒精度で求めています。
 
 ### 成功率100%の裏にある失敗attempt
 
-T1 r01の不完了attemptでは、必要なPythonコマンドが見つからずテストを開始できませんでした。独立Verifierの完了も確認できなかったため、完了Runの失敗や成功としては扱わず、インフラ失敗記録として保存し、別途審査された例外手順で再試行しました。DECISIONにはT0のインフラ失敗、別Runのselftest STOPも記載されています。
+`train-normalize-name-r01-T1` の不完了attemptでは、必要なPythonコマンドが見つからずテストを開始できませんでした。独立Verifierの完了も確認できなかったため、完了Runの失敗や成功としては扱わず、インフラ失敗記録として保存し、別途審査された例外手順で再試行しました。DECISIONにはT0のインフラ失敗、別Runのselftest STOPも記載されています。
 
 完了Runの成功率が100%であっても、全試行が成功したことにはなりません。この区別が、評価の信頼性につながります。
 

@@ -2,4 +2,4 @@
 # Keep exact top-level versions here; Dependabot maintains updates.
 check-jsonschema==0.40.0
 jsonschema==4.26.0
-PyYAML==6.0.4
+PyYAML==6.0.5

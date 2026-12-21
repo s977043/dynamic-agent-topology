@@ -6,6 +6,8 @@
 
 ## Reading paths
 
+[よくある質問とトラブルシューティング](FAQ.md) · [English FAQ](FAQ.md#english)
+
 ### まず全体像を理解する
 
 初めてDATを知る方は、図解と実例をまとめた[アーキテクチャ解説・日本語リファレンス](ARCHITECTURE_GUIDE.ja.md)から読めます（非規範的な解説）。

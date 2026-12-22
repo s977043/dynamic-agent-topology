@@ -30,6 +30,36 @@ def trial(ac="AC1", run="run1"):
 
 
 class Replay(unittest.TestCase):
+    def test_distinct_targets_cannot_share_an_aggregate(self):
+        original = ("AC1", *trial())
+        for field, value in (
+            ("repoRef", "synthetic/other"),
+            ("workRef", "W2"),
+            ("fullRevision", "b" * 40),
+            ("specDigest", "c" * 64),
+        ):
+            plan, rows = trial()
+            plan["key"][field] = value
+            for row in rows:
+                row["key"] = plan["key"].copy()
+                pin(plan, row)
+            self.assertTrue(join(plan, rows)["eligible"])
+            batches = [original, ("AC1", plan, rows)]
+            for ordered in (batches, batches[::-1]):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    aggregate(ordered)
+
+    def test_distinct_criteria_can_have_distinct_specs(self):
+        plan, rows = trial("AC2")
+        plan["key"]["specDigest"] = "d" * 64
+        for row in rows:
+            row["key"] = plan["key"].copy()
+            pin(plan, row)
+        counts = aggregate([("AC1", *trial()), ("AC2", plan, rows)])
+        self.assertEqual(
+            {ac: row["passed"] for ac, row in counts.items()}, {"AC1": 1, "AC2": 1}
+        )
+
     def check(self, plan, rows, status, eligible=False):
         result = join(plan, rows)
         self.assertEqual(result, join(plan, rows[::-1]))

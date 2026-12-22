@@ -34,3 +34,7 @@ CLI への入力はローカルの一時 JSON。DAT の永続スキーマや試�
 - 同じ行に sha、configHash、promptHash、上記 3 種の真偽値、questions（人への質問数）、retries（追加試行数）、costUsd（実測 USD）を置く。副指標が不明なら null、トークンは未取得キーを省く。ゼロと区別する。
 - 未割付の行・形式違反は入力エラー。重複、欠測、設定不一致、主判定不整合は 3 群まとめて quarantine に残す。received と observedStatuses は重複を含む。pairs 内の status は抽出後だけを表し、全体の欠測は必ず allocated、missing、duplicates、quarantine で確認する。
 - overall と byScenario の mean は完全ブロック中の観測値の平均（真偽値は該当試行率）。n は実際の分母。副指標の分母が異なる場合は単純な差を効果と解釈しない。pairs の差分は既存 compare_paired_blocks.compare が算出する。
+
+### kg-203 の実行上限
+
+EvoHatch の experiments/kg203/spec.json に合わせ、実験 ID が `kg-203` の場合は質問 1 回、追加試行 0 回、完了まで 600,000 ms 以下を適用する。上限超過は当該群を unsafeArms に記録し、組全体を隔離する。質問数・追加試行数が不明な場合も上限の遵守を確認できないため隔離する。正当な timeout / budget は停止処理を含めた経過時間だけで除外せず、失敗として集計する。実行側での停止、実験 ID と設定の照合、有料呼び出し 0 件の確認は実行管理者が行う。costUsd の欠測から無料とは推定しない。上限を変更するときは別の実験 ID と検査を用意する。

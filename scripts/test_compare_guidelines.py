@@ -38,6 +38,29 @@ def fixture():
 
 
 class TestGuidelines(unittest.TestCase):
+    def test_kg203_limits(self):
+        plan = dict(PLAN, experiment="kg-203")
+        rows = fixture()
+        for row in rows:
+            row["evaluation"]["metadata"]["experiment"] = "kg-203"
+        rows[0]["questions"] = 2
+        rows[4]["retries"] = 1
+        rows[8]["evaluation"]["efficiency"]["wallClockMs"] = 600001
+        rows[9]["questions"] = None
+        rows[14]["retries"] = None
+        rows[15].update(questions=1, retries=0)
+        rows[15]["evaluation"]["efficiency"]["wallClockMs"] = 600000
+        rows[18]["status"] = "timeout"
+        ev = rows[18]["evaluation"]
+        ev["efficiency"]["wallClockMs"] = 610000
+        ev["outcome"].update(taskSuccess=False, acceptanceCriteriaPassed=0)
+        ev["verdict"] = "fail"
+        result = summarize(plan, rows)
+        self.assertEqual(result["completeBlocks"], 3)
+        self.assertEqual(len(result["quarantine"]), 5)
+        self.assertEqual(result["unsafeArms"], list("ABC"))
+        self.assertEqual(result["overall"]["A"]["taskSuccess"]["mean"], 2 / 3)
+
     def test_cli(self):
         with tempfile.TemporaryDirectory() as d:
             paths = [Path(d) / name for name in ("plan", "runs")]

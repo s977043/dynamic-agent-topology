@@ -37,6 +37,12 @@ Recorded decision for these three scenarios: Keep T0
 Sources: experiments/EXP-001-t0-vs-t1/pilot/run-matrix.yaml and experiments/EXP-001-t0-vs-t1/DECISION.md
 ```
 
+### 出力の読み方 / Reading the output
+
+- **T0（単独実行）**: 1つのエージェントが課題を処理します。 / A single agent handles the task.
+- **T1（Worker + 独立 Verifier）**: Worker が課題を処理し、独立した Verifier が結果を検証します。トークン数は両セッションの合計です。 / A worker handles the task and an independent verifier checks the result. The token count includes both sessions.
+- **T1/T0（平均トークン比 / Mean token ratio）**: T1 の1回あたりの平均総トークン数を T0 の平均総トークン数で割った値です。2.206 は T1 が平均で T0 の2.206倍（120.6%増）のトークンを使用したことを示します。 / Divide T1's mean total tokens per run by T0's mean total tokens per run. A ratio of 2.206 means that T1 used 2.206 times as many tokens on average as T0 (120.6% more).
+
 18件では両構成とも全件成功し、T1 の平均トークン消費量は T0 の約2.21倍でした。実行環境が異なる1ペアを除いた16件でも約2.22倍でした。T0 を維持した判断は今回の3課題と、実験で使用した実行環境・モデル・Effort（推論の強度）の条件に限ります。
 
 Both configurations passed all their runs. Across 18 runs, T1 used 2.206 times as many tokens on average as T0. Excluding the pair with different environments left 16 runs and a ratio of 2.220. The decision to keep T0 applies only to these three scenarios under the runtime environments, models and reasoning effort settings used in this experiment.

@@ -38,6 +38,19 @@ RUNS = Draft202012Validator({"type": "array", "items": fields(
     **dict.fromkeys(COUNTS, {"type": ["integer", "null"], "minimum": 0}))})
 
 
+# Frozen for EvoHatch experiments/kg203/spec.json. New limits need a new experiment ID.
+KG203_LIMITS = {"questions": 1, "retries": 0, "wallClockMs": 600_000}
+
+
+def kg203_violations(row):
+    for key in COUNTS:
+        if row[key] is not None and row[key] > KG203_LIMITS[key]:
+            yield key
+    elapsed = row["evaluation"]["efficiency"]["wallClockMs"]
+    if row["status"] == "completed" and elapsed > KG203_LIMITS["wallClockMs"]:
+        yield "wallClockMs"
+
+
 def check_outcome(run):
     evaluation = run["evaluation"]
     outcome = evaluation["outcome"]
@@ -93,6 +106,7 @@ def summarize(plan, runs):
     blocks = {(b["scenario"], b["blockId"]): b["sha"] for b in plan["blocks"]}
     if len(blocks) != len(plan["blocks"]) or len(set(plan["promptHashes"].values())) != 3:
         raise ValueError("duplicate block or arm prompt")
+    kg203 = plan["experiment"] == "kg-203"
     slots = defaultdict(list)
     ids = Counter(r["evaluation"]["metadata"]["runId"] for r in runs)
     unsafe = set()
@@ -105,6 +119,8 @@ def summarize(plan, runs):
                 or arm not in set(ARMS) or not meta["runId"].strip()):
             raise ValueError("unknown allocation or empty run ID")
         slots[key, arm].append(row)
+        if kg203 and any(kg203_violations(row)):
+            unsafe.add(arm)
         if ev["collaboration"]["boundaryViolations"] or ev["outcome"]["regressionDetected"]:
             unsafe.add(arm)
 
@@ -131,6 +147,12 @@ def summarize(plan, runs):
                                     ("promptHash", plan["promptHashes"][arm])):
                 if row[field] != expected:
                     reasons.append(f"{arm}: {field} mismatch")
+            if kg203:
+                for key_name in COUNTS:
+                    if row[key_name] is None:
+                        reasons.append(f"{arm}: missing {key_name}")
+                for violation in kg203_violations(row):
+                    reasons.append(f"{arm}: limit exceeded: {violation}")
             problem = check_outcome(row)
             if problem:
                 reasons.append(f"{arm}: {problem}")

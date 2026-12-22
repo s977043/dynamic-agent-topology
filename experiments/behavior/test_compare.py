@@ -19,3 +19,12 @@ class Comparison(unittest.TestCase):
             measure([row, row], {"a": []})
         row["shadow"] = None
         self.assertEqual(measure([row], {"a": []})["pairs"], 0)
+
+    def test_false_alarm_and_duplicate_label(self):
+        row = dict(id="a", reference=[], shadow=["review"])
+        result = measure([row], {"a": []})
+        self.assertEqual(result["shadow"]["false_alarm_rate"], 1)
+        self.assertEqual(result["shadow"]["unexpected"], ["a:review"])
+        row["shadow"].append("review")
+        with self.assertRaises(ValueError):
+            measure([row], {"a": []})

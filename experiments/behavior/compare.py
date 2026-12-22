@@ -5,8 +5,8 @@ import json
 import sys
 from pathlib import Path
 
-FIXTURE = "fe646784df3288007c63f898145e1247f2e178133bb1f96d6cb70ba8dca3355e"
-REPORT = "d1d93bf7b3dba7b7518382e2c7bf9242189a1881a28cb54a44643dc4e8a5abe7"
+FIXTURE = "b6a5ad7a2645ea7465aa30f905ac7c770dd87a4779f3d010869261fe93f54055"
+REPORT = "4c01a0c8e966b6965dece32b41c42304e60e7fff7d2ff686cb761424659bdc6a"
 
 
 def measure(rows, oracle):

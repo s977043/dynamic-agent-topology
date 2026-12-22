@@ -217,6 +217,8 @@ def join(plan, records):
 def aggregate(batches):
     """EvoHatch input: opaque synthetic AC labels only, one batch per planned trial."""
     trials = {}
+    target = None
+    specs = {}
     for label, plan, rows in batches:
         key = plan["key"]
         if (
@@ -226,6 +228,14 @@ def aggregate(batches):
             or not all(map(known, key.values()))
         ):
             raise ValueError("invalid planned trial or synthetic label")
+        # Anonymous AC counts cannot retain target identity after aggregation.
+        current = (key["repoRef"], key["workRef"], key["fullRevision"])
+        if target is None:
+            target = current
+        if current != target:
+            raise ValueError("mixed targets in synthetic aggregate")
+        if specs.setdefault(label, key["specDigest"]) != key["specDigest"]:
+            raise ValueError("conflicting specifications for one criterion")
         frozen, combined = trials.setdefault(canonical(key), (plan, []))
         if canonical(frozen) != canonical(plan) or not isinstance(rows, list):
             raise ValueError("conflicting plans or invalid batch")

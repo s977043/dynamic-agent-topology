@@ -64,7 +64,7 @@ Human 専権として残す操作と理由:
 
 STOP 条件（当たったら Agent は進行を止め、状態と根拠を記録して人間に確認する）:
 
-- 必須の安全・権限検査が FAIL / UNKNOWN: `.github/workflows/spec-lint.yml` の必須 step、`scripts/validate_experiment_freeze.py`、`scripts/validate_agent_guidance.py`、`scripts/learning_ledger.py`、`.claude/hooks/guard_frozen_bash.py`・`.agents/hooks/guard_frozen.py` の ask
+- 必須の安全・権限検査が FAIL / UNKNOWN: `.github/workflows/spec-lint.yml` の必須 step、`scripts/validate_experiment_freeze.py`、`scripts/validate_agent_guidance.py`、`scripts/learning_ledger.py`、`.claude/hooks/guard_frozen_bash.py`・`.agents/hooks/guard_frozen.py` の ask（`.agents` は `force_ask`）
 - Gate / preflight の判定ができない
 - 予算・費用・実行主体（Operator）が不明、または明示的な Operator 要件と衝突する
 - secret へのアクセス権限が不明、または漏洩の疑いがある
@@ -96,7 +96,7 @@ Reviewer Judgment の別モデルに Antigravity CLI を使う場合は、headle
 | `.claude/settings.json` ask rule           | 有効       | Claude CodeのEdit/WriteによるFrozen fileの変更                                                                              |
 | `.claude/settings.json` / `.codex/config.toml`（`shell_environment_policy`）の `PYTHONDONTWRITEBYTECODE=1` | 有効（Claude Code / Codex） | Agent実行時の `__pycache__` 生成。Antigravity・Gemini CLIなどでは別途設定が必要 |
 | `.claude/hooks/guard_frozen_bash.py`（PreToolUse） | 有効 | Bash経由のFrozen fileへの書き込み（redirect先、`sed -i`・`cp`・`git checkout` などの書き込みcommand）。heuristicのため検出漏れはありうる（下記Known gaps） |
-| `.agents/hooks.json` / `.agents/hooks/guard_frozen.py`（PreToolUse） | 有効（Antigravity） | Antigravityのファイル編集ツールによるFrozen fileの変更（パス一致）と、`run_command` 経由の書き込み（`.claude/hooks/guard_frozen_bash.py` と同等のheuristic） |
+| `.agents/hooks.json` / `.agents/hooks/guard_frozen.py`（PreToolUse） | 有効（Antigravity） | Antigravityのファイル編集ツールによるFrozen fileの変更（パス一致と、`.claude/settings.json` と同じFrozen directory配下。`force_ask`）と、`run_command` 経由の書き込み（`.claude/hooks/guard_frozen_bash.py` と同等のheuristic） |
 | `.prettierignore` | 有効（`.prettierignore` を尊重する整形hook） | Agentの自動整形による `experiments/`・`freeze.yaml` が固定する `topologies/`・`roles/`・`schemas/` のファイル・`docs/EXP-001_*.md`・本書（ハッシュ照合対象・レビュー済み表）の書き換え。整形hookはsessionのproject root（worktree作業時は親checkout）の `.prettierignore` を読むため、そこに本設定が無い間は効かない |
 | `.github/workflows/harness-metrics.yml`（週次、月曜 06:43 UTC と手動実行） | 有効（読み取り専用、必須 check ではない） | 直近 7 日の merged PR の CI 初回 pass 率・レビューループ数と Learning ledger の集計（下記「Measure」）。失敗しても merge は止めない |
 

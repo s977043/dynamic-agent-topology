@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ask before Antigravity tool calls that may modify EXP-001 frozen files.
 
-Covers file-editing tools by exact path matching and run_command by the same
+Covers file-editing tools by exact path and frozen directory matching and run_command by the same
 write-command heuristic used in .claude/hooks/guard_frozen_bash.py.
 CI validate_experiment_freeze.py remains the authoritative guard.
 Any internal error fails open so the hook never blocks or tracebacks.
@@ -15,6 +15,12 @@ import sys
 
 
 MANIFEST = "experiments/EXP-001-t0-vs-t1/pilot/freeze.yaml"
+# Same directories as the "Edit(/.../**)" ask rules in .claude/settings.json.
+FROZEN_DIRS = (
+    "experiments/EXP-001-t0-vs-t1/pilot/prompts/",
+    "experiments/EXP-001-t0-vs-t1/scenarios/",
+    "fixtures/exp-001/",
+)
 FILE_EDIT_TOOLS = frozenset({
     "edit_file",
     "write_file",
@@ -88,7 +94,7 @@ def names_guarded(operand, path):
 def check_file_edit(args, root, guarded):
     raw_path = args.get("Path") or args.get("TargetFile") or ""
     rel = normalize_path(raw_path, root)
-    if rel and rel in guarded:
+    if rel and (rel in guarded or rel.startswith(FROZEN_DIRS)):
         return [rel]
     return []
 
@@ -138,7 +144,7 @@ def main():
         return 0
     json.dump(
         {
-            "decision": "ask",
+            "decision": "force_ask",
             "reason": "Tool call may modify EXP-001 frozen files: " + ", ".join(hits),
         },
         sys.stdout,

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 hooks/guard_frozen.py",
+            "command": "python3 -c \"import io,json,os,pathlib,runpy,sys; raw=sys.stdin.read(); ws=(json.loads(raw).get('workspacePaths') or []) if raw.startswith('{') else []; cwd=pathlib.Path.cwd(); found=next((f for f in (os.path.join(str(d),'.agents',sys.argv[1]) for d in [*ws,cwd,*cwd.parents]) if os.path.isfile(f)),None); sys.stdin=io.StringIO(raw); found and runpy.run_path(found,run_name='__main__')\" hooks/guard_frozen.py",
             "timeout": 10
           }
         ]

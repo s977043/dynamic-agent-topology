@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 import json
 from pathlib import Path
+import re
+import runpy
 import subprocess
 import sys
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,28 +60,33 @@ def command_decision(command):
 
 
 EDIT_CASES = [
-    ("edit_file", str(ROOT / "roles/worker.yaml"), "Path", "ask"),
-    ("write_file", str(ROOT / "experiments/EXP-001-t0-vs-t1/pilot/freeze.yaml"), "Path", "ask"),
-    ("edit_file", "fixtures/exp-001/train/normalize-name/app.py", "Path", "ask"),
-    ("replace_file_content", str(ROOT / "topologies/canonical/T0_single_agent.yaml"), "TargetFile", "ask"),
-    ("write_to_file", str(ROOT / "roles/verifier.yaml"), "TargetFile", "ask"),
+    ("edit_file", str(ROOT / "roles/worker.yaml"), "Path", "force_ask"),
+    ("write_file", str(ROOT / "experiments/EXP-001-t0-vs-t1/pilot/freeze.yaml"), "Path", "force_ask"),
+    ("edit_file", "fixtures/exp-001/train/normalize-name/app.py", "Path", "force_ask"),
+    ("replace_file_content", str(ROOT / "topologies/canonical/T0_single_agent.yaml"), "TargetFile", "force_ask"),
+    ("write_to_file", str(ROOT / "roles/verifier.yaml"), "TargetFile", "force_ask"),
+    ("edit_file", "fixtures/exp-001/train/NEW_FILE.py", "Path", "force_ask"),
+    ("write_file", "experiments/EXP-001-t0-vs-t1/pilot/prompts/NEW.md", "Path", "force_ask"),
+    ("write_to_file", str(ROOT / "experiments/EXP-001-t0-vs-t1/scenarios/new.yaml"), "TargetFile", "force_ask"),
+    ("edit_file", "fixtures/exp-001-other/new.py", "Path", None),
+    ("edit_file", "roles/new_role.yaml", "Path", None),
     ("edit_file", str(ROOT / "README.md"), "Path", None),
     ("write_file", str(ROOT / "experiments/EXP-001-t0-vs-t1/pilot/OPERATOR.md"), "Path", None),
     ("edit_file", "/tmp/outside.txt", "Path", None),
 ]
 
 COMMAND_CASES = {
-    "sed -i '' s/a/b/ roles/worker.yaml": "ask",
-    f"sed -i '' s/a/b/ {ROOT / 'roles/worker.yaml'}": "ask",
-    "echo x > experiments/EXP-001-t0-vs-t1/pilot/prompts/T0.md": "ask",
-    "echo x >> ./roles/verifier.yaml": "ask",
-    'echo x > "roles/worker.yaml"': "ask",
-    "echo x > 'roles/verifier.yaml'": "ask",
-    "git checkout main -- experiments/EXP-001-t0-vs-t1/pilot/freeze.yaml": "ask",
-    "echo x 1>roles/worker.yaml": "ask",
-    "git checkout -- .": "ask",
-    "git restore .": "ask",
-    "rm -rf fixtures": "ask",
+    "sed -i '' s/a/b/ roles/worker.yaml": "force_ask",
+    f"sed -i '' s/a/b/ {ROOT / 'roles/worker.yaml'}": "force_ask",
+    "echo x > experiments/EXP-001-t0-vs-t1/pilot/prompts/T0.md": "force_ask",
+    "echo x >> ./roles/verifier.yaml": "force_ask",
+    'echo x > "roles/worker.yaml"': "force_ask",
+    "echo x > 'roles/verifier.yaml'": "force_ask",
+    "git checkout main -- experiments/EXP-001-t0-vs-t1/pilot/freeze.yaml": "force_ask",
+    "echo x 1>roles/worker.yaml": "force_ask",
+    "git checkout -- .": "force_ask",
+    "git restore .": "force_ask",
+    "rm -rf fixtures": "force_ask",
     "cat roles/worker.yaml": None,
     "python scripts/validate_pilot.py --pilot experiments/EXP-001-t0-vs-t1/pilot/pilot.yaml 2>&1 | tail -3": None,
     "python scripts/validate_semantics.py > /tmp/out.txt": None,
@@ -91,6 +99,35 @@ for raw in ("not json", json.dumps({"toolCall": None}), json.dumps({"toolCall": 
     result = subprocess.run([sys.executable, str(HOOK)], input=raw, text=True, capture_output=True)
     if result.returncode != 0 or result.stderr or result.stdout:
         failures.append(f"hook must fail open on {raw!r}: rc={result.returncode} out={result.stdout!r} err={result.stderr!r}")
+
+settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+claude_dirs = {m.group(1) for rule in settings["permissions"]["ask"] if (m := re.fullmatch(r"Edit\(/(.+/)\*\*\)", rule))}
+if set(runpy.run_path(str(HOOK))["FROZEN_DIRS"]) != claude_dirs:
+    failures.append(f"FROZEN_DIRS must match .claude/settings.json directory globs: {sorted(claude_dirs)}")
+
+# Run the configured command through the shell: its working directory is not documented.
+config = json.loads((ROOT / ".agents" / "hooks.json").read_text(encoding="utf-8"))
+configured = config["guard-exp001-frozen"]["PreToolUse"][0]["hooks"][0]["command"]
+tool_call = {"name": "edit_file", "args": {"Path": "roles/worker.yaml"}}
+with tempfile.TemporaryDirectory() as outside:
+    for cwd, workspace_paths, want in (
+        (ROOT, [], "force_ask"),
+        (ROOT / ".agents", [], "force_ask"),
+        (ROOT / "docs", [], "force_ask"),
+        (Path(outside), [str(ROOT)], "force_ask"),
+        (Path(outside), [], None),
+    ):
+        result = subprocess.run(
+            configured,
+            shell=True,
+            input=json.dumps({"workspacePaths": workspace_paths, "toolCall": tool_call}),
+            text=True,
+            capture_output=True,
+            cwd=str(cwd),
+        )
+        got = json.loads(result.stdout)["decision"] if result.stdout else None
+        if result.returncode != 0 or result.stderr or got != want:
+            failures.append(f"configured command in {cwd}: expected {want}, got {got} rc={result.returncode} err={result.stderr!r}")
 
 for tool_name, path, key, want in EDIT_CASES:
     got = edit_decision(tool_name, path, key=key)

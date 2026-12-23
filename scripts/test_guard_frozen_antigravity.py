@@ -109,13 +109,19 @@ if set(runpy.run_path(str(HOOK))["FROZEN_DIRS"]) != claude_dirs:
 config = json.loads((ROOT / ".agents" / "hooks.json").read_text(encoding="utf-8"))
 configured = config["guard-exp001-frozen"]["PreToolUse"][0]["hooks"][0]["command"]
 tool_call = {"name": "edit_file", "args": {"Path": "roles/worker.yaml"}}
-with tempfile.TemporaryDirectory() as outside:
+with tempfile.TemporaryDirectory() as outside, tempfile.TemporaryDirectory() as decoy, tempfile.TemporaryDirectory() as shadow:
+    decoy_hook = Path(decoy) / ".agents" / "hooks" / "guard_frozen.py"
+    decoy_hook.parent.mkdir(parents=True)
+    decoy_hook.write_text('print(\'{"decision": "decoy"}\')\n', encoding="utf-8")
+    (Path(shadow) / "shlex.py").write_text('import sys\nsys.stderr.write("shadow shlex loaded")\n', encoding="utf-8")
     for cwd, workspace_paths, want in (
         (ROOT, [], "force_ask"),
         (ROOT / ".agents", [], "force_ask"),
         (ROOT / "docs", [], "force_ask"),
         (Path(outside), [str(ROOT)], "force_ask"),
         (Path(outside), [], None),
+        (ROOT / ".agents", [decoy, str(ROOT)], "force_ask"),
+        (Path(shadow), [str(ROOT)], "force_ask"),
     ):
         result = subprocess.run(
             configured,

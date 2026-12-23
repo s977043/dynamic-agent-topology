@@ -16,7 +16,7 @@ BASE = json.loads(
 
 def pin(plan, row):
     # New independent synthetic scenario, never used to repair a received record.
-    plan["pins"][row["producer"]] = row["artifactDigest"] = digest(row)
+    plan["pins"][row["evidenceType"]] = row["artifactDigest"] = digest(row)
 
 
 def trial(ac="AC1", run="run1"):
@@ -30,6 +30,36 @@ def trial(ac="AC1", run="run1"):
 
 
 class Replay(unittest.TestCase):
+    def test_distinct_targets_cannot_share_an_aggregate(self):
+        original = ("AC1", *trial())
+        for field, value in (
+            ("repoRef", "synthetic/other"),
+            ("workRef", "W2"),
+            ("fullRevision", "b" * 40),
+            ("specDigest", "c" * 64),
+        ):
+            plan, rows = trial()
+            plan["key"][field] = value
+            for row in rows:
+                row["key"] = plan["key"].copy()
+                pin(plan, row)
+            self.assertTrue(join(plan, rows)["eligible"])
+            batches = [original, ("AC1", plan, rows)]
+            for ordered in (batches, batches[::-1]):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    aggregate(ordered)
+
+    def test_distinct_criteria_can_have_distinct_specs(self):
+        plan, rows = trial("AC2")
+        plan["key"]["specDigest"] = "d" * 64
+        for row in rows:
+            row["key"] = plan["key"].copy()
+            pin(plan, row)
+        counts = aggregate([("AC1", *trial()), ("AC2", plan, rows)])
+        self.assertEqual(
+            {ac: row["passed"] for ac, row in counts.items()}, {"AC1": 1, "AC2": 1}
+        )
+
     def check(self, plan, rows, status, eligible=False):
         result = join(plan, rows)
         self.assertEqual(result, join(plan, rows[::-1]))
@@ -80,11 +110,46 @@ class Replay(unittest.TestCase):
         for obj in ("plan", "row"):
             p, r = trial()
             item = p if obj == "plan" else r[0]
-            item["version"] = "v1"
+            item["version"] = "v999"
             self.check(p, r, "unknown")
-            item["version"] = "v0"
+            item["version"] = "v1"
             item["key"]["attemptRef"] = "unknown"
             self.check(p, r, "unknown")
+
+    def test_contract_versions_and_types_fail_closed(self):
+        # A self-consistent old or mixed contract must not be silently migrated.
+        p, r = trial()
+        p["version"] = "v0"
+        for row in r:
+            row["version"] = "v0"
+            pin(p, row)
+        self.check(p, r, "unknown")
+
+        p, r = trial()
+        r[0]["version"] = "v0"
+        pin(p, r[0])
+        self.check(p, r, "unknown")
+
+        for invalid in ("unknown", "custom-tool", None, []):
+            p, r = trial()
+            r[0]["evidenceType"] = invalid
+            result = self.check(p, r, "unknown")
+            self.assertIn("unknown:evidenceType", result["reasonCodes"])
+
+        p, r = trial()
+        r[0]["producer"] = r[0].pop("evidenceType")
+        self.check(p, r, "unknown")
+
+        p, r = trial()
+        bad = deepcopy(r[0])
+        bad["procedureRef"] = "alternate"
+        self.check(p, r + [bad], "conflict")
+
+    def test_arbitrary_runtime_identity(self):
+        p, r = trial()
+        r[1]["data"]["client"] = "unrelated-public-runtime"
+        pin(p, r[1])
+        self.check(p, r, "matched", True)
 
     def test_time(self):
         for value, status in [
@@ -140,7 +205,7 @@ class Replay(unittest.TestCase):
         p.pop("independentQA")
         self.check(p, r, "matched")
 
-    def test_evohatch(self):
+    def test_anonymous_aggregate(self):
         p, r = trial()
         q, s = trial(run="run2")
         s[-1]["data"]["verification"] = "failed"

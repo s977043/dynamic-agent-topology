@@ -12,6 +12,8 @@
 
 Dynamic Agent Topology（DAT）は、タスクを確実に解決できる最も単純なチーム構成を選ぶための、プロバイダーに依存しない仕様とSkillです。検証役やレビュー担当を加えたときの成果を、トークン消費量・所要時間・人間の確認負担と照らし合わせます。実行方法は利用者が決めます。DATがエージェントを起動したり、設定を自動変更したりすることはありません。
 
+DATは他の関連プロジェクトや非公開リポジトリを前提としない独立したOSSを目指します。[設計方針](docs/ARCHITECTURE.md#standalone-oss-design)
+
 - **結果を確かめる** — [Quick Demo](#demo) で公開記録を再集計（APIキー不要）
 - **自分で試す** — [最初のタスク](examples/first-task/README.md) · [Claude Code](docs/guides/claude-code.md) · [Codex](docs/guides/codex.md)
 - **仕組みを知る** — [図解ガイド](docs/ARCHITECTURE_GUIDE.ja.md) · [ドキュメント一覧](docs/README.md)

@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 
-PRODUCERS = {"PlanGate", "AAT", "DAT", "RiverReview"}
+EVIDENCE_TYPES = {"specification", "capability", "execution", "verification"}
 KEYS = {
     "repoRef",
     "fullRevision",
@@ -17,7 +17,7 @@ KEYS = {
     "attemptRef",
 }
 FIELDS = {
-    "producer",
+    "evidenceType",
     "version",
     "key",
     "sourceRevision",
@@ -69,19 +69,19 @@ def known(value):
     )
 
 
-def valid_data(producer, data):
+def valid_data(evidence_type, data):
     if not isinstance(data, dict):
         return False
-    if producer == "PlanGate":
+    if evidence_type == "specification":
         return data == {"specState": "current"}
-    if producer == "AAT":
+    if evidence_type == "capability":
         return (
             set(data) == {"client", "capabilityDigest", "mode"}
             and known(data["client"])
             and hex_id(data["capabilityDigest"])
             and data["mode"] in ("declared", "observed")
         )
-    if producer == "DAT":
+    if evidence_type == "execution":
         return (
             set(data) == {"execution", "observedEvents", "authorization"}
             and data["execution"] in ("completed", "failed", "unknown")
@@ -109,13 +109,13 @@ def join(plan, records):
     pins = plan.get("pins")
     target = plan.get("key")
     if (
-        plan.get("version") != "v0"
+        plan.get("version") != "v1"
         or not isinstance(target, dict)
         or set(target) != KEYS
         or not all(map(known, target.values()))
     ):
         reasons.add("unknown:plan")
-    if not isinstance(pins, dict) or set(pins) != PRODUCERS:
+    if not isinstance(pins, dict) or set(pins) != EVIDENCE_TYPES:
         reasons.add("unknown:pins")
         pins = {}
     if not as_of or type(ttl) is not int or ttl < 0:
@@ -123,26 +123,26 @@ def join(plan, records):
     if not isinstance(records, list):
         records = []
     for row in records:
-        producer = row.get("producer") if isinstance(row, dict) else None
-        if not isinstance(producer, str) or producer not in PRODUCERS:
-            reasons.add("unknown:producer")
+        evidence_type = row.get("evidenceType") if isinstance(row, dict) else None
+        if not isinstance(evidence_type, str) or evidence_type not in EVIDENCE_TYPES:
+            reasons.add("unknown:evidenceType")
             continue
         key = row.get("key")
         try:
-            seen[producer, canonical(key)].add(canonical(row))
+            seen[evidence_type, canonical(key)].add(canonical(row))
             actual = digest(row)
         except (ValueError, TypeError):
             reasons.add("unknown:encoding")
             continue
         if (
             set(row) != FIELDS
-            or row.get("version") != "v0"
+            or row.get("version") != "v1"
             or not known(row.get("procedureRef"))
             or not (
                 hex_id(row.get("sourceRevision"), 40)
                 or hex_id(row.get("sourceRevision"))
             )
-            or not valid_data(producer, row.get("data"))
+            or not valid_data(evidence_type, row.get("data"))
         ):
             reasons.add("unknown:record")
         if (
@@ -155,9 +155,9 @@ def join(plan, records):
             reasons.add("unknown:key")
         elif key != target:
             reasons.add("mismatch:key")
-        if not hex_id(row.get("artifactDigest")) or not hex_id(pins.get(producer)):
+        if not hex_id(row.get("artifactDigest")) or not hex_id(pins.get(evidence_type)):
             reasons.add("unknown:digest")
-        elif actual != row["artifactDigest"] or actual != pins[producer]:
+        elif actual != row["artifactDigest"] or actual != pins[evidence_type]:
             reasons.add("mismatch:digest")
         observed = timestamp(row.get("observedAt"))
         if not observed or (as_of and observed > as_of):
@@ -169,8 +169,8 @@ def join(plan, records):
             and (as_of - observed).total_seconds() > ttl
         ):
             reasons.add("stale:expired")
-        evidence[producer] = row.get("data")
-    if set(evidence) != PRODUCERS:
+        evidence[evidence_type] = row.get("data")
+    if set(evidence) != EVIDENCE_TYPES:
         reasons.add("unknown:missing")
     if any(len(items) > 1 for items in seen.values()):
         reasons.add("conflict:duplicate")
@@ -181,21 +181,21 @@ def join(plan, records):
         (s for s in ("conflict", "unknown", "stale", "mismatch") if s in statuses),
         "matched",
     )
-    dat = evidence["DAT"] if not reasons else {}
-    qa = evidence["RiverReview"] if not reasons else {}
+    execution = evidence["execution"] if not reasons else {}
+    qa = evidence["verification"] if not reasons else {}
     independent = plan.get("independentQA") is True and qa.get("audit") == "verified"
     eligible = (
         independent
-        and dat.get("execution") == "completed"
-        and evidence["AAT"]["mode"] == "observed"
+        and execution.get("execution") == "completed"
+        and evidence["capability"]["mode"] == "observed"
         and qa["verification"] in ("passed", "failed")
     )
     if not reasons:
         if not independent:
             reasons.add("excluded:independence")
-        if dat["execution"] != "completed":
+        if execution["execution"] != "completed":
             reasons.add("excluded:execution")
-        if evidence["AAT"]["mode"] != "observed":
+        if evidence["capability"]["mode"] != "observed":
             reasons.add("excluded:declaration")
         if qa["verification"] == "unknown":
             reasons.add("excluded:verification")
@@ -203,11 +203,11 @@ def join(plan, records):
         joinStatus=status,
         reasonCodes=sorted(reasons),
         eligible=eligible,
-        execution=dat.get("execution", "unknown"),
-        observedEvents=dat.get("observedEvents"),
+        execution=execution.get("execution", "unknown"),
+        observedEvents=execution.get("observedEvents"),
         verification=qa.get("verification", "unknown"),
         independence="verified" if independent else "unknown",
-        authorization=dat.get("authorization", "unknown"),
+        authorization=execution.get("authorization", "unknown"),
         freshness=(
             "stale" if "stale" in statuses else ("unknown" if statuses else "current")
         ),
@@ -215,8 +215,10 @@ def join(plan, records):
 
 
 def aggregate(batches):
-    """EvoHatch input: opaque synthetic AC labels only, one batch per planned trial."""
+    """Opaque synthetic AC labels only, one batch per planned trial."""
     trials = {}
+    target = None
+    specs = {}
     for label, plan, rows in batches:
         key = plan["key"]
         if (
@@ -226,6 +228,14 @@ def aggregate(batches):
             or not all(map(known, key.values()))
         ):
             raise ValueError("invalid planned trial or synthetic label")
+        # Anonymous AC counts cannot retain target identity after aggregation.
+        current = (key["repoRef"], key["workRef"], key["fullRevision"])
+        if target is None:
+            target = current
+        if current != target:
+            raise ValueError("mixed targets in synthetic aggregate")
+        if specs.setdefault(label, key["specDigest"]) != key["specDigest"]:
+            raise ValueError("conflicting specifications for one criterion")
         frozen, combined = trials.setdefault(canonical(key), (plan, []))
         if canonical(frozen) != canonical(plan) or not isinstance(rows, list):
             raise ValueError("conflicting plans or invalid batch")

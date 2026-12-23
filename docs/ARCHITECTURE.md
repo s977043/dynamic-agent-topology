@@ -43,6 +43,17 @@ Evaluation
 - Declared Topology ≠ Observed Execution
 - Execution Baseline ≠ Agent Topology
 
+## Standalone OSS design
+
+DATの公開仕様、合成fixture、再現手順は、このRepositoryと明記した公開依存関係だけで理解・検証できる構成を目指します。特定の関連プロジェクトや非公開Repositoryへのアクセスを必須にしません。
+
+- 証跡は提供者の製品名ではなく、仕様・能力・実行・検証などの責務で区別します。
+- 外部ツールとの接続は任意とし、DAT側の契約に合わせる変換は原則として利用側で行います。
+- 研究の出典・固定済み証跡への引用は実行依存とは区別して保持します。
+- 既存研究の安全条件・独立QA・Operator承認は、独立性を理由に省略しません。同等のDAT内条件を確立するまでは既存の停止条件を維持します。
+
+具体例: [合成証跡の照合実験](replay-report-pilot.md#合成証跡の入力契約v1)。
+
 ## Topology
 
 `AgentTopology` は、Agent/RoleのNode、関係を表すEdge、Dependency、構造上のConstraintを定義します。Runtime固有のModel、Command、設定ファイル形式はTopologyへ持ち込みません。

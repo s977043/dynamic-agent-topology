@@ -55,6 +55,8 @@ def execute(r, variant, x):
 
 
 def trial(case, arm):
+    if type(case) is not int or not 0 <= case < 12 or arm not in tuple("ABCD"):
+        raise ValueError("invalid trial")
     start = time.process_time_ns()
     r, v = divmod(case, 3)
     rng = random.Random(444 + case)

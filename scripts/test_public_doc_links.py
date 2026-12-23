@@ -66,7 +66,7 @@ def errors(source, text, files, load):
                 path = unquote(url.path)
                 target = posixpath.normpath(posixpath.join(posixpath.dirname(source), path)) if path else source
             if target not in files:
-                if not fragment and any(f.startswith(target + "/") for f in files):
+                if not fragment and (target == "." or any(f.startswith(target + "/") for f in files)):
                     continue
                 yield f"{source}:{number}: missing target {raw}"
             elif fragment and target.endswith(".md") and fragment not in anchors(load(target)):
@@ -102,6 +102,13 @@ class PublicLinks(unittest.TestCase):
             "docs/A.md:2: missing target a.md",
             "docs/A.md:2: missing anchor #typo",
             "docs/A.md:2: missing target ../../README.md",
+        ])
+
+    def test_repository_root(self):
+        files = {"docs/README.md": ""}
+        text = "[root](../) [outside](../../)"
+        self.assertEqual(list(errors("docs/README.md", text, files, files.get)), [
+            "docs/README.md:1: missing target ../../",
         ])
 
     def test_form_and_encoded_anchor(self):

@@ -159,6 +159,10 @@ check(all(p["complete"]["pairedBlockCount"] == 4 and p["reference"]["pairedBlock
           for p in result["pairs"].values()), "complete blocks")
 check(result["costPerSuccess"]["A"] == 4, "failed attempts stay in the numerator")
 
+# Unequal counts, so reversing win/loss, tie/bothFail or baseline/candidate fails.
+result = summarize(attempts_with(failing={("boundary-bug", "A"), ("regression-test", "A")}))
+check(outcomes(result["pairs"]["AB"]["complete"]) == {"win": 2, "loss": 0, "tie": 2, "bothFail": 0}, "direction")
+
 # D cannot start on one task; C times out; B hits OOM; D crashes; one completed run is never judged.
 result = summarize(attempts_with({
     ("boundary-bug", "D"): {"status": "not_started", "reason": "D route unsupported", "evaluation": None,

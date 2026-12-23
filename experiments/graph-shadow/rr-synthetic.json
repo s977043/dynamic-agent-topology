@@ -1,0 +1,252 @@
+{
+  "fixture": "b6a5ad7a2645ea7465aa30f905ac7c770dd87a4779f3d010869261fe93f54055",
+  "rows": [
+    {
+      "id": "01",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000001",
+      "tree": "0000000000000000000000000000000000000065",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [],
+          "axes": {
+            "implementation": true,
+            "expectation": true,
+            "execution": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000002",
+      "tree": "0000000000000000000000000000000000000066",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [
+        "implementation"
+      ],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [
+            "implementation"
+          ],
+          "axes": {
+            "implementation": false,
+            "expectation": true,
+            "execution": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000003",
+      "tree": "0000000000000000000000000000000000000067",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [
+        "expectation"
+      ],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [
+            "expectation"
+          ],
+          "axes": {
+            "implementation": true,
+            "expectation": false,
+            "execution": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000004",
+      "tree": "0000000000000000000000000000000000000068",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [
+        "implementation",
+        "expectation"
+      ],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [
+            "implementation",
+            "expectation"
+          ],
+          "axes": {
+            "implementation": false,
+            "expectation": false,
+            "execution": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000005",
+      "tree": "0000000000000000000000000000000000000069",
+      "path": "settings/update",
+      "reference": [
+        "missing"
+      ],
+      "shadow": [
+        "missing"
+      ],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [
+            "missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000006",
+      "tree": "000000000000000000000000000000000000006a",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [
+        "expired"
+      ],
+      "details": [
+        {
+          "key": "user@2",
+          "source": "fixture/spec/user@2",
+          "reasons": [
+            "expired"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000007",
+      "tree": "000000000000000000000000000000000000006b",
+      "path": "settings/update",
+      "reference": [
+        "revision"
+      ],
+      "shadow": [
+        "revision"
+      ],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [
+            "revision"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000008",
+      "tree": "000000000000000000000000000000000000006c",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [
+        "review"
+      ],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "0000000000000000000000000000000000000009",
+      "tree": "000000000000000000000000000000000000006d",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [
+        "implementation"
+      ],
+      "details": [
+        {
+          "key": "user@1",
+          "source": "fixture/spec/user@1",
+          "reasons": [
+            "implementation"
+          ],
+          "axes": {
+            "implementation": false,
+            "expectation": true,
+            "execution": false
+          }
+        },
+        {
+          "key": "admin@1",
+          "source": "fixture/spec/admin@1",
+          "reasons": [],
+          "axes": {
+            "implementation": true,
+            "expectation": true,
+            "execution": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "repo": "fixture/settings",
+      "base": "0000000000000000000000000000000000000000",
+      "head": "000000000000000000000000000000000000000a",
+      "tree": "000000000000000000000000000000000000006e",
+      "path": "settings/update",
+      "reference": [],
+      "shadow": [
+        "expired"
+      ],
+      "details": [
+        {
+          "key": "user@3",
+          "source": "fixture/spec/user@3",
+          "reasons": [
+            "expired"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -142,6 +142,12 @@ class Replay(unittest.TestCase):
 
         p, r = trial()
         bad = deepcopy(r[0])
+        bad["version"] = "v0"
+        actual = self.check(p, r + [bad], "conflict")
+        self.assertIn("unknown:record", actual["reasonCodes"])
+
+        p, r = trial()
+        bad = deepcopy(r[0])
         bad["procedureRef"] = "alternate"
         self.check(p, r + [bad], "conflict")
 

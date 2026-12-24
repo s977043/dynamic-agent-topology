@@ -1,0 +1,532 @@
+{
+  "records": {
+    "1309pre": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "mismatch",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ValueError",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "mismatch",
+          "key": "mismatch",
+          "zero": "ValueError",
+          "empty": "mismatch",
+          "large": "OverflowError"
+        }
+      },
+      "median_us": {
+        "A": 7.05528,
+        "B": 8.88978,
+        "C": 9.86342,
+        "D": 14.68641
+      }
+    },
+    "1309post": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ValueError",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ValueError",
+          "empty": "mismatch",
+          "large": "OverflowError"
+        }
+      },
+      "median_us": {
+        "A": 7.01162,
+        "B": 8.41729,
+        "C": 9.87984,
+        "D": 13.79299
+      }
+    },
+    "1311pre": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ok",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ok",
+          "empty": "mismatch",
+          "large": "ok"
+        }
+      },
+      "median_us": {
+        "A": 6.87883,
+        "B": 8.18154,
+        "C": 9.14345,
+        "D": 13.44088
+      }
+    },
+    "1311post": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "ok"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ok",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "ok",
+          "zero": "ok",
+          "empty": "mismatch",
+          "large": "ok"
+        }
+      },
+      "median_us": {
+        "A": 6.97166,
+        "B": 8.53736,
+        "C": 9.31971,
+        "D": 13.87542
+      }
+    },
+    "1338pre": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ValueError",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ValueError",
+          "empty": "mismatch",
+          "large": "OverflowError"
+        }
+      },
+      "median_us": {
+        "A": 6.92309,
+        "B": 8.31033,
+        "C": 9.81935,
+        "D": 13.9331
+      }
+    },
+    "1338post": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ValueError",
+          "empty": "ok"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ValueError",
+          "empty": "ok",
+          "large": "OverflowError"
+        }
+      },
+      "median_us": {
+        "A": 7.17025,
+        "B": 8.53085,
+        "C": 9.97308,
+        "D": 14.13951
+      }
+    },
+    "1342pre": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ValueError",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ValueError",
+          "empty": "mismatch",
+          "large": "OverflowError"
+        }
+      },
+      "median_us": {
+        "A": 7.04977,
+        "B": 8.40146,
+        "C": 9.9878,
+        "D": 14.08853
+      }
+    },
+    "1342post": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ok",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ok",
+          "empty": "mismatch",
+          "large": "OverflowError"
+        }
+      },
+      "median_us": {
+        "A": 7.05008,
+        "B": 8.36621,
+        "C": 9.19122,
+        "D": 13.15746
+      }
+    },
+    "1345pre": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ok",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ok",
+          "empty": "mismatch",
+          "large": "OverflowError"
+        }
+      },
+      "median_us": {
+        "A": 7.11036,
+        "B": 8.57602,
+        "C": 9.31992,
+        "D": 13.3885
+      }
+    },
+    "1345post": {
+      "results": {
+        "A": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok"
+        },
+        "B": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch"
+        },
+        "C": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "zero": "ok",
+          "empty": "mismatch"
+        },
+        "D": {
+          "bucket": "ok",
+          "unique": "ok",
+          "chunk": "ok",
+          "replace": "ok",
+          "range": "ok",
+          "validator": "ok",
+          "key": "mismatch",
+          "zero": "ok",
+          "empty": "mismatch",
+          "large": "ok"
+        }
+      },
+      "median_us": {
+        "A": 7.19809,
+        "B": 8.36081,
+        "C": 9.05853,
+        "D": 13.4521
+      }
+    }
+  },
+  "summary": {
+    "A": {
+      "hits": [],
+      "tested": [],
+      "residual": [],
+      "mandatory": 50,
+      "extra": 0,
+      "median_us": 7.049925
+    },
+    "B": {
+      "hits": [
+        "1309",
+        "1311"
+      ],
+      "tested": [
+        "1309",
+        "1311"
+      ],
+      "residual": [],
+      "mandatory": 50,
+      "extra": 20,
+      "median_us": 8.409375
+    },
+    "C": {
+      "hits": [
+        "1342",
+        "1338"
+      ],
+      "tested": [
+        "1342",
+        "1338"
+      ],
+      "residual": [],
+      "mandatory": 50,
+      "extra": 20,
+      "median_us": 9.569635
+    },
+    "D": {
+      "hits": [
+        "1309",
+        "1311",
+        "1342",
+        "1338",
+        "1345"
+      ],
+      "tested": [
+        "1309",
+        "1311",
+        "1342",
+        "1338",
+        "1345"
+      ],
+      "residual": [],
+      "mandatory": 50,
+      "extra": 50,
+      "median_us": 13.834205
+    }
+  }
+}

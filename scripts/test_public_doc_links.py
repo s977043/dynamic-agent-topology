@@ -54,9 +54,11 @@ def errors(source, text, files, load):
             raw = match[1] or match[2]
             url = urlsplit(raw)
             fragment = unquote(url.fragment)
-            if raw.partition("?")[0] == ISSUE_NEW:
-                template = parse_qs(url.query).get("template", [""])[0]
-                if not template or "/" in template:
+            if url._replace(query="", fragment="").geturl() == ISSUE_NEW:
+                templates = parse_qs(url.query, keep_blank_values=True).get("template", [])
+                template = templates[0] if len(templates) == 1 else ""
+                if (not template or "/" in template or template == "config.yml"
+                        or (source == "SUPPORT.md" and template != "first_use_feedback.yml")):
                     yield f"{source}:{number}: invalid template {raw}"
                     continue
                 target = ".github/ISSUE_TEMPLATE/" + template
@@ -64,7 +66,10 @@ def errors(source, text, files, load):
                 continue
             else:
                 path = unquote(url.path)
-                target = posixpath.normpath(posixpath.join(posixpath.dirname(source), path)) if path else source
+                if path.startswith("/"):
+                    target = posixpath.normpath(path.lstrip("/"))
+                else:
+                    target = posixpath.normpath(posixpath.join(posixpath.dirname(source), path)) if path else source
             if target not in files:
                 if not fragment and (target == "." or any(f.startswith(target + "/") for f in files)):
                     continue
@@ -110,6 +115,21 @@ class PublicLinks(unittest.TestCase):
         self.assertEqual(list(errors("docs/README.md", text, files, files.get)), [
             "docs/README.md:1: missing target ../../",
         ])
+
+    def test_support_form(self):
+        files = {".github/ISSUE_TEMPLATE/" + name: "" for name in
+                 ("first_use_feedback.yml", "config.yml", "bug_report.yml")}
+        for suffix in ("?template=config.yml", "?template=bug_report.yml", "#fragment",
+                       "?template=first_use_feedback.yml&template=config.yml"):
+            with self.subTest(suffix=suffix):
+                text = f"[feedback]({ISSUE_NEW}{suffix})"
+                self.assertIn("invalid template", next(errors("SUPPORT.md", text, files, files.get)))
+
+    def test_root_relative(self):
+        files = {"README.md": ""}
+        text = "[root](/README.md) [missing](/missing.md)"
+        self.assertEqual(list(errors("docs/A.md", text, files, files.get)),
+                         ["docs/A.md:1: missing target /missing.md"])
 
     def test_form_and_encoded_anchor(self):
         files = {"FAQ.md": "## 例", ".github/ISSUE_TEMPLATE/test.yml": ""}

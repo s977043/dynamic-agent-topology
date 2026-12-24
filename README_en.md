@@ -12,6 +12,8 @@
 
 Dynamic Agent Topology (DAT) helps you choose the simplest team that can reliably complete a task. Its provider-independent specification and skills help you compare outcomes with the extra tokens, time and human oversight that coordination takes. You decide how to run the work. DAT does not launch agents or change runtime settings.
 
+DAT aims to be a standalone open-source project that does not require access to related projects or private repositories. [Design principle](docs/ARCHITECTURE.md#standalone-oss-design)
+
 - **See the evidence** — [Replay the Quick Demo](#demo) without an API key.
 - **Try a task** — [First Task](examples/first-task/README.md#english) · [Claude Code](docs/guides/claude-code.md#english) · [Codex](docs/guides/codex.md#english)
 - **Explore the design** — [Illustrated guide (Japanese)](docs/ARCHITECTURE_GUIDE.ja.md) · [Documentation (Japanese)](docs/README.md)

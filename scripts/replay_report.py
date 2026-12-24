@@ -81,9 +81,9 @@ def joined_rows():
         "declared",
     ):
         plan, records = deepcopy((fixture["plan"], fixture["records"]))
-        dat, qa = records[2:]
+        execution, qa = records[2:]
         if name == "denied":
-            dat["data"]["authorization"] = "denied"
+            execution["data"]["authorization"] = "denied"
             qa["data"]["verification"] = "unknown"
         if name == "failed":
             qa["data"]["verification"] = "failed"
@@ -94,7 +94,7 @@ def joined_rows():
         # Only synthetic scenario setup. Freeze before introducing faults.
         if name in ("denied", "failed", "declared", "stale"):
             for row in records:
-                plan["pins"][row["producer"]] = row["artifactDigest"] = digest(row)
+                plan["pins"][row["evidenceType"]] = row["artifactDigest"] = digest(row)
         if name == "missing":
             records.pop()
         if name == "old-attempt":

@@ -4,6 +4,28 @@
 既存の31件には試行IDがないため、別の計画の結果を横付けしない。第2表は独立した8つの反例・対照を
 同じ基準例から個別に作り、各回で照合する。行を合算しない。承認の発行、実環境との接続は行わない。
 
+## 合成証跡の入力契約v1
+
+実験専用のローカル契約であり、正式schemaではありません。入力元の製品名・Repositoryは指定しません。
+`evidenceType` は提供者の識別子ではなく、次の4つの責務を示します。
+
+| 種別 | dataの必須項目 |
+| --- | --- |
+| `specification` | `specState: current` |
+| `capability` | `client`（任意の既知の実行環境名）、`capabilityDigest`、`mode: declared / observed` |
+| `execution` | `execution: completed / failed / unknown`、`observedEvents`（非負整数）、`authorization: unknown / denied` |
+| `verification` | `verification: passed / failed / unknown`、`audit: verified / unknown / failed`、`kind: target` |
+
+[合成正例](../fixtures/evidence-join/synthetic.json) に全項目を収録しています。planと各recordのversionは
+`v1`、照合キー7項目は完全一致、planのpinsは4種別の期待SHA256です。
+recordのdigestはartifactDigestを除くソート済みJSON（空白なし、UTF-8）から計算します。
+期待値は試行前に固定し、受信記録から再固定しません。sourceRevisionとprocedureRefは合成の出典情報で、
+digestや種別だけでは発行主体・独立性を証明しません。
+
+旧v0（固有提供者名を含む実験形式）および混在版はunknownの理由を保持して不適格になります（矛盾重複時はconflictが優先）。
+自動変換・旧証跡の再署名・再固定は行いません。今回は公開合成正例のみを新形式で再生成します。
+集計は匿名のAC別件数であり、承認や採用判断を発行しません。
+
 ## ローカル再現
 
 Python 3.12 とリポジトリの既存検証環境を使用。信頼済みのリポジトリ内fixture専用。

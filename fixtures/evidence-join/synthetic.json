@@ -1,6 +1,6 @@
 {
   "plan": {
-    "version": "v0",
+    "version": "v1",
     "key": {
       "repoRef": "synthetic/app",
       "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -13,17 +13,17 @@
     "asOf": "2026-12-19T01:00:00Z",
     "ttlSeconds": 3600,
     "pins": {
-      "PlanGate": "014658414549233dc1e7127f7d9b98c32d33a1dad0a85551365d825cf470a88b",
-      "AAT": "f4eb96dbf95032cc762921d62d254053754e701ca3b55f0c9535bf93dae9a9e9",
-      "DAT": "bdac3406efce4da8b6d4bbed8a44fb67e48f7d7a2440dc7f49a7ca8b50579ce7",
-      "RiverReview": "8edd7572ea677af6bd969e8a785aa127f0cc7b30b3c6560624da937d9b952615"
+      "specification": "87f6e50843e0f6c50a7dfcce6e89b4b8170eacf1454bdfd0041107c58d37ec2b",
+      "capability": "f13b008332742156be684b8add30b77f8164e9ba0a0d3d44a9764e6d41cb9e10",
+      "execution": "8ad01baac62df8a2602bb8b428696c80532a12ab9f830407cc817e9ad9f438c1",
+      "verification": "6b3866db279a93ee8fe7441b37e020b7a5dfca8022248a199da88d061c3df5f0"
     },
     "independentQA": true
   },
   "records": [
     {
-      "version": "v0",
-      "producer": "PlanGate",
+      "version": "v1",
+      "evidenceType": "specification",
       "key": {
         "repoRef": "synthetic/app",
         "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -39,11 +39,11 @@
       "data": {
         "specState": "current"
       },
-      "artifactDigest": "014658414549233dc1e7127f7d9b98c32d33a1dad0a85551365d825cf470a88b"
+      "artifactDigest": "87f6e50843e0f6c50a7dfcce6e89b4b8170eacf1454bdfd0041107c58d37ec2b"
     },
     {
-      "version": "v0",
-      "producer": "AAT",
+      "version": "v1",
+      "evidenceType": "capability",
       "key": {
         "repoRef": "synthetic/app",
         "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -61,11 +61,11 @@
         "capabilityDigest": "709523528f4df152c0cfbb352eda593872fd6bd72543de62ca8d1f0b4c19cdb6",
         "mode": "observed"
       },
-      "artifactDigest": "f4eb96dbf95032cc762921d62d254053754e701ca3b55f0c9535bf93dae9a9e9"
+      "artifactDigest": "f13b008332742156be684b8add30b77f8164e9ba0a0d3d44a9764e6d41cb9e10"
     },
     {
-      "version": "v0",
-      "producer": "DAT",
+      "version": "v1",
+      "evidenceType": "execution",
       "key": {
         "repoRef": "synthetic/app",
         "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -83,11 +83,11 @@
         "observedEvents": 1,
         "authorization": "unknown"
       },
-      "artifactDigest": "bdac3406efce4da8b6d4bbed8a44fb67e48f7d7a2440dc7f49a7ca8b50579ce7"
+      "artifactDigest": "8ad01baac62df8a2602bb8b428696c80532a12ab9f830407cc817e9ad9f438c1"
     },
     {
-      "version": "v0",
-      "producer": "RiverReview",
+      "version": "v1",
+      "evidenceType": "verification",
       "key": {
         "repoRef": "synthetic/app",
         "fullRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -105,7 +105,7 @@
         "audit": "verified",
         "kind": "target"
       },
-      "artifactDigest": "8edd7572ea677af6bd969e8a785aa127f0cc7b30b3c6560624da937d9b952615"
+      "artifactDigest": "6b3866db279a93ee8fe7441b37e020b7a5dfca8022248a199da88d061c3df5f0"
     }
   ]
 }

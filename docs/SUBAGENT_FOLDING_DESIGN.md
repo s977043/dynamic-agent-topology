@@ -242,7 +242,7 @@ Runtime別のversion/feature/help確認コマンドは上記Adapterを参照す�
 | 実行承認 | Operator、使用Model/Effort、失敗・中断・再試行を含む全legの総額上限、承認済みの非公開証拠保存先、通信先、停止条件、独立Reviewer | 未承認ならP1 HOLD |
 
 共有するのは上記の**脱識別した判定と根拠**のみ。生の認証設定、APIキー、
-ユーザー固有パス、AATのprivate資料、生Transcriptを公開Issue/PRへ貼らない。
+ユーザー固有パス、非公開Repositoryの資料、生Transcriptを公開Issue/PRへ貼らない。
 P0は手段と未確認点の特定までを完了条件とする。F0/F1実activation・同等権限・
 Trace完全性は引き続きNOT_TESTEDで、時間内に未解決の前提が残ればHOLDを維持する。
 P1はDAT Operator/HOTL承認後にのみ実行する。

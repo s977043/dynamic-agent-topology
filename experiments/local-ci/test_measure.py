@@ -88,12 +88,42 @@ class MeasureTest(unittest.TestCase):
             "zero repeat": (plain, ["--repeat", "0"]),
             "step env": (plain + "        env: {A: b}\n", []),
             "expression": (plain + "      - run: echo ${{ github.sha }}\n", []),
+            "duplicate exclusion": (plain + "      - run: echo\n", ["--exclude", "ok", "a", "--exclude", "ok", "b"]),
+            "step without uses or run": (plain + "      - name: empty\n        run:\n", []),
+            "second job": (plain + "  other:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n", []),
+            "job needs": (plain + "    needs: []\n", []),
+            "job continue-on-error": (plain + "    continue-on-error: true\n", []),
         }
         for label, (steps, extra) in cases.items():
             with self.subTest(label):
+                self.output.unlink(missing_ok=True)
+                (self.root / "ran").unlink(missing_ok=True)
                 self.write(steps)
                 self.assertIsNone(self.run_cli(*extra, code=2))
                 self.assertFalse((self.root / "ran").exists())
+
+    def test_workflow_that_is_not_utf8_exits_2(self):
+        (self.root / "ci.yml").write_bytes(workflow("      - run: touch ran # ").encode() + b"\xff\n")
+        self.assertIsNone(self.run_cli(code=2))
+        self.assertFalse((self.root / "ran").exists())
+
+    def test_unwritable_output_exits_2_before_any_step_runs(self):
+        self.write("      - run: touch ran\n")
+        self.output.mkdir()
+        done = subprocess.run([sys.executable, str(SCRIPT), *self.args()], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertFalse((self.root / "ran").exists())
+
+        self.output.rmdir()
+        self.output.write_text('{"kept": true}')
+        self.output.chmod(0o444)
+        self.assertEqual(self.run_cli(code=2), {"kept": True})
+        self.assertFalse((self.root / "ran").exists())
+
+    def test_input_error_keeps_the_existing_output(self):
+        self.write("      - run: touch ran\n")
+        self.output.write_text('{"kept": true}')
+        self.assertEqual(self.run_cli("--exclude", "missing", "reason", code=2), {"kept": True})
 
     def test_timeout_stops_descendants_and_continues(self):
         child = self.root / "child.py"

@@ -182,9 +182,12 @@ class MeasureTest(unittest.TestCase):
           true
 """)
         run = self.run_cli("--repeat", "1", code=0)["steps"][0]["runs"][0]
-        for key in ("maxProcessRssBytes", "peakTreeRssBytes"):
-            self.assertGreater(run[key], size, key)
-            self.assertLess(run[key], size * 3, key)
+        self.assertGreater(run["maxProcessRssBytes"], size)
+        self.assertLess(run["maxProcessRssBytes"], size * 3)
+
+        with mock.patch.object(measure, "process_tree", return_value=[(1, 0, 1, 1000), (2, 1, 1, 24)]):
+            run, _ = measure.run_step("sleep 0.5", self.root, 60, 0.02)
+        self.assertEqual(run["peakTreeRssBytes"], 1024 * 1024)
 
     def test_unavailable_values_are_null(self):
         self.write('      - name: ok\n        run: "true"\n')

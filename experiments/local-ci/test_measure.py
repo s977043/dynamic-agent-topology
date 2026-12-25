@@ -1,5 +1,6 @@
 import getpass
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -120,6 +121,26 @@ class MeasureTest(unittest.TestCase):
         self.assertEqual(self.run_cli(code=2), {"kept": True})
         self.assertFalse((self.root / "ran").exists())
 
+        self.output.chmod(0o644)
+        dangling = self.root.parent / "dangling.json"
+        dangling.symlink_to(self.root.parent / "missing" / "result.json")
+        locked = self.root.parent / "locked"
+        locked.mkdir(mode=0o600)
+        for path in (self.output / "child.json", dangling, locked / "result.json", self.root.parent / ("x" * 300)):
+            with self.subTest(path.name[:20]):
+                done = subprocess.run([sys.executable, str(SCRIPT), *self.args("--output", str(path))],
+                                      capture_output=True, text=True)
+                self.assertEqual(done.returncode, 2, done.stderr)
+                self.assertFalse((self.root / "ran").exists())
+
+    def test_output_through_a_symlink_is_kept(self):
+        self.write("      - run: \"true\"\n")
+        target = self.root.parent / "target.json"
+        self.output.symlink_to(target)
+        self.assertIsNotNone(self.run_cli("--repeat", "1", code=0))
+        self.assertTrue(self.output.is_symlink())
+        self.assertTrue(target.is_file())
+
     def test_input_error_keeps_the_existing_output(self):
         self.write("      - run: touch ran\n")
         self.output.write_text('{"kept": true}')
@@ -185,7 +206,9 @@ class MeasureTest(unittest.TestCase):
         self.assertGreater(run["maxProcessRssBytes"], size)
         self.assertLess(run["maxProcessRssBytes"], size * 3)
 
-        with mock.patch.object(measure, "process_tree", return_value=[(1, 0, 1, 1000), (2, 1, 1, 24)]):
+        low = [(1, 0, 1, 8)]
+        samples = itertools.chain([low, [(1, 0, 1, 1000), (2, 1, 1, 24)]], itertools.repeat(low))
+        with mock.patch.object(measure, "process_tree", side_effect=samples):
             run, _ = measure.run_step("sleep 0.5", self.root, 60, 0.02)
         self.assertEqual(run["peakTreeRssBytes"], 1024 * 1024)
 

@@ -231,9 +231,13 @@ def file_record(repo: Path, name: str) -> dict:
 
 def measure(args: argparse.Namespace) -> dict:
     repo = args.repo.resolve()
-    target = args.output if args.output.exists() else args.output.parent
-    if args.output.is_dir() or not os.access(target, os.W_OK):
-        raise InputError("output is a directory or is not writable")
+    try:
+        created = not args.output.exists()
+        args.output.open("a").close()
+        if created:
+            os.unlink(os.path.realpath(args.output))
+    except OSError as error:
+        raise InputError(f"cannot write the output: {error}") from error
     if shutil.which("bash") is None:
         raise InputError("bash is not on PATH")
     ledger = {

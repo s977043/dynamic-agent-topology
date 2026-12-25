@@ -209,6 +209,40 @@ check(result["excludedBlockCount"] == 1 and result["status"] == "INCONCLUSIVE", 
 check(result["pairedMetricSummary"]["totalTokens"]["pairedBlockCount"] == 0, "excluded pairs never enter metric summary")
 check(result["meanTotalTokensRatio"] is None, "no pairs is null, not zero")
 
+# One Run under two conditions, blocks or scenarios is an input error, even outside the compared or included blocks.
+def reuse(row, source):
+    row["metadata"]["runId"] = source["metadata"]["runId"]
+    return row
+
+
+def location(row):
+    return tuple(row["metadata"][name] for name in ("scenario", "blockId", "condition"))
+
+
+pair = [run("T0", "a"), run("T1", "a")]
+for label, reused, others, spec, exclusions in (
+    ("condition", run("T1", "a"), [], SPEC, {}),
+    ("block", run("T0", "b"), [run("T1", "a"), run("T1", "b")], SPEC, {}),
+    ("scenario", run("T0", "a", "s2"), [run("T1", "a"), run("T1", "a", "s2")], SPEC, {}),
+    ("uncompared condition", run("T2", "a"), [run("T1", "a")], SPEC3, {}),
+    ("excluded block", run("T0", "b"), [run("T1", "a"), run("T1", "b")], SPEC, {"b": "confounded"}),
+):
+    try:
+        compare([pair[0], reuse(reused, pair[0]), *others], spec, "T0", "T1", exclusions)
+    except ValueError as error:
+        check(all(str(part) in str(error) for part in ("runIds reused", "s1-a-T0", location(pair[0]), location(reused))),
+              f"{label}: error must name the runId and both places: {error}")
+    else:
+        raise AssertionError(f"runId reused across {label} must fail")
+
+# The existing ambiguous-exclusion error keeps precedence over runId reuse.
+try:
+    compare([*pair, reuse(run("T0", "a", "s2"), pair[0])], SPEC, "T0", "T1", {"a": "confounded"})
+except ValueError as error:
+    check("ambiguous across scenarios" in str(error), "ambiguous exclusion is reported first")
+else:
+    raise AssertionError("ambiguous exclusion with a reused runId must fail")
+
 # Invalid/excluded blocks do not contribute to missingness of accepted pairs.
 result = compare([run("T0", "valid"), run("T1", "valid", tokens=(200, 0)),
                   run("T0", "invalid", tokens=None), run("T1", "invalid", model="other"),
@@ -253,6 +287,8 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out, err = invoke_synthetic_cli(rows[:2], ["--exclude", "shared=confounded"])
     check(code == 0 and not err and yaml.safe_load(out)["excludedBlockCount"] == 1,
           "CLI keeps an unambiguous exclusion usable")
+    code, out, err = invoke_synthetic_cli([rows[0], reuse(run("T1", "shared"), rows[0])])
+    check(code == 2 and out == "" and "runIds reused" in err, "CLI rejects a reused runId with empty stdout")
 
 # Historical canonical inputs are read-only: complete-data ratios stay unchanged.
 for label, paths in (

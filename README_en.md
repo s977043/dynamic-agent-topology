@@ -74,7 +74,7 @@ Start with a deterministic pipeline (P0) when fixed steps suffice. For work requ
 | [T2](topologies/canonical/T2_worker_reviewer_verifier.yaml) + Reviewer | T1 with a reviewer added | Hypothesis to test |
 | [T3](topologies/canonical/T3_specialized_team.yaml) Specialized Team | A team split into specialized roles | Hypothesis to test (never a default) |
 
-T1–T3 are not recommendations; they are structures whose value has to be shown. Which one to pick under which conditions is defined separately in the [routing policy](policies/routing/R0_dynamic.yaml).
+T1–T3 are not recommendations; they are structures whose value has to be shown. The conditions for picking a structure are defined separately in the [routing policy](policies/routing/R0_dynamic.yaml). The current R0 only has conditions for T0, T1 and T2; when none matches, `dat-select` withholds a selection instead of guessing.
 
 - [Architecture](docs/ARCHITECTURE.md) · [Glossary (Japanese)](docs/GLOSSARY.md) · [Repository guide (Japanese)](docs/REPOSITORY_GUIDE.md)
 - [Adopt in an existing project](docs/QUICKSTART.md) · [Adoption stages](docs/ADOPTION.md) · [Diagnostics](docs/ENGINEERING_LAYERS.md)
@@ -98,7 +98,7 @@ DAT publishes what was confirmed separately from what is still unknown.
 | [EXP-001: T0 vs T1](experiments/EXP-001-t0-vs-t1/README.md) (18 runs, 9 pairs) | Across three scenarios, T0 and T1 both reached 100% task success. T1 used 2.21× as many tokens on average. T0 was kept for these conditions ([decision](experiments/EXP-001-t0-vs-t1/DECISION.md)) | The effect on hard tasks where T0 fails, and on other models and runtimes |
 | [Adoption in an external project](docs/DOGFOODING.md) | Validation passed on the PR and on main after merge | The effect on productivity |
 
-EXP-001 ran T0 and T1 repeatedly with the task, runtime, model and effort held fixed, and evaluated regression, human intervention, tokens, latency, topology adherence and verifier false accepts alongside task success. DAT also evaluates the **marginal contribution of individual capabilities** such as roles, skills and verifiers through paired ablation. Being invoked is not evidence of effectiveness. [Experiment protocol](docs/EXPERIMENTS.md#capability-level-ablation) · [Metrics](docs/METRICS.md#capability-contribution)
+EXP-001 ran T0 and T1 repeatedly with the task, runtime, model and effort held fixed, and evaluated regression, human intervention, tokens, latency, topology adherence and verifier false accepts alongside task success. DAT's policy is to also evaluate the **marginal contribution of individual capabilities** such as roles, skills and verifiers through paired ablation. Being invoked is not evidence of effectiveness. [Experiment protocol](docs/EXPERIMENTS.md#capability-level-ablation) · [Metrics](docs/METRICS.md#capability-contribution)
 
 ## Current status
 

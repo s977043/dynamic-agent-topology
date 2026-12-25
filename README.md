@@ -74,7 +74,7 @@ Skill は 2 つだけです。`dat-select` が着手前に構成を選び、`dat
 | [T2](topologies/canonical/T2_worker_reviewer_verifier.yaml) + Reviewer | T1 にレビュー担当を加える | 検証する仮説 |
 | [T3](topologies/canonical/T3_specialized_team.yaml) Specialized Team | 専門の役割に分かれたチーム | 検証する仮説（既定にしない） |
 
-T1〜T3 はおすすめの構成ではなく、効果を確かめる対象です。どの条件でどれを選ぶかは [Routing Policy](policies/routing/R0_dynamic.yaml) に分けて定義しています。
+T1〜T3 はおすすめの構成ではなく、効果を確かめる対象です。構成を選ぶ条件は [Routing Policy](policies/routing/R0_dynamic.yaml) に分けて定義しています。現行の R0 が持つのは T0・T1・T2 を選ぶ条件だけで、どれにも合わなければ `dat-select` は構成を推測せず選択保留にします。
 
 - [設計](docs/ARCHITECTURE.md) · [用語集](docs/GLOSSARY.md) · [リポジトリ構成](docs/REPOSITORY_GUIDE.md)
 - [既存プロジェクトで試す](docs/QUICKSTART.md) · [段階的な導入](docs/ADOPTION.md) · [問題の切り分け](docs/ENGINEERING_LAYERS.md)
@@ -98,7 +98,7 @@ DAT は「確かめられたこと」と「まだ分かっていないこと」�
 | [EXP-001: T0 vs T1](experiments/EXP-001-t0-vs-t1/README.md)（18 Run・9 ペア） | 3種類の課題で T0・T1 とも成功率 100%。T1 の平均トークン消費量は 2.21倍。この条件では T0 を維持（[判断の根拠](experiments/EXP-001-t0-vs-t1/DECISION.md)） | T0 が失敗する難しい課題や、ほかのモデル・ランタイムでの効果 |
 | [外部プロジェクトへの導入](docs/DOGFOODING.md) | PR とマージ後の main で検証に成功 | 生産性への効果 |
 
-EXP-001 では、課題・ランタイム・モデル・Effort をそろえて T0 と T1 を繰り返し実行し、成功率のほかにリグレッション、人間の介入、トークン、所要時間、構成どおりに動いたか、検証役の見逃しを評価しました。構成全体だけでなく、役割・Skill・検証役といった**個々の要素がどれだけ効いたか**も、要素の有無だけを変えた対比較で評価します。「呼ばれた」は効果の証拠ではありません。[実験の進め方](docs/EXPERIMENTS.md#capability-level-ablation) · [指標](docs/METRICS.md#capability-contribution)
+EXP-001 では、課題・ランタイム・モデル・Effort をそろえて T0 と T1 を繰り返し実行し、成功率のほかにリグレッション、人間の介入、トークン、所要時間、構成どおりに動いたか、検証役の見逃しを評価しました。DAT は構成全体だけでなく、役割・Skill・検証役といった**個々の要素がどれだけ効いたか**も、要素の有無だけを変えた対比較で評価する方針です。「呼ばれた」は効果の証拠ではありません。[実験の進め方](docs/EXPERIMENTS.md#capability-level-ablation) · [指標](docs/METRICS.md#capability-contribution)
 
 ## 現在の状況
 

@@ -174,6 +174,23 @@ check(summary["by_state"] == {"candidate": 2, "promoted": 1, "rejected": 1}, "co
 check(summary["repeated_candidates"] == ["L-002"], "candidates with count >= 2")
 check(summary["missing_evidence"] == ["L-003", "L-004"], "blank or dash Evidence is missing")
 
+PROMOTED_LEDGER = """## Learning ledger
+
+| ID    | 観測 | Evidence | 回数 | 状態      | 対策 |
+| ----- | ---- | -------- | ---- | --------- | ---- |
+| T-009 | a    | PR #1    | 2    | promoted  | x    |
+| T-001 | b    | PR #2    | 5    | promoted  | x    |
+| T-002 | c    | PR #3    | 1    | promoted  | x    |
+| T-003 | d    | PR #4    |      | promoted  | x    |
+| T-004 | e    | PR #5    | 多数 | promoted  | x    |
+| T-005 | f    | PR #6    | 3    | candidate | x    |
+| T-006 | g    | PR #7    | 3    | rejected  | x    |
+"""
+promoted_summary = summarize_ledger(parse_ledger(PROMOTED_LEDGER))
+check(promoted_summary.get("repeated_promoted") == [{"id": "T-009", "count": 2}, {"id": "T-001", "count": 5}],
+      "only promoted entries with count >= 2, in ledger order")
+check(promoted_summary["repeated_candidates"] == ["T-005"], "promoted entries do not affect repeated candidates")
+
 try:
     parse_ledger("# no ledger\n")
     raise AssertionError("missing ledger must fail")
@@ -187,6 +204,12 @@ markdown = render_markdown({"repo": REPO, "since": "s", "until": "u", **metrics,
 check("1 / 2（50%）" in markdown and "判定不能（最初の head commit の run なし、分母外）: 1 件" in markdown,
       "markdown shows rate and undeterminable count")
 check("| #3 | 判定不能 | 0 |" in markdown, "per-PR row")
+for entries, expected in ((PROMOTED_LEDGER, "T-009（2 回）, T-001（5 回）"),
+                          (PROMOTED_LEDGER.replace("promoted ", "candidate"), "なし")):
+    promoted_markdown = render_markdown(
+        {"repo": REPO, "since": "s", "until": "u", **metrics, "ledger": summarize_ledger(parse_ledger(entries))})
+    check(f"- 回数 2 以上の promoted（採用前の発生も含む累計）: {expected}\n" in promoted_markdown,
+          f"markdown shows repeated promoted entries: {expected}")
 check(all(fmt(p / q, "{:.0%}") == "{:.0f}%".format(p / q * 100) for q in range(1, 201) for p in range(q + 1)),
       "percent format matches the previous rate * 100 rendering")
 

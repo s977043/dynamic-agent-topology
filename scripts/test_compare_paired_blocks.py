@@ -188,6 +188,38 @@ check(summary["pairedBlockCount"] == 1 and summary["baselineMean"] == 0, "measur
 check(result["meanTotalTokensRatio"] is None and "meanTotalTokensRatio: zero denominator" in result["ratioNullReasons"],
       "zero denominator is null, not a missing measurement")
 
+# taskSuccess of an inconclusive Run is missing whatever boolean was recorded; a fail verdict stays observed.
+def judged(condition, block, verdict, success, tokens=(100, 0)):
+    row = run(condition, block, tokens=tokens)
+    row["verdict"] = verdict
+    row["outcome"]["taskSuccess"] = success
+    return row
+
+
+for label, base, cand, side in (
+    ("pass vs inconclusive false", ("pass", True), ("inconclusive", False), "candidate"),
+    ("fail vs inconclusive true", ("fail", False), ("inconclusive", True), "candidate"),
+    ("inconclusive false vs pass", ("inconclusive", False), ("pass", True), "baseline"),
+):
+    result = compare([judged("T0", "a", *base), judged("T1", "a", *cand)], SPEC, "T0", "T1", {})
+    check(result["status"] == "PAIRED", f"{label}: structural pair status is unchanged")
+    block = result["pairedBlocks"][0]
+    check(block["delta"]["taskSuccess"] is None and block[side]["taskSuccess"] is None,
+          f"{label}: inconclusive taskSuccess must be null, got delta {block['delta']['taskSuccess']}")
+    check("delta.taskSuccess: value missing" in block["nullReasons"], f"{label}: null has a reason")
+
+result = compare([judged("T0", "a", "pass", True), judged("T1", "a", "inconclusive", False, tokens=(200, 0)),
+                  judged("T0", "b", "pass", True), judged("T1", "b", "pass", True, tokens=(300, 0))],
+                 SPEC, "T0", "T1", {})
+check(result["pairedBlockCount"] == 2 and result["invalidBlockCount"] == 0, "inconclusive block still pairs")
+check(result["meanTotalTokensRatio"] == 2.5, "inconclusive Run keeps its observed tokens")
+means = result["conditionMeans"]["T1"]
+check(means["taskSuccess"] == 1.0 and means["taskSuccessRuns"] == 1,
+      f"inconclusive leaves the taskSuccess mean, got {means['taskSuccess']} over {means['taskSuccessRuns']}")
+
+result = compare([judged("T0", "a", "pass", True), judged("T1", "a", "fail", False)], SPEC, "T0", "T1", {})
+check(result["pairedBlocks"][0]["delta"]["taskSuccess"] == -1, "fail is an observed failure")
+
 # Zero-denominator blocks remain in a ratio-of-means population.
 result = compare([run("T0", "zero", tokens=(0, 0)), run("T1", "zero", tokens=(100, 0)),
                   run("T0", "nonzero", tokens=(100, 0)), run("T1", "nonzero", tokens=(100, 0))],

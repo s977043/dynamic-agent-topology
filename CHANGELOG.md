@@ -9,6 +9,7 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 ### Breaking
 
 - `scripts/compare_paired_blocks.py` now rejects input in which one `runId` appears under different `(scenario, blockId, condition)`, including uncompared conditions and excluded blocks, with a `ValueError` message (`runIds reused across different (scenario, blockId, condition)`) and exit code 2; before, a Run compared with itself was counted as a `PAIRED` block. Migration: give each Run its own `runId` and pass one evaluation per Run.
+- `scripts/compare_paired_blocks.py` now treats `taskSuccess` of a Run with `verdict: inconclusive` as missing, whatever boolean was recorded: its `taskSuccess` and the block's `delta.taskSuccess` are `null` with a reason in `nullReasons` instead of an integer, and the Run leaves the `taskSuccess` mean and `taskSuccessRuns` in `conditionMeans`; before, it was counted as a success or a failure. The exit code, `status`, and the other metrics are unchanged. Migration: handle `null` in these fields, and rerun past comparisons whose input includes inconclusive Runs.
 
 ### Changed
 

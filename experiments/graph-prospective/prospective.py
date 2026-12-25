@@ -87,7 +87,7 @@ def score(manifest, rows):
                         for a in "AB")
     verdict = "inconclusive"
     if len(positives) >= MIN_POSITIVES:
-        if len(b) < len(c):
+        if len(c) - len(b) >= MIN_MARGIN:
             verdict = "rejected"
         elif len(b) - len(c) >= MIN_MARGIN and false_b <= false_a:
             verdict = "candidate"

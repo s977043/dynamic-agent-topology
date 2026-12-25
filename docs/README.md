@@ -8,6 +8,12 @@
 
 [よくある質問とトラブルシューティング](FAQ.md) · [English FAQ](FAQ.md#english)
 
+### まず試す
+
+1. [Quick Demo](../README.md#demo) — 公開済みの実験記録を再集計する（APIキー不要）
+2. [最初のタスク](../examples/first-task/README.md) — `dat-select` で構成を選んでみる
+3. [Claude Code で使う](guides/claude-code.md) · [Codex で使う](guides/codex.md) — ランタイム別の手順
+
 ### まず全体像を理解する
 
 初めてDATを知る方は、図解と実例をまとめた[アーキテクチャ解説・日本語リファレンス](ARCHITECTURE_GUIDE.ja.md)から読めます（非規範的な解説）。
@@ -65,6 +71,16 @@
 | `EXPERIMENTS.md` | 実験設計原則 | 実験ガイド |
 | `METRICS.md` | 評価指標の意味 | 評価ガイド |
 | `EXP-001_*` | EXP-001の実行・記録補助 | ナビゲーション / 運用ガイド |
+| `PUBLIC_REPOSITORY_POLICY.md` | GitHub設定の目標状態 | 運用ポリシー |
+| `RELEASE_READINESS.md` | Release candidateのEvidence / metadata / publication gate | Release運用チェックリスト |
+| `KNOWLEDGE_OWNERSHIP.md` | repo知識と環境memoryの分担、引き継ぎ | 運用ガイド（権限・実験条件を変更しない） |
+
+### 設計案・検証記録
+
+以下は研究候補の設計案、事前登録、検証記録です。各文書の位置づけは規範性の欄で確認してください。
+
+| Document | 主な責務 | 規範性 |
+|---|---|---|
 | `PROVENANCE_AUDIT_DESIGN.md` | Attestation / Trace / Evaluation間provenance監査の再現と設計案（#57） | 非規範的な設計案（未採用） |
 | `POST_EXP001_EVALUATION_DESIGN.md` | post-EXP-001のescalation / stronger model評価の設計案（#93 / #88） | 非規範的な設計案（未採用） |
 | [EXP_TIME_SIGNAL_DESIGN.md](EXP_TIME_SIGNAL_DESIGN.md) | 経過時間シグナル（elapsed / budget）の paired 評価設計案（#201） | 非規範的な設計案（未採用） |
@@ -82,12 +98,9 @@
 | [rfc/DAT_VNEXT_RFC.md](rfc/DAT_VNEXT_RFC.md) | DAT vNextの再設計案（A/B/C比較・検証Gate）と、付随するP0 Baseline・[P0 Journey実行記録](rfc/DAT_VNEXT_P0_JOURNEYS.md)・独立レビュー手順（[#268](https://github.com/s977043/dynamic-agent-topology/issues/268)） | 非規範的な設計案（未採用） |
 | [RUN_OBSERVATION_DESIGN.md](RUN_OBSERVATION_DESIGN.md) | 日常開発のウェーブ観察記録（RunObservation）の設計案（#223） | 非規範的な設計案（未採用） |
 | [OBSERVATION_MEASUREMENT.md](OBSERVATION_MEASUREMENT.md) | RunObservation の集計対象・期間の基準時刻・除外条件・記録単位の変化 | 計測の取り決め（構成の優劣の根拠にはしない） |
-| `PUBLIC_REPOSITORY_POLICY.md` | GitHub設定の目標状態 | 運用ポリシー |
 | `ENVIRONMENT_USAGE.md` | 環境の観測台帳、用途比較、後続検証案 | 非規範的な検討記録 |
 | [CLOUD_VERIFICATION_PLAN.md](CLOUD_VERIFICATION_PLAN.md) | Cloudで実行する知識整合性probeの事前計画とoracle | 非規範的な検証計画（#63） |
 | [KNOWLEDGE_INTEGRITY_CLOUD_RESULTS.md](KNOWLEDGE_INTEGRITY_CLOUD_RESULTS.md) | 実PDF抽出・故障注入・鮮度/接続を分けたCloud実測と再現手順 | 合成corpusの限定検証（未採用） |
-| `KNOWLEDGE_OWNERSHIP.md` | repo知識と環境memoryの分担、引き継ぎ | 運用ガイド（権限・実験条件を変更しない） |
-| `RELEASE_READINESS.md` | Release candidateのEvidence / metadata / publication gate | Release運用チェックリスト |
 
 ## Writing conventions
 

@@ -7,6 +7,7 @@ This project uses SemVer-style `MAJOR.MINOR.PATCH` version identifiers while the
 ## Unreleased
 
 - `scripts/agent_observability.py` and `docs/AGENT_OBSERVABILITY_DESIGN.md` add a read-only, deterministic projection of one saved ExecutionTrace into a state table (`unknown` where the trace cannot support a value), tested on synthetic cases by `scripts/test_agent_observability.py` in spec-lint; no schema change and no real model run (#357).
+- `README.md` and `README_en.md` replace the "First experiment", "Current focus" and "Contributing" sections with a table of the P0 and T0–T3 structures, a list of what the repository provides, a confirmed / still-unknown summary of the evidence, issue-form guidance, and a citation note; `docs/README.md` adds a "try it first" path and separates design proposals from the core documents. No specification, experiment status, or result changed.
 
 ## 0.8.0 — 2026-12-09
 

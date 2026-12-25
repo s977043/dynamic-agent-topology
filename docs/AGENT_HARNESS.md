@@ -158,7 +158,7 @@ Codexにはローカルの Frozen file guardがありません（`workspace-writ
 | --- | --- | --- |
 | CI 初回 pass 率 | merged PR の commits と、その commit の check run `validate` | PR 作成時刻以前に commit された最後の commit を最初の head commit とみなし（committer date からの推定。作成後の rebase / force push で別の commit を選ぶことがある）、その `validate` の完了 run のうち最も早いものの conclusion を見る。`success` の件数 ÷ 判定できた件数。run が無い、または `cancelled`・`skipped`・`neutral`・`stale` だけの PR は判定不能として分母から外し、件数を別に出す |
 | レビューループ数 | merged PR の review（submitted_at）、review comment、commits | 時刻順に並べ、review / review comment の後に commit が来るたびに 1 ループと数える（連続する指摘は 1 回）。PR ごとの値から中央値と p90 を出す。GitHub に review / review comment として残らないレビュー（口頭・チャット・ローカル指摘）は数えない |
-| Learning ledger | `knowledge/learning-ledger.json`（本書の表は生成表示） | 状態別（`candidate` / `promoted` / `rejected`）の件数、回数 2 以上の `candidate`（昇格の検討対象）、Evidence 欠落の ID |
+| Learning ledger | `knowledge/learning-ledger.json`（本書の表は生成表示） | 状態別（`candidate` / `promoted` / `rejected`）の件数、回数 2 以上の `candidate`（昇格の検討対象）、回数 2 以上の `promoted` と回数（採用前の発生も含む累計）、Evidence 欠落の ID |
 
 取れない指標:
 
@@ -168,7 +168,7 @@ Codexにはローカルの Frozen file guardがありません（`workspace-writ
 ## 週次棚卸し
 
 1. 月曜の `harness-metrics.yml` の Job Summary と artifact を Agent が読む（必要なら `workflow_dispatch` で再実行）。
-2. 前週との差分を見る: CI 初回 pass 率の低下、レビューループ数の多い PR、回数 2 以上の candidate、Evidence 欠落。
+2. 前週との差分を見る: CI 初回 pass 率の低下、レビューループ数の多い PR、回数 2 以上の candidate、promoted の回数の増加（対策後の再発の確認。1 回から 2 回以上になったものを含む）、Evidence 欠落。
    CI 初回 pass 率は committer date からの推定値で誤分類があり得るため、確定値ではなく傾向として見る。
 3. 新しい観測や回数の増加は、Evidence を添えて Learning ledger に追記する（事実の追記は Agent が行える）。
 4. 回数 2 以上で Evidence の揃った candidate は、`promoted` への変更と対策（Guard の追加・規則の変更）を draft PR として起案する。規則・Guard の変更は規則変更 PR として、Agent が別モデルの独立レビューまで行い、Human が merge する（「原則」「自律境界」に従う）。

@@ -158,9 +158,11 @@ class MeasureTest(unittest.TestCase):
 
     def test_unavailable_values_are_null(self):
         self.write('      - name: ok\n        run: "true"\n')
-        with mock.patch.object(measure, "process_table", return_value=[]):
+        with mock.patch.object(measure, "process_table", return_value=[]), \
+                mock.patch.object(measure.os, "getloadavg", side_effect=OSError):
             self.assertEqual(measure.main(self.args("--repeat", "1")), 0)
         result = json.loads(self.output.read_text())
+        self.assertEqual(result["ledger"]["loadAverage"], [{"start": None, "end": None}])
         self.assertIsNone(result["steps"][0]["runs"][0]["peakTreeRssBytes"])
         self.assertIsNone(result["steps"][0]["summary"]["peakTreeRssBytes"])
         self.assertIsNone(result["ledger"]["commit"])
@@ -183,6 +185,7 @@ class MeasureTest(unittest.TestCase):
         self.assertEqual(ledger["repeat"], 2)
         self.assertEqual(ledger["sampleIntervalSeconds"], 0.02)
         self.assertGreater(ledger["host"]["ramBytes"], 0)
+        self.assertEqual([[len(load[key]) for key in ("start", "end")] for load in ledger["loadAverage"]], [[3, 3]] * 2)
         text = self.output.read_text()
         for private in (str(self.root), str(Path.home()), socket.gethostname()):
             self.assertNotIn(private, text)

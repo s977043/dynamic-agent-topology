@@ -74,6 +74,23 @@ with tempfile.TemporaryDirectory() as tmp:
     if result.returncode == 0 or "frozen file has no Edit ask rule: fixtures/exp-001/" not in result.stdout:
         failures.append("single-star ask rule must not cover nested frozen fixture files")
 
+with tempfile.TemporaryDirectory() as tmp:
+    repo = copy_repo(tmp)
+    (repo / ".agents" / "hooks.json").write_text("{not valid json", encoding="utf-8")
+    result = run(repo)
+    if result.returncode == 0 or "invalid JSON" not in result.stdout:
+        failures.append("invalid .agents/hooks.json must fail")
+
+with tempfile.TemporaryDirectory() as tmp:
+    repo = copy_repo(tmp)
+    hooks_path = repo / ".agents" / "hooks.json"
+    data = json.loads(hooks_path.read_text(encoding="utf-8"))
+    data["guard-exp001-frozen"]["PreToolUse"][0]["hooks"][0]["command"] = "python3 hooks/does_not_exist.py"
+    hooks_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    result = run(repo)
+    if result.returncode == 0 or "does_not_exist.py" not in result.stdout:
+        failures.append("missing script referenced by .agents/hooks.json must fail")
+
 if failures:
     for failure in failures:
         print(f"FAIL: {failure}")

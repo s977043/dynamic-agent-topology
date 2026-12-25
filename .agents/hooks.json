@@ -1,0 +1,16 @@
+{
+  "guard-exp001-frozen": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -c \"import io,json,os,pathlib,runpy,sys; raw=sys.stdin.read(); ws=(json.loads(raw).get('workspacePaths') or []) if raw.startswith('{') else []; cwd=pathlib.Path.cwd(); m=os.path.join('experiments','EXP-001-t0-vs-t1','pilot','freeze.yaml'); found=next((f for d in [*ws,cwd,*cwd.parents] if os.path.isfile(os.path.join(str(d),m)) and os.path.isfile(f:=os.path.join(str(d),'.agents',sys.argv[1]))),None);sys.stdin=io.StringIO(raw); found and runpy.run_path(found,run_name='__main__')\" hooks/guard_frozen.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

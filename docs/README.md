@@ -59,6 +59,7 @@
 | Document | 主な責務 | 規範性 |
 |---|---|---|
 | `REPOSITORY_GUIDE.md` | 構成・Evidence・Issueの責務と更新順 | ナビゲーション |
+| [CURRENT_EXECUTION_PLAN.md](CURRENT_EXECUTION_PLAN.md) | checkpoint時点の到達点と、open Issueごとの残る判断・再開条件 | 状態の記録（進捗の正本は各Issue） |
 | `NORTH_STAR.md` | 目的・原則・非目標 | 設計原則 |
 | `PRACTICE_EVOLUTION.md` | DATの開発・知識採用・改善の基本姿勢（Gateを増やさない） | Livingな判断ガイド |
 | `ARCHITECTURE.md` | 責務境界・Plane分離 | 設計原則 |
@@ -77,7 +78,7 @@
 
 ### 設計案・検証記録
 
-以下は研究候補の設計案、事前登録、検証記録です。各文書の位置づけは規範性の欄で確認してください。
+以下は研究候補の設計案、事前登録、検証記録、計測と環境の検討記録です。各文書の位置づけは規範性の欄で確認してください。
 
 | Document | 主な責務 | 規範性 |
 |---|---|---|

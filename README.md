@@ -109,7 +109,7 @@ DAT はいま、仕様を増やす段階ではなく**根拠を集める段階**
 - Feature Freeze: **COMPLETED**（revision 3 の実験スナップショットは保持。[Freeze policy](experiments/EXP-001-t0-vs-t1/pilot/FREEZE.md)）
 - 新しい構成・選択ルールの拡張・Research / Production Profile の設計: **研究候補として個別に検証**（未採用）
 
-実験の実行と記録の手順は [EXP-001 Execution Handoff](docs/EXP-001_EXECUTION.md) と [Artifact Capture Guide](docs/EXP-001_ARTIFACT_CAPTURE.md) にあります。
+EXP-001 の実測で使った実行と記録の手順は [EXP-001 Execution Handoff](docs/EXP-001_EXECUTION.md) と [Artifact Capture Guide](docs/EXP-001_ARTIFACT_CAPTURE.md) に残しています。
 
 ## 根拠の扱い方
 

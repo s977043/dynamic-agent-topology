@@ -48,7 +48,7 @@ EXP-001は独立Verifier追加の限界効用を比較するPilotで、18 / 18 R
 | [#63](https://github.com/s977043/dynamic-agent-topology/issues/63) | 永続・compiled Knowledgeのintegrity | closed（not planned）。研究ノートは残る。再開条件は、実際の作業で永続知識の不整合による失敗が観測されること |
 | [#82](https://github.com/s977043/dynamic-agent-topology/issues/82) | adversarial Judgmentと疎なchallenge gate | closed（not planned）。#93のCritique比較の候補として統合され、以後の検討は#93で行う |
 | [#88](https://github.com/s977043/dynamic-agent-topology/issues/88) | model escalationとcompact handoff | open。比較は未実行。EXP-001の18 Runはすべて成功したため失敗回復の母集団に転用しない。再現可能なbaseline失敗と事前登録した比較条件がそろうまで開始しない |
-| [#93](https://github.com/s977043/dynamic-agent-topology/issues/93) | compound execution strategyと選択的multi-model orchestration | open。比較は未実行で、研究候補の記録が続いている。CritiqueとCascadeを分け、事前登録・独立レビュー・Operatorの条件がそろうまで実モデル比較を開始しない |
+| [#93](https://github.com/s977043/dynamic-agent-topology/issues/93) | compound execution strategyと選択的multi-model orchestration | open。比較は未実行で、研究候補の記録が続いている。CritiqueとCascadeを分け、事前登録・独立レビュー・Operatorの条件がそろうまで実モデル比較を開始しない。Humanが同意しているのは、混合母集団の比較を#88の回復比較より先に行う順序だけ |
 
 #21はconfiguration promotion、#42はexecution control、#82はJudgment objective、#88はmodel / context handoff、#93はcompound execution strategyの独立性を扱います。実測した最小Work Unitごとに採用・棄却・延期を判断します。研究候補の文書化は、契約の採用や実装の許可を意味しません。
 

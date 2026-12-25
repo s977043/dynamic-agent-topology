@@ -4,6 +4,8 @@
 
 > **この文書は実験条件のSource of Truthではありません。**
 
+> EXP-001のPilotは18 / 18 Runの受理で完了し、Issue #15はclosedです。以下は実測期間に使った手順の記録で、新しいRunの開始手順ではありません。
+
 正本は次です。
 
 1. Feature Freeze: `experiments/EXP-001-t0-vs-t1/pilot/FREEZE.md`
@@ -11,7 +13,7 @@
 3. Run order: `experiments/EXP-001-t0-vs-t1/pilot/run-matrix.yaml`
 4. Operator procedure: `experiments/EXP-001-t0-vs-t1/pilot/OPERATOR.md`
 5. Runbook: `experiments/EXP-001-t0-vs-t1/pilot/RUNBOOK.md`
-6. Live progress: GitHub Issue #15
+6. 実行の進捗と受理の記録: GitHub Issue #15（closed）
 
 内容が矛盾した場合は、上記の正本を優先します。この文書の役割は、正本へ安全に到達し、実Run開始前後の操作順を迷わないようにすることです。
 
@@ -158,7 +160,7 @@ python scripts/validate_pilot.py \
 - 不足値を0で埋めない
 - 他RunのArtifactをfresh sessionへ持ち込まない
 
-Live progressと次アクションはIssue #15で管理します。
+実測期間のLive progressと次アクションはIssue #15で管理しました。Pilot完了後、Issue #15は受理記録と経緯の参照先です。
 
 
 ## Result capture

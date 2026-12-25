@@ -40,7 +40,7 @@ EXP-001は独立Verifier追加の限界効用を比較するPilotで、18 / 18 R
 | Issue | 所有する問い・仕事 | 着手条件・最小の次アクション |
 |---|---|---|
 | [#15](https://github.com/s977043/dynamic-agent-topology/issues/15) | EXP-001実測・attempt disposition・Run acceptance | closed（completed）。18 / 18 Run受理、9 / 9 paired blocks、DecisionはKeep T0。T1 r01の[one-time retry](EXP-001_RETRY_T1_R01.md)は実施済みの履歴で、次アクションなし |
-| [#31](https://github.com/s977043/dynamic-agent-topology/issues/31) | Git外の公開設定・ruleset・Release整合 | open。設定の現在値は [audit_repository_settings.py](../scripts/audit_repository_settings.py)、公開versionはtag / GitHub Releaseで確認する。Releaseを実験成功と扱わない |
+| [#31](https://github.com/s977043/dynamic-agent-topology/issues/31) | Git外の公開設定・ruleset・Release整合 | open。[audit_repository_settings.py](../scripts/audit_repository_settings.py) で確認できるのはメタデータ・機能・merge設定・default branchのrulesetまで。secret scanningなどのsecurity設定は監査対象外で、別に確認する。公開versionはtag / GitHub Releaseで確認する。Releaseを実験成功と扱わない |
 | [#21](https://github.com/s977043/dynamic-agent-topology/issues/21) | Executable Configurationの改善・評価・昇格 | closed（not planned）。研究仮説は未検証。再開条件は、小さいPrompt / Context / Harness / 既存Policyの介入で表現・制御できない保存済みの実例が登録されること |
 | [#42](https://github.com/s977043/dynamic-agent-topology/issues/42) | retry / stop / state / branch / recovery契約 | closed（not planned）。新しい契約は追加していない。再開条件は、既存のRouting / Escalation / Traceでbounded stop / retry / stateを表現できない保存済みの実例、またはそれに起因する反復的な運用負荷が観測されること |
 | [#57](https://github.com/s977043/dynamic-agent-topology/issues/57) | cross-artifact provenance検証の自動化 | closed（completed）。読み取り専用の補助監査と負側testsを継続する。新しいRun acceptance gateの採用ではなく、次ExperimentのSchema変更は延期 |

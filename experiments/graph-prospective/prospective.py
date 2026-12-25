@@ -10,6 +10,8 @@ EXTRA = ("validator", "key", "zero", "large", "empty")
 ALL = NORMAL + EXTRA
 START = datetime(2027, 1, 1, tzinfo=timezone.utc)
 END = datetime(2027, 2, 1, tzinfo=timezone.utc)
+MIN_POSITIVES = 5
+MIN_MARGIN = 2
 
 
 def allocate(number):
@@ -27,7 +29,7 @@ def validate(row):
     if row["repo"] != REPO or date.tzinfo is None or not START <= date < END:
         raise ValueError("outside cohort")
     if row["base"] == row["head"] or not all(
-            re.fullmatch("[0-9a-f]{40}", row[k]) for k in ("base", "head")):
+            re.fullmatch("[0-9a-f]{40}", row[k]) for k in ("base", "head", "patch_id")):
         raise ValueError("invalid refs")
     for side in ("before", "after"):
         data = row[side]
@@ -47,15 +49,27 @@ def score(manifest, rows):
         raise ValueError("empty or duplicate census")
     for number in manifest:
         allocate(number)
-    seen = set()
+    records = {}
     result = {arm: dict(hits=[], false_prs=[], missing_labels=0, mandatory=0,
                         extra=0, details=[]) for arm in "ABCD"}
     for row in rows:
         number = validate(row)
-        if number in seen:
+        if number in records:
             raise ValueError("duplicate PR")
-        seen.add(number)
+        records[number] = row
+    if set(records) != set(manifest):
+        raise ValueError("unpaired census")
+    units, duplicates = {}, {}
+    for number, row in sorted(records.items()):
+        first = units.setdefault(row["patch_id"], number)
+        if first != number:
+            duplicates[number] = first
+    positives = []
+    for number in units.values():
+        row = records[number]
         truth = set(row["truth"])
+        if truth & set(EXTRA):
+            positives.append(number)
         for arm, extra in allocate(number).items():
             stats = result[arm]
             stats["mandatory"] += 2 * len(NORMAL)
@@ -68,11 +82,18 @@ def score(manifest, rows):
             stats["missing_labels"] += len(truth - changed)
             stats["details"].append(dict(number=number, hit=sorted(changed & truth),
                                          false=sorted(changed - truth), missed=sorted(truth - changed)))
-    if seen != set(manifest):
-        raise ValueError("unpaired census")
     b, c = (set(result[a]["hits"]) for a in "BC")
+    false_a, false_b = ({(d["number"], k) for d in result[a]["details"] for k in d["false"]}
+                        for a in "AB")
+    verdict = "inconclusive"
+    if len(positives) >= MIN_POSITIVES:
+        if len(b) < len(c):
+            verdict = "rejected"
+        elif len(b) - len(c) >= MIN_MARGIN and false_b <= false_a:
+            verdict = "candidate"
     return dict(arms=result, only_B=sorted(b-c), only_C=sorted(c-b),
-                negatives=sum(not row["truth"] for row in rows))
+                negatives=sum(not records[n]["truth"] for n in units.values()),
+                positives=sorted(positives), duplicates=duplicates, verdict=verdict)
 
 
 def unique(pairs):

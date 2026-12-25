@@ -170,6 +170,7 @@ Codexにはローカルの Frozen file guardがありません（`workspace-writ
 1. 月曜の `harness-metrics.yml` の Job Summary と artifact を Agent が読む（必要なら `workflow_dispatch` で再実行）。
 2. 前週との差分を見る: CI 初回 pass 率の低下、レビューループ数の多い PR、回数 2 以上の candidate、promoted の回数の増加（対策後の再発の確認。1 回から 2 回以上になったものを含む）、Evidence 欠落。
    CI 初回 pass 率は committer date からの推定値で誤分類があり得るため、確定値ではなく傾向として見る。
+   promoted の回数は採用前の発生も含む累計で、一覧に新しく現れた ID は candidate から移っただけのこともある。増加だけで再発と断定せず、`knowledge/learning-ledger.json` の Evidence の日付で確かめる。
 3. 新しい観測や回数の増加は、Evidence を添えて Learning ledger に追記する（事実の追記は Agent が行える）。
 4. 回数 2 以上で Evidence の揃った candidate は、`promoted` への変更と対策（Guard の追加・規則の変更）を draft PR として起案する。規則・Guard の変更は規則変更 PR として、Agent が別モデルの独立レビューまで行い、Human が merge する（「原則」「自律境界」に従う）。
 5. 棚卸しの結果（見た run、追記・起案した PR）を PR 本文または Issue に記録する。

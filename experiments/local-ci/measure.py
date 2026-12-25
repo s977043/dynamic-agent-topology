@@ -41,16 +41,21 @@ def positive(kind):
 def load_steps(path: Path) -> list[dict]:
     """Reject anything that would run differently here than on GitHub instead of ignoring it."""
     try:
-        document = yaml.safe_load(path.read_text())
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
         jobs = document["jobs"].items()
+        if len(jobs) > 1:
+            raise InputError("more than one job: job isolation is not reproduced")
         steps = []
         for job_id, job in jobs:
             unsupported = {"env", "defaults"} & document.keys()
-            unsupported |= {"env", "defaults", "strategy", "container", "services", "if"} & job.keys()
+            unsupported |= {"env", "defaults", "strategy", "container", "services", "if", "needs",
+                            "continue-on-error"} & job.keys()
             if unsupported:
                 raise InputError(f"job {job_id}: unsupported keys {sorted(unsupported)}")
             for step in job["steps"]:
                 script = step.get("run")
+                if not script and not step.get("uses"):
+                    raise InputError(f"step {step.get('name')!r}: neither uses nor run")
                 if script is None:
                     steps.append({"job": job_id, "name": step.get("name") or step["uses"], "script": None})
                     continue
@@ -60,7 +65,7 @@ def load_steps(path: Path) -> list[dict]:
                     raise InputError(f"step {name!r}: unsupported {sorted(unsupported) or 'expression'}")
                 steps.append({"job": job_id, "name": name, "script": script})
         return steps
-    except (OSError, yaml.YAMLError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except (OSError, UnicodeDecodeError, yaml.YAMLError, KeyError, TypeError, AttributeError, IndexError) as error:
         raise InputError(f"cannot read workflow: {error!r}") from error
 
 
@@ -70,6 +75,8 @@ def plan_steps(steps: list[dict], excludes: list[list[str]], setup_names: list[s
         if runnable.count(name) != 1:
             raise InputError(f"step name must match exactly one run step: {name!r}")
     reasons = {name: reason.strip() for name, reason in excludes}
+    if len(reasons) != len(excludes):
+        raise InputError("a step is excluded more than once")
     if not all(reasons.values()):
         raise InputError("an exclusion needs a reason")
     for step in steps:
@@ -224,8 +231,9 @@ def file_record(repo: Path, name: str) -> dict:
 
 def measure(args: argparse.Namespace) -> dict:
     repo = args.repo.resolve()
-    if not args.output.parent.is_dir():
-        raise InputError("output directory does not exist")
+    target = args.output if args.output.exists() else args.output.parent
+    if args.output.is_dir() or not os.access(target, os.W_OK):
+        raise InputError("output is a directory or is not writable")
     if shutil.which("bash") is None:
         raise InputError("bash is not on PATH")
     ledger = {

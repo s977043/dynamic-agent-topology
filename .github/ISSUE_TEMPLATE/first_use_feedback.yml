@@ -15,7 +15,10 @@ body:
     id: step
     attributes:
       label: 試した箇所 / Step
+      description: 該当する項目を選んでください。 / Choose the applicable option.
+      default: 0
       options:
+        - 未回答 / No response
         - README
         - Quick Demo
         - First Task
@@ -28,7 +31,10 @@ body:
     id: outcome
     attributes:
       label: 結果 / Outcome
+      description: 該当する項目を選んでください。 / Choose the applicable option.
+      default: 0
       options:
+        - 未回答 / No response
         - 自力で完了 / Finished independently
         - 支援ありで完了 / Finished with help
         - 途中で停止 / Stopped

@@ -72,7 +72,7 @@ Start with a deterministic pipeline (P0) when fixed steps suffice. For work requ
 | [T0](topologies/canonical/T0_single_agent.yaml) Single Agent | One agent does the work | Baseline |
 | [T1](topologies/canonical/T1_worker_verifier.yaml) Worker → Verifier | A worker plus an independent verifier | Hypothesis to test |
 | [T2](topologies/canonical/T2_worker_reviewer_verifier.yaml) + Reviewer | T1 with a reviewer added | Hypothesis to test |
-| [T3](topologies/canonical/T3_specialized_team.yaml) Specialized Team | A team split into specialized roles | Hypothesis to test (never a default) |
+| [T3](topologies/canonical/T3_specialized_team.yaml) Specialized Team | A team split into specialized roles | Hypothesis to test (not a default) |
 
 T1–T3 are not recommendations; they are structures whose value has to be shown. The conditions for picking a structure are defined separately in the [routing policy](policies/routing/R0_dynamic.yaml). The current R0 only has conditions for T0, T1 and T2; when none matches, `dat-select` withholds a selection instead of guessing.
 
@@ -109,7 +109,7 @@ DAT is currently **gathering evidence**, not expanding the specification. The EX
 - Feature Freeze: **COMPLETED** (the revision 3 experiment snapshot is retained; [freeze policy](experiments/EXP-001-t0-vs-t1/pilot/FREEZE.md))
 - New topologies, routing extensions, and Research/Production profile design: **research candidates evaluated one by one**, not adopted
 
-How runs are executed and recorded: [EXP-001 Execution Handoff](docs/EXP-001_EXECUTION.md) and [Artifact Capture Guide](docs/EXP-001_ARTIFACT_CAPTURE.md).
+The procedures used to execute and record the EXP-001 runs are kept in [EXP-001 Execution Handoff](docs/EXP-001_EXECUTION.md) and [Artifact Capture Guide](docs/EXP-001_ARTIFACT_CAPTURE.md).
 
 ## How evidence is handled
 

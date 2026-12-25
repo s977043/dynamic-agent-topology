@@ -49,8 +49,8 @@ Do not post exploit details, credentials, private source code, confidential prom
 
 Follow [SECURITY.md](SECURITY.md).
 
-## Current experiment
+## Experiment status
 
-Live EXP-001 execution status is tracked in Issue #15. Do not open duplicate status Issues for the same run sequence.
+The EXP-001 pilot is complete. Issue #15 is closed and remains the record of run acceptance. Do not open new status Issues for that run sequence.
 
-Stable experiment contracts live in the repository. Live progress belongs in the execution Issue.
+Stable experiment contracts live in the repository. Live progress of an experiment belongs in its execution Issue.

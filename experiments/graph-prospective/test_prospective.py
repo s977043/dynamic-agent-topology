@@ -85,6 +85,8 @@ class Protocol(unittest.TestCase):
         both = [changed(n, "empty") for n in (3, 4, 8, 9)]
         self.assertEqual(run(both + rows[:1])["verdict"], "inconclusive")
         self.assertEqual(run(both + rows[:2])["verdict"], "candidate")
+        tied = [changed(n, "empty") for n in (3, 4, 8, 9, 13)]
+        self.assertEqual(run(tied)["verdict"], "inconclusive")
         noisy = sample(10)
         noisy["after"]["empty"] = False
         self.assertEqual(run(rows + [noisy])["verdict"], "inconclusive")

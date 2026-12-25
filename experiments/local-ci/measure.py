@@ -206,6 +206,14 @@ def ram_bytes() -> int | None:
         return None
 
 
+def load_average() -> list[float] | None:
+    """1, 5 and 15 minute load averages."""
+    try:
+        return [round(value, 2) for value in os.getloadavg()]
+    except (AttributeError, OSError):
+        return None
+
+
 def file_record(repo: Path, name: str) -> dict:
     path = (repo / name).resolve()
     try:
@@ -233,6 +241,7 @@ def measure(args: argparse.Namespace) -> dict:
         "repeat": args.repeat,
         "timeoutSeconds": args.timeout,
         "sampleIntervalSeconds": args.sample_interval,
+        "loadAverage": [],
     }
     steps = load_steps(repo / args.workflow)
     plan_steps(steps, args.exclude, args.setup_step)
@@ -241,6 +250,7 @@ def measure(args: argparse.Namespace) -> dict:
     for step in pending:
         step["runs"] = []
     for iteration in range(1, args.repeat + 1):
+        load_at_start = load_average()
         for step in pending:
             run, tail = run_step(step["script"], repo, args.timeout, args.sample_interval)
             step["runs"].append(run)
@@ -248,6 +258,7 @@ def measure(args: argparse.Namespace) -> dict:
                   file=sys.stderr, flush=True)
             if run["status"] != "passed":
                 print(tail, file=sys.stderr, flush=True)
+        ledger["loadAverage"].append({"start": load_at_start, "end": load_average()})
 
     for step in pending:
         statuses = [run["status"] for run in step["runs"]]

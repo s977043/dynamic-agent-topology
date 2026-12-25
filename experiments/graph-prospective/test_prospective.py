@@ -84,6 +84,8 @@ class Protocol(unittest.TestCase):
         self.assertEqual(run(c_wins[:4])["verdict"], "inconclusive")
         c_ahead_by_one = [changed(n, "validator") for n in (1, 2, 3, 4, 5)]
         self.assertEqual(run(c_ahead_by_one)["verdict"], "inconclusive")
+        c_ahead_by_two = c_ahead_by_one + [changed(8, "large")]
+        self.assertEqual(run(c_ahead_by_two)["verdict"], "rejected")
         both = [changed(n, "empty") for n in (3, 4, 8, 9)]
         self.assertEqual(run(both + rows[:1])["verdict"], "inconclusive")
         self.assertEqual(run(both + rows[:2])["verdict"], "candidate")

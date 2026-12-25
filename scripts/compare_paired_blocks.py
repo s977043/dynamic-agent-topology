@@ -126,6 +126,15 @@ def compare(evaluations, experiment_spec, baseline, candidate, exclusions):
         raise ValueError(f"excluded block IDs are ambiguous across scenarios: {ambiguous}; "
                          "pass input files for one scenario when excluding a reused block ID")
 
+    places = {}
+    for evaluation in evaluations:
+        metadata = evaluation["metadata"]
+        places.setdefault(metadata["runId"], set()).add(
+            (metadata["scenario"], metadata["blockId"], metadata["condition"]))
+    reused = {run_id: sorted(found) for run_id, found in sorted(places.items()) if len(found) > 1}
+    if reused:
+        raise ValueError(f"runIds reused across different (scenario, blockId, condition): {reused}")
+
     paired, invalid, excluded = [], [], []
     included_runs = {baseline: [], candidate: []}
     for (scenario, block_id), runs in sorted(blocks.items()):

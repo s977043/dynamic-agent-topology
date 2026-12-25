@@ -28,7 +28,7 @@ Claude Code などのセッション内で実行するときは、`env -u ANTHRO
 | --- | --- |
 | 0 | 除外と `uses` 以外の全工程が、全反復で成功 |
 | 1 | 失敗または timeout の工程がある。残りの工程も計測し、結果も保存する |
-| 2 | 入力エラー。何も計測しない（存在しない除外名、理由のない除外、未対応の workflow 記述など） |
+| 2 | 入力エラー。何も計測しない（存在しない・重複した除外名、理由のない除外、書き込めない出力先、「制約」に挙げた workflow の記述など） |
 
 失敗した工程の出力の末尾は標準エラーにだけ出します。
 
@@ -44,12 +44,12 @@ python -m unittest discover -s experiments/local-ci
 - `summary` は成功した反復だけの中央値・最小・最大で、`n` は使った値の数です。失敗と timeout の数は `counts` にあります。
 - `serialTotals` は工程時間の和で、依存導入（`setup`）と検査（`check`）を分けます。成功しなかった工程を含む反復は `null` です。
 - 取得できなかった値は 0 ではなく `null` です。
-- `maxProcessRssBytes` は、最も大きかった 1 プロセスの最大 RSS です。
-- `peakTreeRssBytes` は、プロセスツリーの RSS 合計を `ps` で標本化した最大値です。標本の間のピークは取りこぼすため下限として読みます。短い工程では `maxProcessRssBytes` を下回ることがあります。共有メモリは重複して数えます。標本数は `treeSamples` です。
+- `maxProcessRssBytes` は、工程の bash と、wait された子孫の中で最も大きかった 1 プロセスの最大 RSS です。wait されずに残ったプロセスは含みません。
+- `peakTreeRssBytes` は、プロセスツリーの RSS 合計を `ps` で標本化した最大値です。標本の間のピークを取りこぼすため、短い工程の比較には使えません。下の実測では、48 工程中 24 工程（経過時間の中央値がいずれも 0.256 秒以下）で、中央値が `maxProcessRssBytes` の中央値を下回りました。共有メモリは重複して数えます。標本数は `treeSamples` です。
 
 ## 実測: 2026-12-25
 
-全データ: [results/2026-12-25-58f5d4f.json](results/2026-12-25-58f5d4f.json)（対象 `58f5d4f`、macOS arm64、論理 CPU 10、RAM 16 GiB、Python 3.12.13、3 反復、標本間隔 0.2 秒）
+全データ: [results/2026-12-25-58f5d4f.json](results/2026-12-25-58f5d4f.json)（対象 `58f5d4f`、macOS arm64、論理 CPU 10、RAM 16 GiB、Python 3.12.13、3 反復、標本間隔 0.2 秒）。`58f5d4f` 版の道具で取った値で、その後の道具の変更は入力検査だけです。
 
 計測中の 1 分間 load average は、反復の開始時と終了時の値で 10.56〜16.45（15 分間は 27.69〜32.63）でした。**負荷のある共有ホストでの値で、基準値や CI との比較には使えません。工程の相対的な重さの目安です。** 検査の直列合計も、1 反復目 108.064 秒、2 反復目 69.575 秒、3 反復目 70.031 秒と揺れています。
 
@@ -77,7 +77,13 @@ python -m unittest discover -s experiments/local-ci
 ## 制約
 
 - 複数行の `run` は GitHub の既定と同じ `bash -e`（pipefail なし）で実行します。OS、bash の版、環境変数、CPU は GitHub の実行環境と異なります。
-- `env`、`if`、`shell`、`${{ }}` など、手元で同じ動作にならない記述がある workflow は入力エラーにします。
+- 次の記述がある workflow は入力エラーにします。
+  - 2 個以上の job
+  - workflow の `env`・`defaults`
+  - job の `env`・`defaults`・`strategy`・`container`・`services`・`if`・`needs`・`continue-on-error`
+  - `run` の工程にある `id`・`name`・`run` 以外のキーと、`run` の中の `${{`
+  - `uses` も `run` の値も無い工程
+- 上記以外の workflow と job のキーは確認も適用もしません。`runs-on` と `timeout-minutes` も適用せず、時間の上限は `--timeout`（1 工程あたり）だけです。`uses` の工程は実行しないため、`with` などの中身も確認しません。
 - timeout 時は、プロセスグループと、その時点で親子関係をたどれる子孫を停止します。別セッションに移り、親も終了したプロセスは対象外です。
 - 今回の実測の後、`PYTHONDONTWRITEBYTECODE=1` を指定していても `scripts/__pycache__` に 1 ファイルが生成されていました。そのため `workingTreeDirty.after` は `true` です。計測後に削除してください。
 - 工程「Verify deterministic pilot matrix」は `/tmp/run-matrix.yaml` を書きます。同じホストで同時に 2 つ計測しないでください。

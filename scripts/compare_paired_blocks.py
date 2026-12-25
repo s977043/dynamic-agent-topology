@@ -133,7 +133,8 @@ def compare(evaluations, experiment_spec, baseline, candidate, exclusions):
             (metadata["scenario"], metadata["blockId"], metadata["condition"]))
     reused = {run_id: sorted(found) for run_id, found in sorted(places.items()) if len(found) > 1}
     if reused:
-        raise ValueError(f"runIds reused across different (scenario, blockId, condition): {reused}")
+        raise ValueError(f"runIds reused across different (scenario, blockId, condition): {reused}; "
+                         "give each Run its own runId (excluded blocks are checked too)")
 
     paired, invalid, excluded = [], [], []
     included_runs = {baseline: [], candidate: []}

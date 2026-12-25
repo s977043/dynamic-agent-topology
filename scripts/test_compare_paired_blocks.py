@@ -3,6 +3,7 @@
 from pathlib import Path
 import contextlib
 import io
+import subprocess
 import sys
 import tempfile
 import yaml
@@ -278,3 +279,6 @@ for label, paths in (
     print(f"historical {label}: {result['pairedBlockCount']} pairs, token ratio={result['meanTotalTokensRatio']:.12f}")
 
 print("compare_paired_blocks tests passed")
+
+# Keep the independent scorer checks under the existing paired comparison CI entrypoint.
+subprocess.run([sys.executable, str(ROOT / "scripts" / "test_oracle_pairs.py")], check=True)

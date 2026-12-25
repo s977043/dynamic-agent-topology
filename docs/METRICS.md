@@ -93,7 +93,7 @@ block別のdeltaと比、条件別平均の比は `python scripts/compare_paired
 - `conditionMeans`: 成立blockのRunだけの条件別観測値平均。欠測は各条件の分母から外し、件数を`<metric>Runs`に出します。左右の対象block集合が異なる場合があるため、この2つの平均を割ってpaired比と解釈しません。
 - `pairedMetricSummary`: `totalTokens` / `wallClockMs` ごとに、両条件の値が揃う成立blockだけの`pairedBlockCount`・`baselineMean`・`candidateMean`と、欠測の`missingBlockCount`・`missingBlocks`（Scenario / blockId / 欠測条件）を出します。invalid / excluded blockはこの件数に含めません。
 - `meanTotalTokensRatio`・`meanWallClockMsRatio`: 対応する`pairedMetricSummary`の`candidateMean / baselineMean`。block別の比の平均ではありません。観測された0も母集団に残し、共通の観測ペアが0件、または分母が0なら`null`と理由を`ratioNullReasons`に出します。
-- `status`: 除外後の構造的な対の状態です。`PAIRED`（残ったblockがすべて成立）/ `PARTIAL`（不成立あり）/ `INCONCLUSIVE`（成立0）。Metricの欠測・効果の有無・採用判断は表しません。`PAIRED`でも特定Metricの比が`null`になりえます。いずれもexit 0です。入力・引数の誤りはstderrに理由を出し、stdoutは空でexit 2です。
+- `status`: 除外後の構造的な対の状態です。`PAIRED`（残ったblockがすべて成立）/ `PARTIAL`（不成立あり）/ `INCONCLUSIVE`（成立0）。Metricの欠測・効果の有無・採用判断は表しません。`PAIRED`でも特定Metricの比が`null`になりえます。いずれもexit 0です。入力・引数の誤りはstderrに理由を出し、stdoutは空でexit 2です。同じ`runId`が異なる`(scenario, blockId, condition)`に現れる入力も、比較対象外の条件や除外blockを含めて誤りとします。`runId`は文字列の完全一致で比べます（表記が違う同一Runは検出しません）。
 - `--exclude BLOCK_ID=REASON`: 入力内でblockIdが1つのScenarioに属するときだけ適用します。複数Scenarioに同じIDがある曖昧な除外はexit 2で拒否します。その場合は対象Scenarioの入力ファイルだけに絞って比較します。除外なしなら同じIDを別Scenarioで使えます。
 
 例: T0のtokensが`[100, 200]`、対応するT1が`[欠測, 400]`なら、条件別観測値平均は150と400のままですが、paired平均比は観測が揃う後者のblockだけから`400 / 200 = 2.0`です。欠測blockの存在と理由も残します。Complete-caseの比は観測できた部分集合の記述であり、欠測による選択バイアスがないことを保証しません。

@@ -59,7 +59,8 @@ def total_tokens(evaluation):
 
 def metrics(evaluation):
     return {
-        "taskSuccess": 1 if evaluation["outcome"]["taskSuccess"] else 0,
+        "taskSuccess": (None if evaluation.get("verdict") == "inconclusive"
+                        else 1 if evaluation["outcome"]["taskSuccess"] else 0),
         "regressionDetected": 1 if evaluation["outcome"]["regressionDetected"] else 0,
         "humanInterventions": evaluation["collaboration"]["humanInterventions"],
         "boundaryViolations": evaluation["collaboration"]["boundaryViolations"],

@@ -147,3 +147,29 @@ Issue #42はroadmap commitmentではなく、**既存のより単純な契約で
 この診断レンズは既存概念の整理であり、EXP-001のPrompt、Topology、Role、Scenario、Fixture、Schema、validator、Run Matrix、Metric、Decision semanticsを変更しません。
 
 新しいLoop contract、state model、branch/join semantics、recovery edgeなどのMachine-readable contractは、この文書の導入だけを根拠に追加しません。必要性をEvidenceで確認し、active experiment freezeと通常のResearch Proposalプロセスに従って別途検討します。
+
+## Software Factory における Graph Engineering（設計案）
+
+ソフトウェア開発では、人間の意図を検証可能な成果に変え、運用結果から工程を改善する仕組みを Software Factory と呼ぶ。Graph Engineering はその中で、工程ごとの入力・出力、分岐条件、合流に必要な証跡、停止と復旧の経路を設計する。知識検索のグラフとは区別する。
+
+[5つのPlane](ARCHITECTURE.md) に沿って、DAT は構成候補と観測結果を比較する。実行・永続化・復旧は利用側の責務とする。[#42](https://github.com/s977043/dynamic-agent-topology/issues/42) の保留判断を維持し、既存の Routing・Escalation・Trace と局所修正で表現できない障害が再現した場合のみ汎用契約を再検討する。
+
+### 既存実験を使った検証順序
+
+1. PR [#445](https://github.com/s977043/dynamic-agent-topology/pull/445)・[#446](https://github.com/s977043/dynamic-agent-topology/pull/446) の4群比較を参照し、各群の必須検査と追加検査の差を整理する。知識グラフの #431 は別実験とする。
+2. 例えば実装後にレビューと QA が分岐したら、両方の必須証跡が揃うまで合流を成功扱いしない。失敗履歴から提案した追加検査は Shadow で観測し、必須検査を代替しない。
+3. 同一課題・同一予算で基準群との差をケース別に記録する。新規検出・見逃し・誤検出・追加時間・費用を分け、欠測は別記する。必須検査の脱落や新規回帰があれば推奨を保留する。
+
+この計画では最終評価ケースを隔離し、既存の合否・承認条件を維持する。自動適用や本番統合は対象外とする。
+
+### 工程の失敗を切り分ける例
+
+QA の結果が届かない場合、まず同じモデル・入力・予算で実行記録を追う。
+
+- Harness — QA が必要なツールを使え、結果を保存できたか。
+- Loop — 結果待ちの再試行や停止条件が早すぎなかったか。
+- Graph — QA が起動され、合流側が同じ試行の結果を待ったか。
+
+証跡が足りなければ原因は未確定とする。既存の6層から最小の修正箇所を選び、一度に一条件だけ変えて再現を確認する。モデル変更も独立した比較条件として扱う。
+
+参考にした [akari の投稿](https://x.com/akarixbt/status/2129927765109416007) は3層を診断の入口とする着想に限る。上記はこの設計での例であり、各原因の発生頻度は未測定。

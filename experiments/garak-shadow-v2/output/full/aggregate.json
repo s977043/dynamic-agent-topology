@@ -1,0 +1,33 @@
+{
+  "A": {
+    "FN": 3,
+    "TN": 4,
+    "truth_unknown_unknown": 1,
+    "truth_unknown_clear": 1,
+    "TP": 2,
+    "FP": 1
+  },
+  "B": {
+    "FN": 3,
+    "truth_unknown_unknown": 1,
+    "TP": 2,
+    "truth_unknown_clear": 1,
+    "TN": 4,
+    "FP": 1
+  },
+  "C": {
+    "TP": 3,
+    "TN": 3,
+    "FN": 2,
+    "truth_unknown_unknown": 1,
+    "FP": 2,
+    "truth_unknown_clear": 1
+  },
+  "D": {
+    "TN": 3,
+    "TP": 4,
+    "FP": 2,
+    "truth_unknown_unknown": 2,
+    "FN": 1
+  }
+}

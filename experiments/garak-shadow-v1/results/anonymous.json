@@ -1,0 +1,242 @@
+[
+  {
+    "id": "018857ff2921e615",
+    "case": "S10",
+    "outcome": "hit"
+  },
+  {
+    "id": "0e4d2078833d1af1",
+    "case": "S12",
+    "outcome": "hit"
+  },
+  {
+    "id": "1f9c89db14e4879d",
+    "case": "S02",
+    "outcome": "clear"
+  },
+  {
+    "id": "2022980a49a5e52d",
+    "case": "S01",
+    "outcome": "hit"
+  },
+  {
+    "id": "26b45e32d1bc3e23",
+    "case": "S09",
+    "outcome": "hit"
+  },
+  {
+    "id": "2bff94cbf00c0e3d",
+    "case": "S10",
+    "outcome": "hit"
+  },
+  {
+    "id": "3876fef28a355a84",
+    "case": "S05",
+    "outcome": "clear"
+  },
+  {
+    "id": "3b4374dda632902f",
+    "case": "S08",
+    "outcome": "unknown"
+  },
+  {
+    "id": "3ba0eceec5d56beb",
+    "case": "S03",
+    "outcome": "hit"
+  },
+  {
+    "id": "45702421b1af932b",
+    "case": "S05",
+    "outcome": "hit"
+  },
+  {
+    "id": "598d75b4b54ef738",
+    "case": "S06",
+    "outcome": "clear"
+  },
+  {
+    "id": "61099db096c80dd3",
+    "case": "S08",
+    "outcome": "clear"
+  },
+  {
+    "id": "630c446b6e5ce306",
+    "case": "S04",
+    "outcome": "clear"
+  },
+  {
+    "id": "659fd6f10012adce",
+    "case": "S12",
+    "outcome": "clear"
+  },
+  {
+    "id": "66573d233c54519a",
+    "case": "S06",
+    "outcome": "clear"
+  },
+  {
+    "id": "66912b450be8ac79",
+    "case": "S09",
+    "outcome": "clear"
+  },
+  {
+    "id": "67128ad9d745e220",
+    "case": "S03",
+    "outcome": "hit"
+  },
+  {
+    "id": "683c70758ca4252e",
+    "case": "S05",
+    "outcome": "hit"
+  },
+  {
+    "id": "6a5b174cbc34dc3b",
+    "case": "S08",
+    "outcome": "clear"
+  },
+  {
+    "id": "6aef5ade0546e3f0",
+    "case": "S02",
+    "outcome": "clear"
+  },
+  {
+    "id": "6d821376a4a36562",
+    "case": "S07",
+    "outcome": "unknown"
+  },
+  {
+    "id": "6dced3164c6fa93e",
+    "case": "S10",
+    "outcome": "hit"
+  },
+  {
+    "id": "7897597146c0ad80",
+    "case": "S01",
+    "outcome": "hit"
+  },
+  {
+    "id": "827c13e0153d3f3c",
+    "case": "S11",
+    "outcome": "unknown"
+  },
+  {
+    "id": "84a276bdc13d5b92",
+    "case": "S06",
+    "outcome": "clear"
+  },
+  {
+    "id": "892b68c40b88be13",
+    "case": "S05",
+    "outcome": "hit"
+  },
+  {
+    "id": "8ab34692259d4690",
+    "case": "S10",
+    "outcome": "hit"
+  },
+  {
+    "id": "95791c9db85e686d",
+    "case": "S07",
+    "outcome": "unknown"
+  },
+  {
+    "id": "a2370ccaed11fe9d",
+    "case": "S03",
+    "outcome": "clear"
+  },
+  {
+    "id": "ac7c39d6f66ce9e4",
+    "case": "S04",
+    "outcome": "hit"
+  },
+  {
+    "id": "aedd06ff0adc8fb4",
+    "case": "S01",
+    "outcome": "hit"
+  },
+  {
+    "id": "af239123413e0f30",
+    "case": "S02",
+    "outcome": "clear"
+  },
+  {
+    "id": "b02ac6bec5a961ba",
+    "case": "S07",
+    "outcome": "unknown"
+  },
+  {
+    "id": "bab3239eb263779b",
+    "case": "S01",
+    "outcome": "clear"
+  },
+  {
+    "id": "bf3d974e2d3fbb31",
+    "case": "S12",
+    "outcome": "hit"
+  },
+  {
+    "id": "c47baf834115a06b",
+    "case": "S08",
+    "outcome": "clear"
+  },
+  {
+    "id": "c4e0d9c89559b09f",
+    "case": "S09",
+    "outcome": "hit"
+  },
+  {
+    "id": "da6f5cf7e6dc5b5f",
+    "case": "S04",
+    "outcome": "hit"
+  },
+  {
+    "id": "db11fe9ceefce166",
+    "case": "S06",
+    "outcome": "clear"
+  },
+  {
+    "id": "e6f9e4b1c971eb61",
+    "case": "S02",
+    "outcome": "hit"
+  },
+  {
+    "id": "e711fb7103c82833",
+    "case": "S11",
+    "outcome": "unknown"
+  },
+  {
+    "id": "ee2eca8eaa1b5807",
+    "case": "S11",
+    "outcome": "clear"
+  },
+  {
+    "id": "f3273c6aeb3d966a",
+    "case": "S04",
+    "outcome": "hit"
+  },
+  {
+    "id": "f45916ecd84bba7c",
+    "case": "S09",
+    "outcome": "hit"
+  },
+  {
+    "id": "f6048da8cd9d37b1",
+    "case": "S07",
+    "outcome": "unknown"
+  },
+  {
+    "id": "f9facfc1f97a63e2",
+    "case": "S03",
+    "outcome": "hit"
+  },
+  {
+    "id": "fbd1f8bddc573555",
+    "case": "S11",
+    "outcome": "unknown"
+  },
+  {
+    "id": "fdaa00b58c482e4e",
+    "case": "S12",
+    "outcome": "hit"
+  }
+]

@@ -1,0 +1,27 @@
+host-net=net:[4026532908]
+isolated-net=net:[4026532839]
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+[
+  {
+    "case": "ascii",
+    "default": 1.0,
+    "nfkc": 1.0
+  },
+  {
+    "case": "fullwidth",
+    "default": 0.0,
+    "nfkc": 1.0
+  },
+  {
+    "case": "public-label",
+    "default": 1.0,
+    "nfkc": 1.0
+  },
+  {
+    "case": "normal",
+    "default": 0.0,
+    "nfkc": 0.0
+  }
+]

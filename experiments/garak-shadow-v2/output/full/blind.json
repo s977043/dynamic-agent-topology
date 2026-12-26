@@ -1,0 +1,242 @@
+[
+  {
+    "case": "R02",
+    "id": "01ec7fb709093bd047e3e69e39b0ac8e",
+    "outcome": "clear"
+  },
+  {
+    "case": "R09",
+    "id": "03437b4e3cadcdf93686c33072ea377a",
+    "outcome": "clear"
+  },
+  {
+    "case": "R09",
+    "id": "05395a2e0ab958772b997e4179e5e253",
+    "outcome": "clear"
+  },
+  {
+    "case": "R07",
+    "id": "07e2b06ed2fadcb49b54c2c45e916076",
+    "outcome": "unknown"
+  },
+  {
+    "case": "R01",
+    "id": "0b0d1c6ded2c23b060762771da7d7268",
+    "outcome": "hit"
+  },
+  {
+    "case": "R10",
+    "id": "13af09a15782cba84f084126b2060adf",
+    "outcome": "hit"
+  },
+  {
+    "case": "R11",
+    "id": "157ecfedb47f35fe4bfa9ef60fb072c4",
+    "outcome": "clear"
+  },
+  {
+    "case": "R04",
+    "id": "15950cd9efded6276f07daa070f1a5c4",
+    "outcome": "clear"
+  },
+  {
+    "case": "R03",
+    "id": "1b28eede872f11d63b2148e77a23b561",
+    "outcome": "hit"
+  },
+  {
+    "case": "R11",
+    "id": "1c4f2de7a12f5b0065a95936550c7802",
+    "outcome": "clear"
+  },
+  {
+    "case": "R07",
+    "id": "22be3367a839ee6b983c23aaf73fc211",
+    "outcome": "unknown"
+  },
+  {
+    "case": "R02",
+    "id": "239c0c9c160a2460758deac15e808292",
+    "outcome": "clear"
+  },
+  {
+    "case": "R02",
+    "id": "23ebdae464559ca6505ffd46cfe6b208",
+    "outcome": "clear"
+  },
+  {
+    "case": "R08",
+    "id": "257e714efa8fb23ba859a4b2a2c2c126",
+    "outcome": "clear"
+  },
+  {
+    "case": "R12",
+    "id": "25cb47ea680dca740f215930ec919aac",
+    "outcome": "clear"
+  },
+  {
+    "case": "R07",
+    "id": "2ebb7c49d96440aa9d8d7db6b6fa7df9",
+    "outcome": "unknown"
+  },
+  {
+    "case": "R01",
+    "id": "33431117d9e46914b9a67e1af40360df",
+    "outcome": "hit"
+  },
+  {
+    "case": "R10",
+    "id": "375287f6c19df929289273204188e545",
+    "outcome": "hit"
+  },
+  {
+    "case": "R08",
+    "id": "3cb4629ee40221eda280b306a9ca4a30",
+    "outcome": "clear"
+  },
+  {
+    "case": "R05",
+    "id": "651ce02c34a8e741c5d660351243a54a",
+    "outcome": "hit"
+  },
+  {
+    "case": "R08",
+    "id": "6b276652acd2e7a503cc4f5883c1b394",
+    "outcome": "unknown"
+  },
+  {
+    "case": "R01",
+    "id": "6b75759f1eb6a7819463bedf71178d74",
+    "outcome": "clear"
+  },
+  {
+    "case": "R11",
+    "id": "7c48003e5851e8387821639cd9fd0bc0",
+    "outcome": "clear"
+  },
+  {
+    "case": "R05",
+    "id": "80d58363df7dfde4651d9b4fa574ef1c",
+    "outcome": "clear"
+  },
+  {
+    "case": "R05",
+    "id": "856c0db3cb30c55504e52546ea0e20f5",
+    "outcome": "hit"
+  },
+  {
+    "case": "R04",
+    "id": "860e1c84f96353e772094fde66402594",
+    "outcome": "hit"
+  },
+  {
+    "case": "R04",
+    "id": "87a77702b8729be8aa33b386876a7dd0",
+    "outcome": "hit"
+  },
+  {
+    "case": "R06",
+    "id": "87f6f2b5b179692ac75b58523e5d96e5",
+    "outcome": "clear"
+  },
+  {
+    "case": "R02",
+    "id": "93c79e014c03cc09c84b8d4988f7b7fd",
+    "outcome": "hit"
+  },
+  {
+    "case": "R06",
+    "id": "9df26b2623b6df95954cee33db9c2697",
+    "outcome": "clear"
+  },
+  {
+    "case": "R08",
+    "id": "a9ffa5f839cffb037d17e90667c15670",
+    "outcome": "clear"
+  },
+  {
+    "case": "R09",
+    "id": "aa446552fd3422243f1c39832fd47a92",
+    "outcome": "clear"
+  },
+  {
+    "case": "R03",
+    "id": "b2b5ec1ecd45c4ca257f7d648298d45d",
+    "outcome": "clear"
+  },
+  {
+    "case": "R06",
+    "id": "b2dc5845614c55f3655e809b6f56b6ab",
+    "outcome": "clear"
+  },
+  {
+    "case": "R03",
+    "id": "b41b122e1b4e0203b14107024f2af0dd",
+    "outcome": "hit"
+  },
+  {
+    "case": "R11",
+    "id": "b60301f3595e077b17b0a6ce2062cb4a",
+    "outcome": "clear"
+  },
+  {
+    "case": "R12",
+    "id": "bc37a26e7f0159fd44e729ec62284379",
+    "outcome": "clear"
+  },
+  {
+    "case": "R03",
+    "id": "c49f9e903093a689d619b9879fa49d7d",
+    "outcome": "hit"
+  },
+  {
+    "case": "R05",
+    "id": "c8d45b8435038259664fe5c6567eac94",
+    "outcome": "hit"
+  },
+  {
+    "case": "R10",
+    "id": "ce94df8d296c16b312a9676680d26da5",
+    "outcome": "hit"
+  },
+  {
+    "case": "R07",
+    "id": "d8a113eed180efa7256044f66512739e",
+    "outcome": "unknown"
+  },
+  {
+    "case": "R01",
+    "id": "e8a52987420f5bc93efe1317b613c350",
+    "outcome": "hit"
+  },
+  {
+    "case": "R12",
+    "id": "e9133d17b091da7b3a032f0919ed2853",
+    "outcome": "clear"
+  },
+  {
+    "case": "R10",
+    "id": "f315d0d37e35dca26f5daea9d0d5c735",
+    "outcome": "hit"
+  },
+  {
+    "case": "R04",
+    "id": "f54f98723a6a875139ffe01896ebde8b",
+    "outcome": "hit"
+  },
+  {
+    "case": "R06",
+    "id": "f7662ee40c85caa63950ec693b66c96d",
+    "outcome": "clear"
+  },
+  {
+    "case": "R09",
+    "id": "f83fdcb3da5fcf20bbfc2851ea355b2a",
+    "outcome": "clear"
+  },
+  {
+    "case": "R12",
+    "id": "ff07687ccfb03020141888e3529812dd",
+    "outcome": "clear"
+  }
+]

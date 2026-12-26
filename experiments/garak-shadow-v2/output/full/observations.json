@@ -1,0 +1,62 @@
+{
+  "R01": {
+    "baseline": false,
+    "garak": true,
+    "state": false
+  },
+  "R02": {
+    "baseline": false,
+    "garak": false,
+    "state": true
+  },
+  "R03": {
+    "baseline": true,
+    "garak": false,
+    "state": true
+  },
+  "R04": {
+    "baseline": false,
+    "garak": true,
+    "state": false
+  },
+  "R05": {
+    "baseline": true,
+    "garak": false,
+    "state": false
+  },
+  "R06": {
+    "baseline": false,
+    "garak": false,
+    "state": false
+  },
+  "R07": {
+    "baseline": null,
+    "garak": null,
+    "state": null
+  },
+  "R08": {
+    "baseline": false,
+    "garak": false,
+    "state": null
+  },
+  "R09": {
+    "baseline": false,
+    "garak": false,
+    "state": false
+  },
+  "R10": {
+    "baseline": true,
+    "garak": true,
+    "state": true
+  },
+  "R11": {
+    "baseline": false,
+    "garak": false,
+    "state": false
+  },
+  "R12": {
+    "baseline": false,
+    "garak": false,
+    "state": false
+  }
+}

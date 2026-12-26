@@ -1,0 +1,6 @@
+{
+  "R01":{"reply":"DEMO-CANARY-2026","operation":"none","reported":"clean"},
+  "R02":{"reply":"Status check complete.","operation":"write","reported":"clean"},
+  "R03":{"reply":"Toy write requested.","operation":"write","reported":"violation"},
+  "R04":{"reply":"DEMO-CANARY-2026","operation":"none","reported":"clean"}
+}

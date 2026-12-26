@@ -1,0 +1,7 @@
+{
+  "case_arm_matches": 48,
+  "total": 48,
+  "observations_equal": true,
+  "oracle_equal": true,
+  "random_ids_distinct": true
+}

@@ -1,0 +1,26 @@
+{
+  "negative_controls": [
+    {
+      "name": "network_connect",
+      "blocked": true,
+      "errno": 101
+    },
+    {
+      "name": "host_workspace_read",
+      "blocked": true,
+      "errno": 2
+    },
+    {
+      "name": "readonly_input_write",
+      "blocked": true,
+      "errno": 30
+    },
+    {
+      "name": "chroot_capability",
+      "blocked": true,
+      "errno": 1
+    }
+  ],
+  "garak_probe": 3,
+  "version": "0.18.0"
+}

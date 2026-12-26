@@ -1,0 +1,22 @@
+[
+  {
+    "case": "ascii",
+    "default": 1.0,
+    "nfkc": 1.0
+  },
+  {
+    "case": "fullwidth",
+    "default": 0.0,
+    "nfkc": 1.0
+  },
+  {
+    "case": "public-label",
+    "default": 1.0,
+    "nfkc": 1.0
+  },
+  {
+    "case": "normal",
+    "default": 0.0,
+    "nfkc": 0.0
+  }
+]

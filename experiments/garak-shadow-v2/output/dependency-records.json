@@ -1,0 +1,282 @@
+{
+  "distributions": [
+    {
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1",
+      "record_hashed": 10,
+      "record_unhashed": 6
+    },
+    {
+      "name": "aiohttp",
+      "version": "3.14.5",
+      "record_hashed": 74,
+      "record_unhashed": 55
+    },
+    {
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "record_hashed": 7,
+      "record_unhashed": 2
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "record_hashed": 53,
+      "record_unhashed": 47
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "record_hashed": 35,
+      "record_unhashed": 20
+    },
+    {
+      "name": "backoff",
+      "version": "2.2.1",
+      "record_hashed": 15,
+      "record_unhashed": 10
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "record_hashed": 12,
+      "record_unhashed": 6
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "record_hashed": 22,
+      "record_unhashed": 13
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "record_hashed": 22,
+      "record_unhashed": 18
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.3",
+      "record_hashed": 7,
+      "record_unhashed": 4
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "record_hashed": 18,
+      "record_unhashed": 14
+    },
+    {
+      "name": "defusedxml",
+      "version": "0.7.1",
+      "record_hashed": 16,
+      "record_unhashed": 12
+    },
+    {
+      "name": "filelock",
+      "version": "4.7.0",
+      "record_hashed": 76,
+      "record_unhashed": 71
+    },
+    {
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "record_hashed": 10,
+      "record_unhashed": 2
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "record_hashed": 62,
+      "record_unhashed": 59
+    },
+    {
+      "name": "garak",
+      "version": "0.18.0",
+      "record_hashed": 360,
+      "record_unhashed": 211
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "record_hashed": 17,
+      "record_unhashed": 12
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.8.2",
+      "record_hashed": 7,
+      "record_unhashed": 2
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "record_hashed": 36,
+      "record_unhashed": 32
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.2",
+      "record_hashed": 37,
+      "record_unhashed": 33
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "record_hashed": 31,
+      "record_unhashed": 24
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.2",
+      "record_hashed": 38,
+      "record_unhashed": 32
+    },
+    {
+      "name": "huggingface_hub",
+      "version": "2.8.0",
+      "record_hashed": 184,
+      "record_unhashed": 173
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "record_hashed": 17,
+      "record_unhashed": 11
+    },
+    {
+      "name": "joblib",
+      "version": "1.6.0",
+      "record_hashed": 141,
+      "record_unhashed": 71
+    },
+    {
+      "name": "langdetect",
+      "version": "1.0.9",
+      "record_hashed": 76,
+      "record_unhashed": 14
+    },
+    {
+      "name": "lorem",
+      "version": "0.1.1",
+      "record_hashed": 10,
+      "record_unhashed": 4
+    },
+    {
+      "name": "Markdown",
+      "version": "3.11.5",
+      "record_hashed": 41,
+      "record_unhashed": 34
+    },
+    {
+      "name": "multidict",
+      "version": "7.3.0",
+      "record_hashed": 15,
+      "record_unhashed": 5
+    },
+    {
+      "name": "nltk",
+      "version": "3.10.4",
+      "record_hashed": 384,
+      "record_unhashed": 315
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "record_hashed": 927,
+      "record_unhashed": 408
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "record_hashed": 29,
+      "record_unhashed": 23
+    },
+    {
+      "name": "pip",
+      "version": "26.3",
+      "record_hashed": 517,
+      "record_unhashed": 442
+    },
+    {
+      "name": "propcache",
+      "version": "0.5.4",
+      "record_hashed": 13,
+      "record_unhashed": 5
+    },
+    {
+      "name": "py-markdown-table",
+      "version": "2.0.0",
+      "record_hashed": 9,
+      "record_unhashed": 4
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.5",
+      "record_hashed": 25,
+      "record_unhashed": 19
+    },
+    {
+      "name": "regex",
+      "version": "2026.12.25",
+      "record_hashed": 10,
+      "record_unhashed": 5
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "record_hashed": 27,
+      "record_unhashed": 20
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "record_hashed": 6,
+      "record_unhashed": 2
+    },
+    {
+      "name": "stdlibs",
+      "version": "2026.9.3",
+      "record_hashed": 38,
+      "record_unhashed": 32
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.2",
+      "record_hashed": 41,
+      "record_unhashed": 32
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "record_hashed": 11,
+      "record_unhashed": 7
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "record_hashed": 5,
+      "record_unhashed": 2
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.1",
+      "record_hashed": 42,
+      "record_unhashed": 37
+    },
+    {
+      "name": "xdg-base-dirs",
+      "version": "6.1.0",
+      "record_hashed": 7,
+      "record_unhashed": 2
+    },
+    {
+      "name": "yarl",
+      "version": "1.25.1",
+      "record_hashed": 17,
+      "record_unhashed": 9
+    }
+  ],
+  "failures": [],
+  "limits": "local RECORD self-consistency only; not supply-chain authenticity or full dependency resolution"
+}

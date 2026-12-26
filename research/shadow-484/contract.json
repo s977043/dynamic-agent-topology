@@ -1,0 +1,1 @@
+{"version":"484.v1","scope":"synthetic","family":"F1","cases":12,"arms":["A","B","C","D"],"repeat":1,"metric":"paired_success","direction":"two-sided","stop":"fixed","alpha":0.05,"seed":3396,"simulations":10000,"scorer":"exact-sign-v1","clock_seconds":1,"missed":3}

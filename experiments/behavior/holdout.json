@@ -1,0 +1,82 @@
+[
+  {
+    "id": "K4",
+    "expected": "reserved",
+    "asserted": "reserved",
+    "observed": "reserved",
+    "version": 4,
+    "testVersion": 4,
+    "missing": false,
+    "stale": true
+  },
+  {
+    "id": "P7",
+    "expected": "loaned",
+    "asserted": "loaned",
+    "observed": "loaned",
+    "version": 3,
+    "testVersion": 3,
+    "missing": false,
+    "stale": false
+  },
+  {
+    "id": "M3",
+    "expected": "overdue",
+    "asserted": "returned",
+    "observed": "returned",
+    "version": 2,
+    "testVersion": 2,
+    "missing": false,
+    "stale": false
+  },
+  {
+    "id": "U1",
+    "expected": "returned",
+    "asserted": "",
+    "observed": "",
+    "version": 5,
+    "testVersion": 5,
+    "missing": true,
+    "stale": false
+  },
+  {
+    "id": "N2",
+    "expected": "on_hold",
+    "asserted": "on_hold",
+    "observed": "available",
+    "version": 2,
+    "testVersion": 2,
+    "missing": false,
+    "stale": false
+  },
+  {
+    "id": "R8",
+    "expected": "available",
+    "asserted": "available",
+    "observed": "available",
+    "version": 6,
+    "testVersion": 4,
+    "missing": false,
+    "stale": false
+  },
+  {
+    "id": "T5",
+    "expected": "renewed",
+    "asserted": "renewed",
+    "observed": "renewed",
+    "version": 4,
+    "testVersion": 4,
+    "missing": false,
+    "stale": false
+  },
+  {
+    "id": "B6",
+    "expected": "in_transit",
+    "asserted": "available",
+    "observed": "in_transit",
+    "version": 3,
+    "testVersion": 3,
+    "missing": false,
+    "stale": false
+  }
+]

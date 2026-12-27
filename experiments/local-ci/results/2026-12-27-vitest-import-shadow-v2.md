@@ -2,7 +2,7 @@
 
 ## 判断対象
 
-PR #497 の初回観測の修正版。同一合成 Vitest 5.1.2 fixture を A（barrel + shared fixture）、B（narrow imports）、C（fixture 分割）、D（B+C）で比較。DAT #460 の実リポジトリ型検査・Lint・整形4群の完了を意味しない。DAT・River Review・Growth Lab・AAT への Vitest 導入、既存必須テスト・合否条件・承認境界・最終評価データ・CI設定の変更は行わない。
+PR #497 の初回観測の修正版。同一合成 Vitest 5.1.2 fixture を A（barrel + shared fixture）、B（narrow imports）、C（fixture 分割）、D（B+C）で比較。DAT #460 の実リポジトリ型検査・Lint・整形4群の完了を意味しない。DAT・River Reviewおよび調査対象の非公開2プロジェクトへの Vitest 導入、既存必須テスト・合否条件・承認境界・最終評価データ・CI設定の変更は行わない。
 
 ## 1. 固定条件と失敗履歴
 

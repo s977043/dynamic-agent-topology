@@ -48,7 +48,7 @@ class TestReplay(unittest.TestCase):
             self.assertFalse(s.append(event(1, "midpoint", 0, evidence=9)))
             self.assertTrue(s.append(event(1, "midpoint", 0)))
             self.assertEqual(s.notice, (1, 2) if arm == "D" else ())
-            restored = Replay(1, 2, 3, arm, s.log)
+            restored = Replay(1, 2, 3, arm, s.checkpoint())
             self.assertFalse(restored.append(event(2, "midpoint", 0)))
             self.assertEqual(restored.notice, s.notice)
 
@@ -66,7 +66,7 @@ class TestReplay(unittest.TestCase):
         self.assertFalse(self.s.append(event(6, "forward", parent=6)))
         self.assertFalse(self.s.append(event(6, "forward", parent=2, target=2)))
         self.assertFalse(self.s.append(event(6, "forward", parent=2, evidence=2)))
-        self.assertEqual(Replay(1, 2, 3, "D", self.s.log).audit({1}), ({1}, {1}))
+        self.assertEqual(Replay(1, 2, 3, "D", self.s.checkpoint()).audit({1}), ({1}, {1}))
 
     def test_midpoint_independent_of_lease(self):
         self.assertTrue(self.s.append(event(1)))
@@ -83,9 +83,26 @@ class TestReplay(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.s.audit({2})
 
+    def test_resume_binding(self):
+        self.s.append(event(1, "midpoint", 0))
+        saved = self.s.checkpoint()
+        for args in [(1, 2, 3, "C"), (9, 2, 3, "D"), (1, 3, 3, "D"), (1, 2, 4, "D")]:
+            with self.assertRaises(ValueError):
+                Replay(*args, saved)
+        for changed in [(False, None, True), (True,), (1, None, False)]:
+            with self.assertRaises(ValueError):
+                Replay(1, 2, 3, "D", saved, checks=changed)
+        with self.assertRaises(ValueError):
+            Replay(1, 2, 3, "D", self.s.log)
+        self.assertEqual(Replay(1, 2, 3, "D", saved).notice, (1, 2))
+
+    def test_empty_resume_binding(self):
+        with self.assertRaises(ValueError):
+            Replay(1, 2, 3, "C", self.s.checkpoint())
+
     def test_bad_restore(self):
         with self.assertRaises(ValueError):
-            Replay(1, 2, 3, "C", (event(2),))
+            Replay(1, 2, 3, "D", replace(self.s.checkpoint(), events=(event(2),)))
 
 
 if __name__ == "__main__":

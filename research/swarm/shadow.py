@@ -17,8 +17,16 @@ class Event:
     parent: int = 0
 
 
+@dataclass(frozen=True, slots=True)
+class Checkpoint:
+    scope: tuple[int, int, int]
+    arm: str
+    checks: tuple[bool | None, ...]
+    events: tuple[Event, ...]
+
+
 class Replay:
-    def __init__(self, run, attempt, task, arm, history=(), *, checks=(True, None, False)):
+    def __init__(self, run, attempt, task, arm, history=None, *, checks=(True, None, False)):
         self.scope = (run, attempt, task)
         if arm not in ("A", "B", "C", "D") or any(
             type(x) is not int or x < 1 for x in self.scope
@@ -35,9 +43,19 @@ class Replay:
         self.owners = {}
         self._epochs = {}
         self.notice = None
-        for e in history:
+        if history is None:
+            return
+        if (type(history) is not Checkpoint or type(history.events) is not tuple
+                or history.scope != self.scope or history.arm != arm
+                or type(history.checks) is not tuple or len(history.checks) != len(checks)
+                or any(x is not y for x, y in zip(history.checks, checks))):
+            raise ValueError("checkpoint context mismatch")
+        for e in history.events:
             if not self.append(e):
                 raise ValueError("invalid history")
+
+    def checkpoint(self):
+        return Checkpoint(self.scope, self.arm, self._checks, self.log)
 
     @property
     def log(self):

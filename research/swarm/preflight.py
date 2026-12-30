@@ -38,7 +38,19 @@ def preflight():
             if task % 2:
                 emit("adopt", 4, forwarded)
             for i in range(len(s.log) + 1):
-                restored = Replay(*scope, s.log[:i])
+                prefix = Replay(*scope)
+                for e in s.log[:i]:
+                    if not prefix.append(e):
+                        raise ValueError("invalid prefix")
+                saved = prefix.checkpoint()
+                other = "C" if arm == "D" else "D"
+                try:
+                    Replay(run, 1, task, other, saved)
+                except ValueError:
+                    pass
+                else:
+                    raise ValueError("cross-arm resume")
+                restored = Replay(*scope, saved)
                 for e in s.log[i:]:
                     if not restored.append(e):
                         raise ValueError("resume failed")

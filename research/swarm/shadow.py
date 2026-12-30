@@ -46,6 +46,8 @@ class Replay:
         if history is None:
             return
         if (type(history) is not Checkpoint or type(history.events) is not tuple
+                or type(history.scope) is not tuple
+                or any(type(x) is not int for x in history.scope)
                 or history.scope != self.scope or history.arm != arm
                 or type(history.checks) is not tuple or len(history.checks) != len(checks)
                 or any(x is not y for x, y in zip(history.checks, checks))):
@@ -129,9 +131,10 @@ class Replay:
 
     def audit(self, false_reports):
         """Offline labels only. Count distinct original claims, never citations."""
-        false_reports = set(false_reports)
+        false_reports = tuple(false_reports)
         if any(type(x) is not int for x in false_reports):
             raise ValueError("invalid label")
+        false_reports = set(false_reports)
         if not false_reports <= {e.seq for e in self._events if e.kind == "report"}:
             raise ValueError("unknown origin")
         corrected, adopted, reused = set(), set(), set()

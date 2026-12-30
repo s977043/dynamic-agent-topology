@@ -100,6 +100,19 @@ class TestReplay(unittest.TestCase):
         with self.assertRaises(ValueError):
             Replay(1, 2, 3, "C", self.s.checkpoint())
 
+    def test_scope_types(self):
+        for value in (True, 1.0):
+            saved = replace(self.s.checkpoint(), scope=(value, 2, 3))
+            with self.assertRaises(ValueError):
+                Replay(1, 2, 3, "D", saved)
+
+    def test_label_types_before_deduplication(self):
+        self.s.append(event(1, "report"))
+        for labels in ([1, True], [True, 1], [1, 1.0], [1.0, 1]):
+            with self.assertRaises(ValueError):
+                self.s.audit(iter(labels))
+        self.assertEqual(self.s.audit([1, 1]), (set(), set()))
+
     def test_bad_restore(self):
         with self.assertRaises(ValueError):
             Replay(1, 2, 3, "D", replace(self.s.checkpoint(), events=(event(2),)))

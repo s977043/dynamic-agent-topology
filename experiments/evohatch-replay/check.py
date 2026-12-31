@@ -28,20 +28,37 @@ def check(repo):
         archive = git("archive", "--format=tar", PIN)
         subprocess.run(["tar", "-xf", "-", "-C", str(root)], input=archive, check=True)
         env = {**os.environ, "PYTHONPATH": str(root / "src")}
-        runs = []
-        for index in range(2):
-            out = root / f"run-{index}"
-            result = json.loads(subprocess.check_output(
+        def run(mission, label, expected_exit=0):
+            out = root / label
+            process = subprocess.run(
                 [sys.executable, "-B", "-s", "-m", "evohatch", "run",
-                 "--mission", MISSION, "--registry", REGISTRY, "--out", str(out)],
-                cwd=root, env=env, timeout=30,
-            ))
+                 "--mission", mission, "--registry", REGISTRY, "--out", str(out)],
+                cwd=root, env=env, timeout=30, stdout=subprocess.PIPE,
+            )
+            if process.returncode != expected_exit:
+                raise ValueError(f"{label}: expected EvoHatch exit {expected_exit}, got {process.returncode}")
+            try:
+                result = json.loads(process.stdout)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{label}: {process.stdout.decode(errors='replace').strip()}") from exc
             run_id = result.pop("run_id")
             trace = [json.loads(line) for line in
                      (out / f"{run_id}.jsonl").read_text(encoding="utf-8").splitlines()]
-            runs.append((run_id, result, trace))
+            return run_id, result, trace
 
-        first, second = runs
+        first, second = run(MISSION, "first"), run(MISSION, "second")
+        negative = json.loads((root / MISSION).read_text(encoding="utf-8"))
+        negative["oracle_terms"] = ["magnetic tape"]
+        negative["exploration"]["sources"]["db_query"]["evidence"]["text"] += " Control tag: magnetic tape."
+        negative_path = root / "negative.json"
+        negative_path.write_text(json.dumps(negative), encoding="utf-8")
+        negative_id, negative_result, negative_trace = run(str(negative_path), "negative", expected_exit=2)
+        rejected = (
+            negative_result["status"] == "inconclusive"
+            and any(event["event"] == "candidate_rejected" for event in negative_trace)
+            and negative_trace[-1]["event"] == "mission_finished"
+            and negative_trace[-1]["status"] == "inconclusive"
+        )
         result, trace = first[1:]
         expected = (
             result["status"] == "review_passed"
@@ -61,7 +78,14 @@ def check(repo):
             "calls": result["calls"],
             "trace_events": len(trace),
             "same_result_and_trace": first[1:] == second[1:],
-            "passed": first[0] != second[0] and expected and first[1:] == second[1:],
+            "negative_control": {
+                "run_id": negative_id,
+                "input_sha256": hashlib.sha256(negative_path.read_bytes()).hexdigest(),
+                "status": negative_result["status"],
+                "rejected": rejected,
+            },
+            "passed": (len({first[0], second[0], negative_id}) == 3
+                       and expected and first[1:] == second[1:] and rejected),
         }
         print(json.dumps(report, indent=2))
         return 0 if report["passed"] else 1

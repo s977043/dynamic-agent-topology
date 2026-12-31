@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import sys
 
 import yaml
@@ -14,6 +15,9 @@ GUIDANCE_FILES = ("AGENTS.md", "CLAUDE.md")
 FREEZE_MANIFEST = "experiments/EXP-001-t0-vs-t1/pilot/freeze.yaml"
 EXPERIMENT_DIR = "experiments/EXP-001-t0-vs-t1"
 CLAUDE_SETTINGS = ".claude/settings.json"
+ANTIGRAVITY_HOOKS = ".agents/hooks.json"
+GROUPED_HOOK_EVENTS = ("PreToolUse", "PostToolUse")
+FLAT_HOOK_EVENTS = ("SessionStart", "PreInvocation", "PostInvocation", "Stop")
 PATH_TOKEN = re.compile(r"`([A-Za-z0-9_.\-/]+)`")
 GUARDED_TOOLS = ("Edit",)
 SKIPPED_DIRS = {".git", ".venv", "__pycache__"}
@@ -78,6 +82,55 @@ def ask_patterns(root, tool):
     ]
 
 
+def iter_antigravity_hook_commands(config):
+    for hook_name, spec in config.items():
+        if not isinstance(spec, dict):
+            yield hook_name, None
+            continue
+        for event in GROUPED_HOOK_EVENTS:
+            for group in spec.get(event, []) or []:
+                if not isinstance(group, dict):
+                    continue
+                for handler in group.get("hooks", []) or []:
+                    if isinstance(handler, dict) and isinstance(handler.get("command"), str):
+                        yield hook_name, handler["command"]
+        for event in FLAT_HOOK_EVENTS:
+            for handler in spec.get(event, []) or []:
+                if isinstance(handler, dict) and isinstance(handler.get("command"), str):
+                    yield hook_name, handler["command"]
+
+
+def validate_antigravity_hooks(root):
+    errors = []
+    hooks_path = root / ANTIGRAVITY_HOOKS
+    if not hooks_path.exists():
+        return [f"{ANTIGRAVITY_HOOKS}: missing Antigravity hooks configuration"]
+    try:
+        config = json.loads(hooks_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{ANTIGRAVITY_HOOKS}: invalid JSON: {exc}"]
+    if not isinstance(config, dict):
+        return [f"{ANTIGRAVITY_HOOKS}: top-level JSON value must be an object"]
+    hooks_dir = hooks_path.parent
+    for hook_name, command in iter_antigravity_hook_commands(config):
+        if command is None:
+            errors.append(f"{ANTIGRAVITY_HOOKS}: hook {hook_name!r} must be an object")
+            continue
+        try:
+            tokens = shlex.split(command)
+        except ValueError as exc:
+            errors.append(f"{ANTIGRAVITY_HOOKS}: hook {hook_name!r} has unparseable command: {exc}")
+            continue
+        for token in tokens:
+            if token.startswith("-"):
+                continue
+            if "/" in token or re.search(r"\.(py|sh)$", token):
+                target = Path(token) if Path(token).is_absolute() else hooks_dir / token
+                if not target.exists():
+                    errors.append(f"{ANTIGRAVITY_HOOKS}: hook {hook_name!r} references missing script: {token}")
+    return errors
+
+
 def validate(root):
     errors = []
     for name in GUIDANCE_FILES:
@@ -103,6 +156,7 @@ def validate(root):
             unfrozen = [f for f in files if regex.match(f) and f not in frozen]
             for extra in unfrozen:
                 errors.append(f"{CLAUDE_SETTINGS}: {tool} ask rule {pattern} also covers non-frozen file: {extra}")
+    errors.extend(validate_antigravity_hooks(root))
     return errors
 
 

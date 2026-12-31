@@ -1,0 +1,21 @@
+# EvoHatch の合成実行を DAT から再検証する
+
+[#481](https://github.com/s977043/dynamic-agent-topology/issues/481) の反復検証に向けた小規模な対照。仮説は、固定した EvoHatch のコードと公開合成入力で別プロセスを2回起動すると、両方が期待値を満たし、実行IDを除いた結果と順序付きイベントが一致すること。
+
+Python 3.12、Git、tar を使用する。
+
+```sh
+python3.12 experiments/evohatch-replay/check.py --fetch
+```
+
+`--fetch` は公開コミットを一時リポジトリに取得して検証し、終了時に一時ファイルを片付ける。Git の対話入力は不要。ネットワーク接続は固定コミットの取得に使用する。取得済みの環境では、checkout を渡せばオフラインで実行できる。
+
+```sh
+git clone https://github.com/s977043/EvoHatch.git ../EvoHatch
+git -C ../EvoHatch checkout --detach f4d2532c304da18f13a4dfb8957bdbd0f3c16e91
+python3.12 experiments/evohatch-replay/check.py ../EvoHatch
+```
+
+検証器は指定コミットから実行ファイルと入力を展開し、公開の mock registry を使って2回起動する。出力の JSON には実行ID、入力ハッシュ、Python 版、比較結果が入る。一致と期待値を満たせば終了コード0、観測差や期待値不一致は1、版違いや実行エラーは2。
+
+Python 3.12.14 で、固有の実行IDを持つ2回がそれぞれ `review_passed`。根拠IDは E3、探索3ステップ、mock 呼び出し6回で、23イベントは順序も含め一致した。これは単一の合成タスクでの決定論的な反復であり、実モデルの安定性、実環境での隔離や副作用、構成間の優劣は未測定。

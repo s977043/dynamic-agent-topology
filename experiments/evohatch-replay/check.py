@@ -17,7 +17,7 @@ REGISTRY = "examples/models.mock.json"
 
 def check(repo):
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(repo), *args])
+        return subprocess.check_output(["git", "--no-replace-objects", "-C", str(repo), *args])
 
     if git("rev-parse", "HEAD").decode().strip() != PIN:
         raise ValueError(f"EvoHatch HEAD must be {PIN}")

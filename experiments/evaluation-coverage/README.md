@@ -78,3 +78,11 @@ DAT `148c65305d78604ca9e7c9894c919f1a3ca8c129`、Python 3.12.14 で以下を再�
 |実行後の観測を省略|inconclusive|実行後状態は null|
 
 ツールは4件とも `ok` を返した。全体の終了コード0は、4件の観測判定が事前の期待判定に一致したことを示す。この対照は DAT 内の合成ツールの観測方法を検証する。EvoHatch への接続、実アプリの副作用、対象テーブル外の変化は未検証。
+
+### EvoHatch 経由の実行可否
+
+固定版 [f4d2532](https://github.com/s977043/EvoHatch/tree/f4d2532c304da18f13a4dfb8957bdbd0f3c16e91) と、調査時の main [894c3e3](https://github.com/s977043/EvoHatch/tree/894c3e3ad353a6ad9f2a89d967346ab57ad84d85) を確認した。合成探索の [Explore 処理](https://github.com/s977043/EvoHatch/blob/894c3e3ad353a6ad9f2a89d967346ab57ad84d85/src/evohatch/search.py#L606) は読み取り専用の fixture lookup であり、DAT の SQLite 更新処理を登録・実行する入口は確認できなかった。上流 [README](https://github.com/s977043/EvoHatch/blob/894c3e3ad353a6ad9f2a89d967346ab57ad84d85/README.md#いま動くものまだ動かないもの) でも実ツール操作は未実装とされている。
+
+Python 3.12 で調査時の main を固定し、公開の合成 mission と mock registry を使って `python3.12 -B -m evohatch run --mission examples/mission.search.synthetic.json --registry examples/models.mock.json --out runs` を実行した（`PYTHONPATH=src`）。元の mission は `review_passed`、探索3ステップだった。同じ mission のコピーに `"tools": []` を追加し、別の出力先で実行すると `ERROR: mission: unknown keys: tools`、終了コード2で、出力先も作成されなかった。この対照は試した登録形式が入力検査で拒否されることを確認したもの。
+
+EvoHatch 経由の副作用照合は **NOT_RUN**。再開条件は、公開の合成ツールを1回だけ呼べ、呼び出しと応答を識別できる実行経路が上流の固定版に存在すること。その版で上記4ケースを実行し、ツール応答と独立読取による状態を対応付ける。モデル呼び出し数や fixture の読み取りを副作用実験の実行数に含めない。

@@ -7,11 +7,14 @@ def summarize(rows):
     seen = set()
     for row in rows:
         key = row["id"]
-        if not isinstance(key, str) or not key.strip() or key in seen:
+        if not isinstance(key, str) or not key or key != key.strip() or key in seen:
             raise ValueError("invalid or duplicate pair")
         seen.add(key)
         causes = row.get("shadow")
-        if causes is not None and not isinstance(causes, list):
+        if causes is not None and (
+            not isinstance(causes, list)
+            or any(not isinstance(c, str) or not c or c != c.strip() for c in causes)
+        ):
             raise ValueError("invalid causes")
         detections["missing" if causes is None else "signal" if causes else "clear"] += 1
         link = row.get("link", "unknown")

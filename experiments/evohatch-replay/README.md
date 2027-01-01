@@ -31,3 +31,11 @@ python3.12 experiments/evohatch-replay/check.py --fetch --evidence-zip evohatch-
 ```
 
 ZIP 内の `report.json` は標準出力と同じ判定を含む。各実行の `result.json` の `run_id` を引いて、同じディレクトリの `trace.jsonl` の SHA-256 を `trace_sha256_by_run_id` と照合できる。正常・対照の合成入力と mock registry も同梱する。保存先の親ディレクトリにはハードリンクが使えるファイルシステムを指定する。ZIP は書き込みを完了してから保存先に配置し、既存 ZIP は上書きせず終了コード2を返す。3実行の証跡が揃った時点で保存するため、途中で起動や検証に失敗した場合は標準エラーを確認する。
+
+ZIP を受け取った側は EvoHatch を起動せずに照合できる。
+
+```sh
+python3.12 -B experiments/evohatch-replay/verify.py evohatch-evidence.zip
+```
+
+入力3件とトレース3件の SHA-256、実行ID、結果と終了イベントの対応を確認する。照合に成功すると件数を JSON で返し、欠落・重複・不一致は終了コード2を返す。この確認の対象は ZIP 内の整合性。採点の再実行や、信頼済みの外部ハッシュ・署名による出所確認は別途必要。

@@ -9,7 +9,7 @@
 |experiment / scenario|今回の調査上の識別子は `481-evohatch-mock` / `search-synthetic`。登録済みの experiment と scenario への参照を作るまでは、正規の RunEvaluation の識別子として使わない。|
 |blockId / condition|同一課題・同一反復で比較する条件を同じ block に置く。EvoHatch の観測は mock 1条件のみ。負の対照は入力が異なるため同一 block の比較条件に含めない。|
 |runId / 反復 / attempt|EvoHatch の run ID は実行単位の候補。正常2回は反復1と2の初回試行。再試行は同じ反復に別 attempt として紐づけ、保存履歴の再採点は元の run ID を参照するだけ。|
-|版と証跡|EvoHatch コミット、mission と registry の SHA-256 は検証器出力にある。mock の prompt 生成・ツール・内部採点器の実装版は同じ EvoHatch コミット。River Review の採点版と入出力 SHA-256 は下記。EvoHatch の個別トレース digest と対象アプリの実行 SHA は未取得。前者は比較時に出力し、後者は実アプリを対象にする検証で取得する。|
+|版と証跡|EvoHatch コミット、mission と registry の SHA-256 は検証器出力にある。mock の prompt 生成・ツール・内部採点器の実装版は同じ EvoHatch コミット。River Review の採点版と入出力 SHA-256 は下記。EvoHatch の個別トレース digest は `trace_sha256_by_run_id` に出力する。対象アプリの実行 SHA は実アプリを対象にする検証で取得する。|
 |executionContext / verdict|runtime は EvoHatch、モデルは mock registry 内の役割別ルート。`review_passed` と `inconclusive` は候補値で、DAT の verdict には所定の判定条件が別途必要。欠測・判定不能は成功率の分母から区別する。|
 |outcome / collaboration / evidence / efficiency|観測したのは合成 oracle の判定、E3 の参照、mock 呼び出し6回。AC 全数、権限境界違反、必須ゲート充足、実時間は検証結果から確定できない。必須値を 0 で埋めず、正規 RunEvaluation の生成を保留する。|
 

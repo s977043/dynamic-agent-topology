@@ -36,3 +36,19 @@
 ## 3反復の合成対照
 
 `python3.12 experiments/evaluation-coverage/repetition.py` で、111・110・000・欠測の合成4ケースを集計する。完全3ケースを分母とし、1回以上の成功は2/3、全成功は1/3、混在は1/3、試行成功は5/9を期待する。欠測1ケースは理由付きで出力し、そのケースの観測済み試行も完全ケースの分母から除く。完全ケースがなければ比率の値は理由付きの `null` を返す。110の `(2/3)^3 = 8/27` は独立同確率を仮定した推定であり、観測された全成功率の集計には使用しない。
+
+## 同一証跡の採点版 A/B 比較
+
+Graph Shadow の同一公開合成入力 `rr-synthetic.json`（SHA-256 は上記保存済み出力と同じ）を、DAT `782692a5c73348a98962aae3365edd8c72f2d47a` と [PR #490 の head](https://github.com/s977043/dynamic-agent-topology/pull/490/commits/2c061f4b3e92b2a6a12b9e88cac691046082d608) の `experiments/graph-shadow/run.py` に渡す。
+
+```sh
+# 上記2版を checkout したパスを BEFORE と AFTER に設定する。
+python3.12 -B "$BEFORE/experiments/graph-shadow/run.py" < experiments/graph-shadow/rr-synthetic.json > before.json
+python3.12 -B "$AFTER/experiments/graph-shadow/run.py" < experiments/graph-shadow/rr-synthetic.json > after.json
+python3.12 -B experiments/evaluation-coverage/rescore.py before.json after.json
+python3.12 -B experiments/evaluation-coverage/test_rescore.py
+```
+
+比較は task・variant・arm で対応付け、base と extra の同名判定を区別する。両方の観測が揃う行で、警報なし→ありを追加、あり→なしを喪失、双方ありで内訳が変わる場合を理由変更とする。どちらかの行・判定が欠落または unknown なら、その行を欠測として報告する。入力の同一性は再採点時に同じファイルを渡して確保する。保存済みの別々の出力を比較する場合は、入力の同一性を別途照合する。
+
+固定入力については、両版とも168行で出力はバイト一致。検出追加・喪失・理由変更は各0件、欠測行は18件だった。18件は両版に共通する合成欠測で、再採点による新規実行数は0件。

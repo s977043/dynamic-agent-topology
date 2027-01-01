@@ -1,0 +1,38 @@
+# #481 公開合成証跡の対応と検証範囲
+
+対象 DAT main は `5eac96775a4a4757d424ffc92ba760ff2af6cf81`。判定の仮説は、固定した公開証跡を再採点すれば元の結果と一致し、欠測・版不一致・実装不一致の理由を区別できること。EvoHatch は別プロセスの mock 実行を比較する。
+
+## RunEvaluation への対応
+
+|項目|対応と集計条件|
+|---|---|
+|experiment / scenario|今回の調査上の識別子は `481-evohatch-mock` / `search-synthetic`。登録済みの experiment と scenario への参照を作るまでは、正規の RunEvaluation の識別子として使わない。|
+|blockId / condition|同一課題・同一反復で比較する条件を同じ block に置く。EvoHatch の観測は mock 1条件のみ。負の対照は入力が異なるため同一 block の比較条件に含めない。|
+|runId / 反復 / attempt|EvoHatch の run ID は実行単位の候補。正常2回は反復1と2の初回試行。再試行は同じ反復に別 attempt として紐づけ、保存履歴の再採点は元の run ID を参照するだけ。|
+|版と証跡|EvoHatch コミット、mission と registry の SHA-256 は検証器出力にある。mock の prompt 生成・ツール・内部採点器の実装版は同じ EvoHatch コミット。River Review の採点版と入出力 SHA-256 は下記。EvoHatch の個別トレース digest と対象アプリの実行 SHA は未取得。前者は比較時に出力し、後者は実アプリを対象にする検証で取得する。|
+|executionContext / verdict|runtime は EvoHatch、モデルは mock registry 内の役割別ルート。`review_passed` と `inconclusive` は候補値で、DAT の verdict には所定の判定条件が別途必要。欠測・判定不能は成功率の分母から区別する。|
+|outcome / collaboration / evidence / efficiency|観測したのは合成 oracle の判定、E3 の参照、mock 呼び出し6回。AC 全数、権限境界違反、必須ゲート充足、実時間は検証結果から確定できない。必須値を 0 で埋めず、正規 RunEvaluation の生成を保留する。|
+
+集計前には run ID の重複、同じ block 内での条件重複、比較予定外の版混在を除き、理由を残す。版差そのものを測る採点器比較では、同一証跡を結合キーにして採点版を明示する。既存の [ペア集計器](../../scripts/compare_paired_blocks.py) のキーと欠測規則を使う。
+
+## 5階層の観測
+
+|階層|入力と期待値|観測元と結果|残り|
+|---|---|---|---|
+|単一判断|PlanGate の合成ケース01と02。正常と実装不一致を区別|固定の PlanGate 証跡を River Review で採点。01 は指摘なし、02 は `implementation`|PlanGate 本体の実際の承認判定は未実行|
+|複数ターン|PlanGate の合成仕様履歴。06と10の旧版参照を検出|同じ採点で06・10は `expired`。仕様の版履歴を照合| 対話ターンをまたぐ判断の実行・再採点は未実施|
+|単一ツール|EvoHatch の公開合成タスクから1操作の前後状態を照合|今回の出力はタスク単位の mock 判定とイベント。個別ツールの副作用は未観測|1操作ごとに期待状態、実行結果、独立した前後状態を記録する公開 fixture が必要|
+|1タスク|EvoHatch の正常2回と負の対照。正常は一致、対照は棄却|2回とも `review_passed`、23イベント一致。負の対照は `inconclusive`|実環境の副作用照合・実モデル反復は未実施|
+|保存履歴の再採点|River Review の同じ10件を再採点し、欠測・版不一致を分ける|2回の出力が保存済みファイルとバイト一致。05は `missing`、07は `revision`、08は `review`|採点版 A/B の理由差と、非合成履歴での再採点は未実施|
+
+## 再検証
+
+- PlanGate の [固定入力生成器](https://github.com/s977043/PlanGate/blob/b01ed57c30b662b775395c6b03f0816af909a41f/examples/behavior/trace.py) を Python 3.12 で実行。出力 SHA-256 は `b6a5ad7a2645ea7465aa30f905ac7c770dd87a4779f3d010869261fe93f54055`。
+- River Review の [固定採点器](https://github.com/s977043/river-review/blob/b9ed8519e9f7e68e84255200d3a7514f04574a3a/scripts/experiments/behavior-shadow.mjs) に同じ JSON を標準入力で2回渡す。採点器 SHA-256 は `3f820bf248b710a8016b238a8a47f68f4795a3f027604d5ea1577ef3ae251df3`。出力は両回とも [保存済み出力](../graph-shadow/rr-synthetic.json) と一致し、SHA-256 は `4c01a0c8e966b6965dece32b41c42304e60e7fff7d2ff686cb761424659bdc6a`。
+- DAT のルートで `python3.12 experiments/evohatch-replay/check.py --fetch`。固定の合成実行と棄却対照が通過。
+
+5階層の表は既存証跡による確認範囲を示す。合成結果から実モデルの安定性、隔離の実効性、構成の優劣を推定しない。
+
+## 3反復の合成対照
+
+`python3.12 experiments/evaluation-coverage/repetition.py` で、111・110・000・欠測の合成4ケースを集計する。完全3ケースを分母とし、1回以上の成功は2/3、全成功は1/3、混在は1/3、試行成功は5/9を期待する。欠測1ケースは理由付きで出力し、そのケースの観測済み試行も完全ケースの分母から除く。完全ケースがなければ比率の値は理由付きの `null` を返す。110の `(2/3)^3 = 8/27` は独立同確率を仮定した推定であり、観測された全成功率の集計には使用しない。

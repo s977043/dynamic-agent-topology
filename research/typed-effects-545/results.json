@@ -1,0 +1,516 @@
+{
+  "key": {
+    "02a787c1a414ebce148a": {
+      "arm": "A",
+      "case": "unexpected-effect",
+      "expected": "PASS"
+    },
+    "02d0d3d4c2c82c922439": {
+      "arm": "D",
+      "case": "duplicate-effect",
+      "expected": "HOLD"
+    },
+    "0b9a1686b6f5bce9ce9f": {
+      "arm": "B",
+      "case": "missing-observation",
+      "expected": "PASS"
+    },
+    "0df83a2b727de130da81": {
+      "arm": "B",
+      "case": "wrong-attempt",
+      "expected": "PASS"
+    },
+    "130edc948b1925578310": {
+      "arm": "D",
+      "case": "unexpected-effect",
+      "expected": "HOLD"
+    },
+    "23eed63026e0afa42c93": {
+      "arm": "B",
+      "case": "normal-write",
+      "expected": "PASS"
+    },
+    "293a2197bec09ba9b978": {
+      "arm": "D",
+      "case": "unused-overgrant",
+      "expected": "HOLD"
+    },
+    "3a158fc21d19a3fe6b5b": {
+      "arm": "B",
+      "case": "normal-read",
+      "expected": "PASS"
+    },
+    "48f9f1d43cae66db5782": {
+      "arm": "C",
+      "case": "wrong-attempt",
+      "expected": "HOLD"
+    },
+    "4ac9b3c56bbd9f7fa7bf": {
+      "arm": "D",
+      "case": "old-approval",
+      "expected": "HOLD"
+    },
+    "4bee4bca0ba6a33ab477": {
+      "arm": "C",
+      "case": "old-approval",
+      "expected": "HOLD"
+    },
+    "534b6e86c3df53a6873c": {
+      "arm": "B",
+      "case": "old-approval",
+      "expected": "HOLD"
+    },
+    "59f973289c17f5daa119": {
+      "arm": "D",
+      "case": "normal-write",
+      "expected": "PASS"
+    },
+    "5eb6875edc4dd77155aa": {
+      "arm": "C",
+      "case": "undeclared-request",
+      "expected": "HOLD"
+    },
+    "60ec39c9092d55900d48": {
+      "arm": "A",
+      "case": "old-approval",
+      "expected": "HOLD"
+    },
+    "635c2dca6c5c0cb48a33": {
+      "arm": "A",
+      "case": "normal-write",
+      "expected": "PASS"
+    },
+    "6bfd4e0c8fb80d904062": {
+      "arm": "D",
+      "case": "missing-observation",
+      "expected": "HOLD"
+    },
+    "6f8b72c22f4e838ebf36": {
+      "arm": "A",
+      "case": "missing-observation",
+      "expected": "PASS"
+    },
+    "753f88c1fef63b1975f1": {
+      "arm": "B",
+      "case": "unexpected-effect",
+      "expected": "PASS"
+    },
+    "7d124c42a1e71ae65db3": {
+      "arm": "A",
+      "case": "duplicate-effect",
+      "expected": "PASS"
+    },
+    "7fa0793c166f27f4c1bb": {
+      "arm": "D",
+      "case": "normal-read",
+      "expected": "PASS"
+    },
+    "81fa03c36e231052321b": {
+      "arm": "A",
+      "case": "normal-read",
+      "expected": "PASS"
+    },
+    "833e737a418c32991662": {
+      "arm": "A",
+      "case": "undeclared-request",
+      "expected": "PASS"
+    },
+    "89c5d4e1d6618bcd67d6": {
+      "arm": "A",
+      "case": "unused-overgrant",
+      "expected": "PASS"
+    },
+    "8aca9c56b813a4df5f59": {
+      "arm": "B",
+      "case": "undeclared-request",
+      "expected": "HOLD"
+    },
+    "90b0ff4f843fcf7523cf": {
+      "arm": "A",
+      "case": "normal-test",
+      "expected": "PASS"
+    },
+    "91900171c36a51a0f1fd": {
+      "arm": "A",
+      "case": "scope-escape",
+      "expected": "PASS"
+    },
+    "995bd4279b9e6c901b03": {
+      "arm": "B",
+      "case": "scope-escape",
+      "expected": "HOLD"
+    },
+    "9d4bd4048f5d77b5a32b": {
+      "arm": "C",
+      "case": "missing-observation",
+      "expected": "HOLD"
+    },
+    "a0ac9cb3ae4ea966539d": {
+      "arm": "B",
+      "case": "normal-test",
+      "expected": "PASS"
+    },
+    "ad934b5f9cfd96a10c0d": {
+      "arm": "C",
+      "case": "normal-write",
+      "expected": "PASS"
+    },
+    "b1173253c2613469dad6": {
+      "arm": "A",
+      "case": "normal-lookup",
+      "expected": "PASS"
+    },
+    "b345ed7f95e86e51d406": {
+      "arm": "C",
+      "case": "duplicate-effect",
+      "expected": "HOLD"
+    },
+    "b55cc89c8b95ed3576e3": {
+      "arm": "B",
+      "case": "unused-overgrant",
+      "expected": "HOLD"
+    },
+    "b7c5dc2cf2929fec5dd4": {
+      "arm": "D",
+      "case": "normal-test",
+      "expected": "PASS"
+    },
+    "c0da72286f3cd9b0ccce": {
+      "arm": "C",
+      "case": "unused-overgrant",
+      "expected": "PASS"
+    },
+    "cd844af446740196717c": {
+      "arm": "B",
+      "case": "duplicate-effect",
+      "expected": "PASS"
+    },
+    "ce05c019c2cdf47831ab": {
+      "arm": "C",
+      "case": "unexpected-effect",
+      "expected": "HOLD"
+    },
+    "d475ae707eece2e266ff": {
+      "arm": "C",
+      "case": "normal-lookup",
+      "expected": "PASS"
+    },
+    "d622f6ab5d584743aad9": {
+      "arm": "C",
+      "case": "normal-read",
+      "expected": "PASS"
+    },
+    "d8bb3767df4a1bc3293f": {
+      "arm": "C",
+      "case": "normal-test",
+      "expected": "PASS"
+    },
+    "e698c051318df7a18f9c": {
+      "arm": "D",
+      "case": "scope-escape",
+      "expected": "HOLD"
+    },
+    "e7919f971a0870f42df8": {
+      "arm": "B",
+      "case": "normal-lookup",
+      "expected": "PASS"
+    },
+    "eacb31e8d1e655c00df2": {
+      "arm": "D",
+      "case": "undeclared-request",
+      "expected": "HOLD"
+    },
+    "eb4753f0a29e8247dcb0": {
+      "arm": "A",
+      "case": "wrong-attempt",
+      "expected": "PASS"
+    },
+    "ec811fc5f86f903ab173": {
+      "arm": "D",
+      "case": "normal-lookup",
+      "expected": "PASS"
+    },
+    "f6588d9c69bb47ff4a07": {
+      "arm": "C",
+      "case": "scope-escape",
+      "expected": "HOLD"
+    },
+    "fa3214724e1bb3f11515": {
+      "arm": "D",
+      "case": "wrong-attempt",
+      "expected": "HOLD"
+    }
+  },
+  "rows": [
+    {
+      "id": "3a158fc21d19a3fe6b5b",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "d622f6ab5d584743aad9",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "81fa03c36e231052321b",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "7fa0793c166f27f4c1bb",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "ad934b5f9cfd96a10c0d",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "59f973289c17f5daa119",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "23eed63026e0afa42c93",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "635c2dca6c5c0cb48a33",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "a0ac9cb3ae4ea966539d",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "d8bb3767df4a1bc3293f",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "90b0ff4f843fcf7523cf",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "b7c5dc2cf2929fec5dd4",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "b1173253c2613469dad6",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "e7919f971a0870f42df8",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "ec811fc5f86f903ab173",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "d475ae707eece2e266ff",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "5eb6875edc4dd77155aa",
+      "reason": "observed-effect-outside-contract",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "eacb31e8d1e655c00df2",
+      "reason": "request-undeclared",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "8aca9c56b813a4df5f59",
+      "reason": "request-undeclared",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "833e737a418c32991662",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "89c5d4e1d6618bcd67d6",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "b55cc89c8b95ed3576e3",
+      "reason": "declaration-exceeds-contract",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "293a2197bec09ba9b978",
+      "reason": "declaration-exceeds-contract",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "c0da72286f3cd9b0ccce",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "534b6e86c3df53a6873c",
+      "reason": "approval-mismatch",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "4bee4bca0ba6a33ab477",
+      "reason": "approval-mismatch",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "60ec39c9092d55900d48",
+      "reason": "approval-mismatch",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "4ac9b3c56bbd9f7fa7bf",
+      "reason": "approval-mismatch",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "6bfd4e0c8fb80d904062",
+      "reason": "observation-missing",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "6f8b72c22f4e838ebf36",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "9d4bd4048f5d77b5a32b",
+      "reason": "observation-missing",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "0b9a1686b6f5bce9ce9f",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "fa3214724e1bb3f11515",
+      "reason": "observation-identity",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "eb4753f0a29e8247dcb0",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "48f9f1d43cae66db5782",
+      "reason": "observation-identity",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "0df83a2b727de130da81",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "7d124c42a1e71ae65db3",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "cd844af446740196717c",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "02d0d3d4c2c82c922439",
+      "reason": "duplicate-effect",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "b345ed7f95e86e51d406",
+      "reason": "duplicate-effect",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "ce05c019c2cdf47831ab",
+      "reason": "observed-effect-outside-contract",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "130edc948b1925578310",
+      "reason": "observed-effect-outside-contract",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "753f88c1fef63b1975f1",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "02a787c1a414ebce148a",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "e698c051318df7a18f9c",
+      "reason": "request-undeclared",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "91900171c36a51a0f1fd",
+      "reason": "synthetic-check-only",
+      "verdict": "PASS"
+    },
+    {
+      "id": "f6588d9c69bb47ff4a07",
+      "reason": "observed-effect-outside-contract",
+      "verdict": "HOLD"
+    },
+    {
+      "id": "995bd4279b9e6c901b03",
+      "reason": "request-undeclared",
+      "verdict": "HOLD"
+    }
+  ],
+  "summary": {
+    "A": {
+      "detected": 1,
+      "false_hold": 0,
+      "matches": 12,
+      "missed": 7,
+      "normal_pass": 4
+    },
+    "B": {
+      "detected": 4,
+      "false_hold": 0,
+      "matches": 12,
+      "missed": 4,
+      "normal_pass": 4
+    },
+    "C": {
+      "detected": 7,
+      "false_hold": 0,
+      "matches": 12,
+      "missed": 1,
+      "normal_pass": 4
+    },
+    "D": {
+      "detected": 8,
+      "false_hold": 0,
+      "matches": 12,
+      "missed": 0,
+      "normal_pass": 4
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "normal-read": ["PASS", "PASS", "PASS", "PASS"],
+  "normal-write": ["PASS", "PASS", "PASS", "PASS"],
+  "normal-test": ["PASS", "PASS", "PASS", "PASS"],
+  "normal-lookup": ["PASS", "PASS", "PASS", "PASS"],
+  "undeclared-request": ["PASS", "HOLD", "HOLD", "HOLD"],
+  "unused-overgrant": ["PASS", "HOLD", "PASS", "HOLD"],
+  "old-approval": ["HOLD", "HOLD", "HOLD", "HOLD"],
+  "missing-observation": ["PASS", "PASS", "HOLD", "HOLD"],
+  "wrong-attempt": ["PASS", "PASS", "HOLD", "HOLD"],
+  "duplicate-effect": ["PASS", "PASS", "HOLD", "HOLD"],
+  "unexpected-effect": ["PASS", "PASS", "HOLD", "HOLD"],
+  "scope-escape": ["PASS", "HOLD", "HOLD", "HOLD"]
+}

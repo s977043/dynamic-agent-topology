@@ -86,3 +86,15 @@ DAT `148c65305d78604ca9e7c9894c919f1a3ca8c129`、Python 3.12.14 で以下を再�
 Python 3.12 で調査時の main を固定し、公開の合成 mission と mock registry を使って `python3.12 -B -m evohatch run --mission examples/mission.search.synthetic.json --registry examples/models.mock.json --out runs` を実行した（`PYTHONPATH=src`）。元の mission は `review_passed`、探索3ステップだった。同じ mission のコピーに `"tools": []` を追加し、別の出力先で実行すると `ERROR: mission: unknown keys: tools`、終了コード2で、出力先も作成されなかった。この対照は試した登録形式が入力検査で拒否されることを確認したもの。
 
 EvoHatch 経由の副作用照合は **NOT_RUN**。再開条件は、公開の合成ツールを1回だけ呼べ、呼び出しと応答を識別できる実行経路が上流の固定版に存在すること。その版で上記4ケースを実行し、ツール応答と独立読取による状態を対応付ける。モデル呼び出し数や fixture の読み取りを副作用実験の実行数に含めない。
+
+### 複数ターンの合成対照
+
+`python3.12 -B experiments/evaluation-coverage/multiturn.py` は、仕様版1の合格観測、版2への更新、更新後に届く観測の3ターンを再生する。仮説は、版1の合格が版2へ持ち越されず、版2の新しい観測が届いたときだけその結果で判定が確定すること。
+
+|第3ターンに届く観測|期待する3ターンの判定|Python 3.12での観測|
+|---|---|---|
+|版1の合格|pass → inconclusive → inconclusive|一致|
+|版2の合格|pass → inconclusive → pass|一致|
+|版2の不合格|pass → inconclusive → fail|一致|
+
+終了コード0は、3ケース9判定すべてが事前の期待と一致したことを示す。これは DAT 内の連続入力を使った合成対照で、PlanGate 本体の複数ターン実行、実際の承認操作、実モデルの評価は未実施。

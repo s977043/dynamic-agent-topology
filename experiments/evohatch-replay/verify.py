@@ -61,8 +61,13 @@ def verify(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--require-pass", action="store_true",
+                        help="Exit 1 if the archive is consistent but the experiment failed")
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.archive)))
+        result = verify(args.archive)
     except (BadZipFile, OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError) as exc:
         parser.exit(2, f"Evidence ZIP error: {exc}\n")
+    print(json.dumps(result))
+    if args.require_pass and not result["experiment_passed"]:
+        raise SystemExit(1)

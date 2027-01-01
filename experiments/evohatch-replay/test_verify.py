@@ -3,6 +3,8 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from zipfile import ZipFile
@@ -72,6 +74,32 @@ class VerifyTests(unittest.TestCase):
         entries["report.json"] = json.dumps(report).encode()
         self.assertEqual(self.verify_entries(entries),
                          {"verified_runs": 3, "verified_inputs": 3, "experiment_passed": False})
+
+    def test_require_pass_exit_codes(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as directory:
+            path = Path(directory) / "evidence.zip"
+            cmd = [sys.executable, "-B", str(Path(__file__).with_name("verify.py")), str(path)]
+            entries = fixture()
+            for outcome in ("pass", "fail", "invalid"):
+                with self.subTest(outcome=outcome):
+                    if outcome == "fail":
+                        report = json.loads(entries["report.json"])
+                        result = json.loads(entries["second/result.json"])
+                        result["supported_evidence_ids"] = []
+                        entries["second/result.json"] = json.dumps(result).encode()
+                        report["same_result_and_trace"] = report["passed"] = False
+                        entries["report.json"] = json.dumps(report).encode()
+                    elif outcome == "invalid":
+                        del entries["first/trace.jsonl"]
+                    with ZipFile(path, "w") as archive:
+                        for name, raw in entries.items():
+                            archive.writestr(name, raw)
+                    checked = subprocess.run([*cmd, "--require-pass"], capture_output=True)
+                    self.assertEqual(checked.returncode, ("pass", "fail", "invalid").index(outcome))
+                    if outcome != "invalid":
+                        self.assertIs(json.loads(checked.stdout)["experiment_passed"], outcome == "pass")
+                    else:
+                        self.assertEqual(checked.stdout, b"")
 
     def test_missing_trace(self):
         entries = fixture()

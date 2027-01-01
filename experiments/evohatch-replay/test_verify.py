@@ -59,7 +59,19 @@ class VerifyTests(unittest.TestCase):
 
     def test_complete_bundle(self):
         self.assertEqual(self.verify_entries(fixture()),
-                         {"verified_runs": 3, "verified_inputs": 3})
+                         {"verified_runs": 3, "verified_inputs": 3, "experiment_passed": True})
+
+    def test_consistent_failed_experiment(self):
+        entries = fixture()
+        second = json.loads(entries["second/result.json"])
+        second["supported_evidence_ids"] = []
+        entries["second/result.json"] = json.dumps(second).encode()
+        report = json.loads(entries["report.json"])
+        report["same_result_and_trace"] = False
+        report["passed"] = False
+        entries["report.json"] = json.dumps(report).encode()
+        self.assertEqual(self.verify_entries(entries),
+                         {"verified_runs": 3, "verified_inputs": 3, "experiment_passed": False})
 
     def test_missing_trace(self):
         entries = fixture()

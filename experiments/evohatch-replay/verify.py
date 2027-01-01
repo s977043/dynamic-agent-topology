@@ -54,7 +54,8 @@ def verify(path):
         for key, value in summary.items():
             if report[key] != value:
                 raise ValueError(f"report disagrees with archived results: {key}")
-    return {"verified_runs": len(expected_ids), "verified_inputs": len(INPUTS)}
+    return {"verified_runs": len(expected_ids), "verified_inputs": len(INPUTS),
+            "experiment_passed": summary["passed"]}
 
 
 if __name__ == "__main__":

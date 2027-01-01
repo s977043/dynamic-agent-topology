@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-from check import MISSION, PIN, REGISTRY
+from check import MISSION, PIN, REGISTRY, summarize_runs
 
 LABELS = ("first", "second", "negative")
 INPUTS = (MISSION, REGISTRY, "negative.json")
@@ -34,6 +34,7 @@ def verify(path):
         hashes = report["trace_sha256_by_run_id"]
         if len(expected_ids) != 3 or len(set(expected_ids)) != 3 or set(hashes) != set(expected_ids):
             raise ValueError("invalid run ID mapping")
+        runs = []
         for label, run_id in zip(LABELS, expected_ids, strict=True):
             result = json.loads(archive.read(f"{label}/result.json"))
             if result["run_id"] != run_id:
@@ -47,6 +48,12 @@ def verify(path):
                     or any(terminals[0][key] != result[key]
                            for key in ("status", "calls", "input_tokens", "output_tokens"))):
                 raise ValueError(f"trace finish disagrees with result: {label}")
+            del result["run_id"]
+            runs.append((run_id, result, events))
+        summary = summarize_runs(*runs, expected_inputs["negative.json"])
+        for key, value in summary.items():
+            if report[key] != value:
+                raise ValueError(f"report disagrees with archived results: {key}")
     return {"verified_runs": len(expected_ids), "verified_inputs": len(INPUTS)}
 
 

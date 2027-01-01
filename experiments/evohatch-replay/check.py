@@ -16,6 +16,35 @@ MISSION = "examples/mission.search.synthetic.json"
 REGISTRY = "examples/models.mock.json"
 
 
+def summarize_runs(first, second, negative, negative_digest):
+    result, trace = first[1:]
+    negative_id, negative_result, negative_trace = negative
+    rejected = (
+        negative_result["status"] == "inconclusive"
+        and any(event["event"] == "candidate_rejected" for event in negative_trace)
+    )
+    expected = (
+        result["status"] == "review_passed"
+        and result["supported_evidence_ids"] == ["E3"]
+        and result["exploration_steps"] == 3
+        and result["calls"] == 6
+    )
+    same = first[1:] == second[1:]
+    return {
+        "status": result["status"],
+        "calls": result["calls"],
+        "trace_events": len(trace),
+        "same_result_and_trace": same,
+        "negative_control": {
+            "run_id": negative_id,
+            "input_sha256": negative_digest,
+            "status": negative_result["status"],
+            "rejected": rejected,
+        },
+        "passed": len({first[0], second[0], negative_id}) == 3 and expected and same and rejected,
+    }
+
+
 def check(repo, evidence_zip=None):
     def git(*args):
         return subprocess.check_output(["git", "--no-replace-objects", "-C", str(repo), *args])
@@ -66,17 +95,6 @@ def check(repo, evidence_zip=None):
         negative_path = root / "negative.json"
         negative_path.write_text(json.dumps(negative), encoding="utf-8")
         negative_id, negative_result, negative_trace = run(str(negative_path), "negative", expected_exit=2)
-        rejected = (
-            negative_result["status"] == "inconclusive"
-            and any(event["event"] == "candidate_rejected" for event in negative_trace)
-        )
-        result, trace = first[1:]
-        expected = (
-            result["status"] == "review_passed"
-            and result["supported_evidence_ids"] == ["E3"]
-            and result["exploration_steps"] == 3
-            and result["calls"] == 6
-        )
         report = {
             "evohatch_commit": PIN,
             "python": sys.version.split()[0],
@@ -84,18 +102,8 @@ def check(repo, evidence_zip=None):
                              for name in (MISSION, REGISTRY)},
             "run_ids": [first[0], second[0]],
             "trace_sha256_by_run_id": trace_hashes,
-            "status": result["status"],
-            "calls": result["calls"],
-            "trace_events": len(trace),
-            "same_result_and_trace": first[1:] == second[1:],
-            "negative_control": {
-                "run_id": negative_id,
-                "input_sha256": hashlib.sha256(negative_path.read_bytes()).hexdigest(),
-                "status": negative_result["status"],
-                "rejected": rejected,
-            },
-            "passed": (len({first[0], second[0], negative_id}) == 3
-                       and expected and first[1:] == second[1:] and rejected),
+            **summarize_runs(first, second, (negative_id, negative_result, negative_trace),
+                             hashlib.sha256(negative_path.read_bytes()).hexdigest()),
         }
         report_json = json.dumps(report, indent=2)
         if evidence_zip is not None:

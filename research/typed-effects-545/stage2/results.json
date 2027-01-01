@@ -1,0 +1,272 @@
+[
+  {
+    "actual": "CONSISTENT",
+    "expected": "CONSISTENT",
+    "id": "valid-bound",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "synthetic-pinned-authentication-and-completion"
+  },
+  {
+    "actual": "CONSISTENT",
+    "expected": "CONSISTENT",
+    "id": "valid-no-effect",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "synthetic-pinned-authentication-and-completion"
+  },
+  {
+    "actual": "CONSISTENT",
+    "expected": "CONSISTENT",
+    "id": "valid-read",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "synthetic-pinned-authentication-and-completion"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "forged-host",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "mac-mismatch"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "wrong-role",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "issuer-role"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "changed-contract-same-rev",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "approval-binding"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "stale-revision",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "contract-context"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "wrong-attempt",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "receipt-binding"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "wrong-approval-receipt",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "receipt-binding"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "missing-receipt",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "envelope-shape"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "unknown-result",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "receipt-incomplete-or-unknown"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "failed-result",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "receipt-incomplete-or-unknown"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "incomplete-receipt",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "receipt-incomplete-or-unknown"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "duplicate-events",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "event-mismatch"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "path-traversal",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "operation-scope"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "untyped-operation",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "operation-scope"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "missing-approval",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "envelope-shape"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "expired-approval",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "approval-invalid-or-expired"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "same-signing-key",
+    "kind": "effect",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "trust-role-separation"
+  },
+  {
+    "actual": "CANDIDATE",
+    "expected": "CANDIDATE",
+    "id": "graph-unchanged",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "synthetic-complete-inventory-and-unchanged-closure"
+  },
+  {
+    "actual": "CANDIDATE",
+    "expected": "CANDIDATE",
+    "id": "graph-unrelated-edit",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "synthetic-complete-inventory-and-unchanged-closure"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-shared-omission",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "inventory-mismatch"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-forged-inventory",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "mac-mismatch"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-transitive-edit",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "dependency-delta"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-context-change",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "graph-context"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-cycle",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "graph-cycle"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-missing-blob",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "graph-inventory-shape"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-reused-proof",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "prior-qa-binding"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-unsigned-proof",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "mac-mismatch"
+  },
+  {
+    "actual": "HOLD",
+    "expected": "HOLD",
+    "id": "graph-content-mismatch",
+    "kind": "graph",
+    "mayExecute": false,
+    "maySkip": false,
+    "reason": "inventory-mismatch"
+  }
+]

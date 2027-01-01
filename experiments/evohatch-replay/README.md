@@ -23,3 +23,11 @@ Python 3.12.14 で、固有の実行IDを持つ2回がそれぞれ `review_passe
 負の対照は、合成証拠 E3 に追加した句を採点の必須語句に指定する。mock の回答にこの句が含まれないため、候補の棄却イベントと `inconclusive` の終了を期待する。検証器が終了コード0を返すには、元の2回の一致に加えて、この棄却の確認も必要。
 
 出力の `trace_sha256_by_run_id` は正常2回と負の対照それぞれの JSONL 原本バイトの SHA-256。各トレースの末尾に終了イベントが一つだけあり、状態・呼び出し数・mock の入出力トークン数がサマリーと一致する場合に検証を続ける。一時トレースは終了時に片付けるため、ハッシュだけから元のトレースは復元できない。
+
+原本を後から照合する場合は、`--evidence-zip` に新しいファイル名を渡す。
+
+```sh
+python3.12 experiments/evohatch-replay/check.py --fetch --evidence-zip evohatch-evidence.zip
+```
+
+ZIP 内の `report.json` は標準出力と同じ判定を含む。各実行の `result.json` の `run_id` を引いて、同じディレクトリの `trace.jsonl` の SHA-256 を `trace_sha256_by_run_id` と照合できる。正常・対照の合成入力と mock registry も同梱する。既存 ZIP は上書きせず終了コード2を返す。3実行の証跡が揃った時点で保存するため、途中で起動や検証に失敗した場合は標準エラーを確認する。

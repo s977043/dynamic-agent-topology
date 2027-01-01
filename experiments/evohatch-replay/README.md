@@ -39,3 +39,5 @@ python3.12 -B experiments/evohatch-replay/verify.py evohatch-evidence.zip
 ```
 
 入力3件とトレース3件の SHA-256、実行ID、結果と終了イベントの対応を確認する。照合に成功すると件数を JSON で返し、欠落・重複・不一致は終了コード2を返す。この確認の対象は ZIP 内の整合性。採点の再実行や、信頼済みの外部ハッシュ・署名による出所確認は別途必要。
+
+照合器の回帰テストは `python3.12 -B experiments/evohatch-replay/test_verify.py` で実行できる。テスト内で最小の合成 ZIP を作るため、EvoHatch の checkout やネットワークは不要。

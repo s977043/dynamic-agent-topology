@@ -30,4 +30,4 @@ Python 3.12.14 で、固有の実行IDを持つ2回がそれぞれ `review_passe
 python3.12 experiments/evohatch-replay/check.py --fetch --evidence-zip evohatch-evidence.zip
 ```
 
-ZIP 内の `report.json` は標準出力と同じ判定を含む。各実行の `result.json` の `run_id` を引いて、同じディレクトリの `trace.jsonl` の SHA-256 を `trace_sha256_by_run_id` と照合できる。正常・対照の合成入力と mock registry も同梱する。既存 ZIP は上書きせず終了コード2を返す。3実行の証跡が揃った時点で保存するため、途中で起動や検証に失敗した場合は標準エラーを確認する。
+ZIP 内の `report.json` は標準出力と同じ判定を含む。各実行の `result.json` の `run_id` を引いて、同じディレクトリの `trace.jsonl` の SHA-256 を `trace_sha256_by_run_id` と照合できる。正常・対照の合成入力と mock registry も同梱する。保存先の親ディレクトリにはハードリンクが使えるファイルシステムを指定する。ZIP は書き込みを完了してから保存先に配置し、既存 ZIP は上書きせず終了コード2を返す。3実行の証跡が揃った時点で保存するため、途中で起動や検証に失敗した場合は標準エラーを確認する。

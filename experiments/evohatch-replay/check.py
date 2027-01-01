@@ -99,12 +99,15 @@ def check(repo, evidence_zip=None):
         }
         report_json = json.dumps(report, indent=2)
         if evidence_zip is not None:
-            with ZipFile(evidence_zip, "x") as bundle:
-                for name in (MISSION, REGISTRY, "negative.json"):
-                    bundle.writestr(name, (root / name).read_bytes())
-                for name, raw in evidence.items():
-                    bundle.writestr(name, raw)
-                bundle.writestr("report.json", report_json + "\n")
+            with tempfile.TemporaryDirectory(dir=evidence_zip.parent) as staging:
+                staged_zip = Path(staging) / "evidence.zip"
+                with ZipFile(staged_zip, "x") as bundle:
+                    for name in (MISSION, REGISTRY, "negative.json"):
+                        bundle.writestr(name, (root / name).read_bytes())
+                    for name, raw in evidence.items():
+                        bundle.writestr(name, raw)
+                    bundle.writestr("report.json", report_json + "\n")
+                os.link(staged_zip, evidence_zip)
         print(report_json)
         return 0 if report["passed"] else 1
 

@@ -1,0 +1,96 @@
+{
+  "preValidity_approval": {
+    "verdict": "HOLD",
+    "reason": "key-event-time",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "preValidity_host": {
+    "verdict": "HOLD",
+    "reason": "key-event-time",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "preValidity_clock": {
+    "verdict": "HOLD",
+    "reason": "key-event-time",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "sparseArray": {
+    "verdict": "HOLD",
+    "reason": "invalid-json",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "hiddenProperty": {
+    "verdict": "HOLD",
+    "reason": "invalid-json",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "accessor": {
+    "verdict": "HOLD",
+    "reason": "invalid-json",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "trigger": {
+    "verdict": "HOLD",
+    "reason": "ledger-schema",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "missingLedger": {
+    "verdict": "HOLD",
+    "reason": "ledger-error",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "anchoredInitial": {
+    "verdict": "CONSISTENT",
+    "reason": "verified-synthetic",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "staleAnchor": {
+    "verdict": "HOLD",
+    "reason": "anchor-mismatch",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "anchoredNext": {
+    "verdict": "CONSISTENT",
+    "reason": "verified-synthetic",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "rollbackWithCurrentAnchor": {
+    "verdict": "HOLD",
+    "reason": "anchor-mismatch",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "missingAnchor": {
+    "verdict": "HOLD",
+    "reason": "anchor-missing",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "rollbackWithStaleExternalState": {
+    "verdict": "CONSISTENT",
+    "reason": "verified-synthetic",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "implicitDependency": {
+    "verdict": "CANDIDATE",
+    "reason": "independent-synthetic-closure",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  "concurrent": [
+    "CONSISTENT",
+    "HOLD"
+  ]
+}

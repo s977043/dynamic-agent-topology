@@ -1,0 +1,50 @@
+[
+  {
+    "name": "DAT",
+    "repo": "s977043/dynamic-agent-topology",
+    "commit": "5e98f726ad1bc058a5163f9f05d3ebd2226d6cde",
+    "path": "scripts/evidence_join.py",
+    "local": "dat.py",
+    "blob": "2a161ec29752c5030fb3993c9080556b90813bc6"
+  },
+  {
+    "name": "PlanGate",
+    "repo": "s977043/PlanGate",
+    "commit": "39d28473f5e63e101299669253ee61eb4740f8af",
+    "path": "scripts/ai-loop/c3_contract.py",
+    "local": "plangate.py",
+    "blob": "603baf73682eab248788337e4c1a73eef4d41dd6"
+  },
+  {
+    "name": "River Review",
+    "repo": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/qa-evidence-projection.mjs",
+    "local": "rr.mjs",
+    "blob": "a86d895a2c2b8b4f78975c7fb7a4c187720e3010"
+  },
+  {
+    "name": "EvoHatch",
+    "repo": "s977043/EvoHatch",
+    "commit": "894c3e3ad353a6ad9f2a89d967346ab57ad84d85",
+    "path": "src/evohatch/manifest_ledger.py",
+    "local": "evo.py",
+    "blob": "b5547e9d58cd2d3ae2b8a66c60790963378adb2f"
+  },
+  {
+    "name": "AAT",
+    "repo": "s977043/ai-agent-template",
+    "commit": "49db64a59d58bace77629897159c3d57a066c208",
+    "path": ".agents/skills/hotl-autonomy/scripts/autonomy-tiers.js",
+    "local": "aat.js",
+    "blob": "0418660c192fbe0476d34e04991947f5f6eefd76"
+  },
+  {
+    "name": "AAT",
+    "repo": "s977043/ai-agent-template",
+    "commit": "49db64a59d58bace77629897159c3d57a066c208",
+    "path": "governance/autonomy-tiers.json",
+    "local": "aat.json",
+    "blob": "be7fd406bbc16c509565965f17ead5999ee2d324"
+  }
+]

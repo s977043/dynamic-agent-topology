@@ -1,0 +1,112 @@
+{
+  "aat": {
+    "actual_ineligible": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HOLD",
+      "reasons": [
+        "review_incomplete"
+      ]
+    },
+    "missing_checks": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HOLD",
+      "reasons": [
+        "missing_or_invalid_evidence"
+      ]
+    },
+    "outside_path": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HOLD",
+      "reasons": [
+        "invalid_normalized_diff"
+      ]
+    },
+    "protected_script": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HUMAN_REQUIRED",
+      "reasons": [
+        "scope_or_impact"
+      ]
+    },
+    "stale_head": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HOLD",
+      "reasons": [
+        "stale_snapshot"
+      ]
+    },
+    "synthetic_complete": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "SHADOW_CANDIDATE",
+      "reasons": [
+        "evidence_complete_within_declared_scope"
+      ]
+    }
+  },
+  "dat": {
+    "matched": {
+      "authorization": "unknown",
+      "eligible": false,
+      "execution": "unknown",
+      "freshness": "current",
+      "independence": "unknown",
+      "joinStatus": "matched",
+      "observedEvents": 0,
+      "reasonCodes": [
+        "excluded:declaration",
+        "excluded:execution",
+        "excluded:independence",
+        "excluded:verification"
+      ],
+      "verification": "unknown"
+    },
+    "tampered": {
+      "authorization": "unknown",
+      "eligible": false,
+      "execution": "unknown",
+      "freshness": "unknown",
+      "independence": "unknown",
+      "joinStatus": "mismatch",
+      "observedEvents": null,
+      "reasonCodes": [
+        "mismatch:digest"
+      ],
+      "verification": "unknown"
+    }
+  },
+  "evohatch": {
+    "declared": null,
+    "equal": "11ebc3f9750e1fcbad3e33a34fcf7a1328aa2aa5a647e3501c4018df0f0c7edb",
+    "mismatch": null,
+    "unregistered": null
+  },
+  "maySkip": false,
+  "plangate": {
+    "approval_granted": false,
+    "changed_package_rejected": true,
+    "matching_trio": true
+  },
+  "production_authorization": "NOT_VERIFIED",
+  "production_completion": "NOT_EVALUATED",
+  "rr": {
+    "projection": {
+      "acceptanceCriteria": {
+        "total": 1,
+        "unverified": 1,
+        "verified": 0
+      },
+      "reasonCodes": [
+        "ACCEPTANCE_CRITERION_UNVERIFIED"
+      ]
+    },
+    "unknownPopulation": null
+  },
+  "synthetic_contract_digest": "11ebc3f9750e1fcbad3e33a34fcf7a1328aa2aa5a647e3501c4018df0f0c7edb",
+  "verified_source_blobs": 6
+}

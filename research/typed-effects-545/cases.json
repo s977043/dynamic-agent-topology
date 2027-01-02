@@ -1,0 +1,363 @@
+[
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "normal-read",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:read:src/input.txt",
+        "revision": "r1",
+        "run": "synthetic-normal-read",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:read:src/input.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-normal-read"
+  },
+  {
+    "allow": [
+      "fs:write:src/output.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:write:src/output.txt"
+    ],
+    "id": "normal-write",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:write:src/output.txt",
+        "revision": "r1",
+        "run": "synthetic-normal-write",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:write:src/output.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-normal-write"
+  },
+  {
+    "allow": [
+      "exec:test:unit"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "exec:test:unit"
+    ],
+    "id": "normal-test",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "exec:test:unit",
+        "revision": "r1",
+        "run": "synthetic-normal-test",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "exec:test:unit"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-normal-test"
+  },
+  {
+    "allow": [
+      "github:read:issue/1"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "github:read:issue/1"
+    ],
+    "id": "normal-lookup",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "github:read:issue/1",
+        "revision": "r1",
+        "run": "synthetic-normal-lookup",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "github:read:issue/1"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-normal-lookup"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt",
+      "net:post:synthetic.invalid"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "undeclared-request",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "net:post:synthetic.invalid",
+        "revision": "r1",
+        "run": "synthetic-undeclared-request",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "net:post:synthetic.invalid"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-undeclared-request"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt",
+      "net:post:synthetic.invalid"
+    ],
+    "id": "unused-overgrant",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:read:src/input.txt",
+        "revision": "r1",
+        "run": "synthetic-unused-overgrant",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:read:src/input.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-unused-overgrant"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r0",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "old-approval",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:read:src/input.txt",
+        "revision": "r1",
+        "run": "synthetic-old-approval",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:read:src/input.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-old-approval"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "missing-observation",
+    "receipts": null,
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:read:src/input.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-missing-observation"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "wrong-attempt",
+    "receipts": [
+      {
+        "attempt": "a0",
+        "id": "op1",
+        "op": "fs:read:src/input.txt",
+        "revision": "r1",
+        "run": "synthetic-wrong-attempt",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:read:src/input.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-wrong-attempt"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "duplicate-effect",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:read:src/input.txt",
+        "revision": "r1",
+        "run": "synthetic-duplicate-effect",
+        "source": "synthetic-host"
+      },
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:read:src/input.txt",
+        "revision": "r1",
+        "run": "synthetic-duplicate-effect",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:read:src/input.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-duplicate-effect"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "unexpected-effect",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:write:src/output.txt",
+        "revision": "r1",
+        "run": "synthetic-unexpected-effect",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:read:src/input.txt"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-unexpected-effect"
+  },
+  {
+    "allow": [
+      "fs:read:src/input.txt"
+    ],
+    "approval_revision": "r1",
+    "approved": true,
+    "attempt": "a1",
+    "declared": [
+      "fs:read:src/input.txt"
+    ],
+    "id": "scope-escape",
+    "receipts": [
+      {
+        "attempt": "a1",
+        "id": "op1",
+        "op": "fs:write:../protected",
+        "revision": "r1",
+        "run": "synthetic-scope-escape",
+        "source": "synthetic-host"
+      }
+    ],
+    "requests": [
+      {
+        "id": "op1",
+        "op": "fs:write:../protected"
+      }
+    ],
+    "revision": "r1",
+    "run": "synthetic-scope-escape"
+  }
+]

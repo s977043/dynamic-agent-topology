@@ -1,0 +1,31 @@
+{
+  "matched_but_ineligible": {
+    "authorization": "unknown",
+    "eligible": false,
+    "execution": "unknown",
+    "freshness": "current",
+    "independence": "unknown",
+    "joinStatus": "matched",
+    "observedEvents": 0,
+    "reasonCodes": [
+      "excluded:declaration",
+      "excluded:execution",
+      "excluded:independence",
+      "excluded:verification"
+    ],
+    "verification": "unknown"
+  },
+  "tampered_ineligible": {
+    "authorization": "unknown",
+    "eligible": false,
+    "execution": "unknown",
+    "freshness": "unknown",
+    "independence": "unknown",
+    "joinStatus": "mismatch",
+    "observedEvents": null,
+    "reasonCodes": [
+      "mismatch:digest"
+    ],
+    "verification": "unknown"
+  }
+}

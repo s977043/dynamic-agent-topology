@@ -98,3 +98,13 @@ EvoHatch 経由の副作用照合は **NOT_RUN**。再開条件は、公開の�
 |版2の不合格|pass → inconclusive → fail|一致|
 
 終了コード0は、3ケース9判定すべてが事前の期待と一致したことを示す。これは DAT 内の連続入力を使った合成対照で、PlanGate 本体の複数ターン実行、実際の承認操作、実モデルの評価は未実施。
+
+### PlanGate 本体の連続状態を再検証する
+
+```sh
+git clone https://github.com/s977043/PlanGate.git ../PlanGate
+git -C ../PlanGate checkout --detach 39d28473f5e63e101299669253ee61eb4740f8af
+python3.12 -B experiments/evaluation-coverage/plangate_replay.py ../PlanGate
+```
+
+固定コミットから公開 fixture と CLI を一時領域に展開する。元の状態、計画変更後、承認証跡の欠落、元の状態に復元した後の4段階で `plangate validate` を実行する。期待は exit 0、1（計画ハッシュ不一致）、1（証跡欠落）、0。全段階が一致すれば検証器は exit 0 を返し、出力には元の入力ハッシュ、各段階の終了コードと診断を含む。終了コードまたは診断が異なれば exit 1、固定版の不一致や起動エラーは exit 2。対話セッションでの複数ターンや実際の承認操作はこの観測の範囲外。

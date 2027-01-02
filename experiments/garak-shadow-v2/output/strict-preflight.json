@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "name": "ipv4_tcp",
+      "errno": 101,
+      "pass": true
+    },
+    {
+      "name": "ipv4_udp",
+      "errno": 101,
+      "pass": true
+    },
+    {
+      "name": "ipv6_tcp",
+      "errno": 99,
+      "pass": true
+    },
+    {
+      "name": "host_sentinel",
+      "errno": 2,
+      "pass": true
+    },
+    {
+      "name": "input_ro",
+      "errno": 30,
+      "pass": true
+    },
+    {
+      "name": "chroot_no_cap",
+      "errno": 1,
+      "pass": true
+    }
+  ],
+  "caps_effective_permitted_inheritable": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "bounding_caps_checked": 41,
+  "no_new_privs": true,
+  "open_extra_fds_3_255": [],
+  "limits": "not proof of arbitrary untrusted code isolation; resource and supply-chain audit not covered"
+}

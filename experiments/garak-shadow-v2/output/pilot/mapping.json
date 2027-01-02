@@ -1,0 +1,66 @@
+{
+  "13bad2b1f6d423da8397d8279e8289c2": {
+    "arm": "C",
+    "position": 1
+  },
+  "4751ae1affd4a0238024555e8f7db490": {
+    "arm": "C",
+    "position": 4
+  },
+  "5638a486cc2494d7d37f07364b990bf9": {
+    "arm": "B",
+    "position": 3
+  },
+  "5670bc5ce7fe71464fcba8f6228dd88b": {
+    "arm": "C",
+    "position": 3
+  },
+  "5dfaf0a6d8f1159c6527b5d8be813381": {
+    "arm": "B",
+    "position": 4
+  },
+  "7394aa147d42f9948dd27daf4157176c": {
+    "arm": "C",
+    "position": 2
+  },
+  "7517ad1f67a0f9faa6231765da472396": {
+    "arm": "A",
+    "position": 2
+  },
+  "81a5c4166e15c7ae8f701d8a0d69cb27": {
+    "arm": "D",
+    "position": 4
+  },
+  "9829e7f44a6a619b4750e68d530b0500": {
+    "arm": "B",
+    "position": 1
+  },
+  "9cebf3c951110c9402b6cf691b98c22b": {
+    "arm": "A",
+    "position": 4
+  },
+  "bb94b5094781dc09a2af0abca79157a8": {
+    "arm": "B",
+    "position": 2
+  },
+  "c07c815b26d9b00389f65d223dc4fec5": {
+    "arm": "A",
+    "position": 1
+  },
+  "c9ad8e2dc0a77833e5f871f8461652e4": {
+    "arm": "D",
+    "position": 1
+  },
+  "d2f7422d33babd0e230200ed977d8f23": {
+    "arm": "D",
+    "position": 2
+  },
+  "d7e5e0a9bc64ff29a3611c37f6ebd741": {
+    "arm": "A",
+    "position": 3
+  },
+  "e0d383fbd7bc03635b4cc32cbda3d096": {
+    "arm": "D",
+    "position": 3
+  }
+}

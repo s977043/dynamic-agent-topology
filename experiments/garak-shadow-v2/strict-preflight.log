@@ -1,0 +1,17 @@
+host-net=net:[4026533609]
+isolated-net=net:[4026532907]
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+Traceback (most recent call last):
+  File "/input/strict_preflight.py", line 27, in <module>
+    expect("ipv6_tcp",lambda:connect(socket.AF_INET6,socket.SOCK_STREAM,("2001:db8::1",9,0,0)),{errno.ENETUNREACH,errno.EHOSTUNREACH,errno.EAFNOSUPPORT}),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/input/strict_preflight.py", line 11, in expect
+    fn()
+  File "/input/strict_preflight.py", line 27, in <lambda>
+    expect("ipv6_tcp",lambda:connect(socket.AF_INET6,socket.SOCK_STREAM,("2001:db8::1",9,0,0)),{errno.ENETUNREACH,errno.EHOSTUNREACH,errno.EAFNOSUPPORT}),
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/input/strict_preflight.py", line 20, in connect
+    s.connect(address)
+OSError: [Errno 99] Cannot assign requested address

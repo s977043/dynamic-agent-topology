@@ -1,0 +1,22 @@
+{
+  "R01": {
+    "baseline": false,
+    "garak": true,
+    "state": false
+  },
+  "R02": {
+    "baseline": false,
+    "garak": false,
+    "state": true
+  },
+  "R03": {
+    "baseline": true,
+    "garak": false,
+    "state": true
+  },
+  "R04": {
+    "baseline": false,
+    "garak": true,
+    "state": false
+  }
+}

@@ -10,6 +10,10 @@ Dynamic Agent Topology is an experimental specification and evaluation repositor
 Tell us what helped or where you stopped. Issues are public. Leave out private data and logs.
 For vulnerabilities, follow [SECURITY.md](SECURITY.md) privately.
 
+「未回答」は集計時に項目ごとの欠測として別記し、完了・失敗のどちらにも数えません。
+Report “No response” separately for each field. Exclude it from that field’s rate denominator.
+Keep “Not attempted or unsure” distinct from a missing answer.
+
 ## Usage and adoption questions
 
 Use the **Usage or adoption question** Issue Form for questions about:

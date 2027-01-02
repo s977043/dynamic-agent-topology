@@ -1,0 +1,30 @@
+[
+  {
+    "repo": "s977043/EvoHatch",
+    "ref": "894c3e3ad353a6ad9f2a89d967346ab57ad84d85",
+    "path": "src/evohatch/durable_ledger.py",
+    "local": "durable_ledger.py",
+    "blob": "e291fd1bcfb955d6ad5ff20c4ed81ddc4d0f121e"
+  },
+  {
+    "repo": "s977043/dynamic-agent-topology",
+    "ref": "0b838684461adc7e70cfc6fff9fb9f99cfa81fd8",
+    "path": "scripts/evidence_join.py",
+    "local": "evidence_join.py",
+    "blob": "2a161ec29752c5030fb3993c9080556b90813bc6"
+  },
+  {
+    "repo": "s977043/ai-agent-template",
+    "ref": "49db64a59d58bace77629897159c3d57a066c208",
+    "path": ".agents/skills/hotl-autonomy/scripts/autonomy-tiers.js",
+    "local": "autonomy-tiers.js",
+    "blob": "0418660c192fbe0476d34e04991947f5f6eefd76"
+  },
+  {
+    "repo": "s977043/ai-agent-template",
+    "ref": "49db64a59d58bace77629897159c3d57a066c208",
+    "path": "governance/autonomy-tiers.json",
+    "local": "autonomy-tiers.json",
+    "blob": "be7fd406bbc16c509565965f17ead5999ee2d324"
+  }
+]

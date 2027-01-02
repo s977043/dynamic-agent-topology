@@ -86,3 +86,35 @@ DAT `148c65305d78604ca9e7c9894c919f1a3ca8c129`、Python 3.12.14 で以下を再�
 Python 3.12 で調査時の main を固定し、公開の合成 mission と mock registry を使って `python3.12 -B -m evohatch run --mission examples/mission.search.synthetic.json --registry examples/models.mock.json --out runs` を実行した（`PYTHONPATH=src`）。元の mission は `review_passed`、探索3ステップだった。同じ mission のコピーに `"tools": []` を追加し、別の出力先で実行すると `ERROR: mission: unknown keys: tools`、終了コード2で、出力先も作成されなかった。この対照は試した登録形式が入力検査で拒否されることを確認したもの。
 
 EvoHatch 経由の副作用照合は **NOT_RUN**。再開条件は、公開の合成ツールを1回だけ呼べ、呼び出しと応答を識別できる実行経路が上流の固定版に存在すること。その版で上記4ケースを実行し、ツール応答と独立読取による状態を対応付ける。モデル呼び出し数や fixture の読み取りを副作用実験の実行数に含めない。
+
+### 複数ターンの合成対照
+
+`python3.12 -B experiments/evaluation-coverage/multiturn.py` は、仕様版1の合格観測、版2への更新、更新後に届く観測の3ターンを再生する。仮説は、版1の合格が版2へ持ち越されず、版2の新しい観測が届いたときだけその結果で判定が確定すること。
+
+|第3ターンに届く観測|期待する3ターンの判定|Python 3.12での観測|
+|---|---|---|
+|版1の合格|pass → inconclusive → inconclusive|一致|
+|版2の合格|pass → inconclusive → pass|一致|
+|版2の不合格|pass → inconclusive → fail|一致|
+
+終了コード0は、3ケース9判定すべてが事前の期待と一致したことを示す。これは DAT 内の連続入力を使った合成対照で、PlanGate 本体の複数ターン実行、実際の承認操作、実モデルの評価は未実施。
+
+### PlanGate 本体の連続状態を再検証する
+
+```sh
+git clone https://github.com/s977043/PlanGate.git ../PlanGate
+git -C ../PlanGate checkout --detach 39d28473f5e63e101299669253ee61eb4740f8af
+python3.12 -B experiments/evaluation-coverage/plangate_replay.py ../PlanGate
+```
+
+固定コミットから公開 fixture と CLI を一時領域に展開する。元の状態、計画変更後、承認証跡の欠落、元の状態に復元した後の4段階で `plangate validate` を実行する。期待は exit 0、1（計画ハッシュ不一致）、1（証跡欠落）、0。全段階が一致すれば検証器は exit 0 を返し、出力には元の入力ハッシュ、各段階の終了コードと診断を含む。終了コードまたは診断が異なれば exit 1、固定版の不一致や起動エラーは exit 2。対話セッションでの複数ターンや実際の承認操作はこの観測の範囲外。
+
+### ケース単位のペア比較と再標本化
+
+`python3.12 -B experiments/evaluation-coverage/paired_repetition.py pairs.json` は
+`[{"case":"example","baseline":[false,false,false],"candidate":[true,true,false]}]`
+の形式を受け取る。事前に同一ケース・比較条件の対応を確認した入力に限る。各腕の3試行が揃ったケースだけを使い、候補から基準を引いた試行成功率の差を求め、ケース単位の平均を報告する。欠測のあるケースは腕名とともに別に記録する。
+
+完全ペア2件以上では、ケース差を復元抽出して平均を1万回計算する。seed は481、区間は2.5・97.5パーセンタイル。完全ペア0件では平均も区間も null、1件では区間のみ理由付き null。各ケース内の試行は個別に再標本化しない。ケース間の独立性と対象母集団に対する標本の妥当性は実測設計で確認する。少数ケースの区間は計算の対照用で、採否の根拠には使わない。
+
+`python3.12 -B experiments/evaluation-coverage/test_paired_repetition.py` で、差が +1 と -1 の完全ケースおよび欠測ケースから平均0・区間 [-1, 1] が得られること、分母不足と不正入力を確認できる。これは合成計算であり、実モデルの実測は未実施。

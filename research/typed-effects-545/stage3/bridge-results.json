@@ -1,0 +1,26 @@
+{
+  "pgRrArtifactDigest": "c8e4c7929705a988677cdeaa6a8e69f5df3d6fedffececdf827b3a32ff5f66c3",
+  "datEvoAatArtifactDigest": "3a270710483e2c89ab6909996afe6a37630d44623e7da504d1f7c93fc5da9f7b",
+  "productionAuthority": "NOT_VERIFIED",
+  "actualProductionEvidence": false,
+  "results": {
+    "changedApproval": {
+      "verdict": "HOLD",
+      "reason": "contract-context",
+      "mayExecute": false,
+      "maySkip": false
+    },
+    "changedEvidence": {
+      "verdict": "HOLD",
+      "reason": "contract-context",
+      "mayExecute": false,
+      "maySkip": false
+    },
+    "matched": {
+      "verdict": "CONSISTENT",
+      "reason": "verified-synthetic",
+      "mayExecute": false,
+      "maySkip": false
+    }
+  }
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "repository": "s977043/PlanGate",
+    "commit": "39d28473f5e63e101299669253ee61eb4740f8af",
+    "path": "scripts/ai-loop/c3_contract.py",
+    "blob": "603baf73682eab248788337e4c1a73eef4d41dd6",
+    "relative": "PlanGate/scripts/ai-loop/c3_contract.py"
+  },
+  {
+    "repository": "s977043/PlanGate",
+    "commit": "39d28473f5e63e101299669253ee61eb4740f8af",
+    "path": "scripts/ai-loop/c3prime_verify.py",
+    "blob": "f51f3f9a985bb0f2037912fce445419eba78f9e8",
+    "relative": "PlanGate/scripts/ai-loop/c3prime_verify.py"
+  },
+  {
+    "repository": "s977043/PlanGate",
+    "commit": "39d28473f5e63e101299669253ee61eb4740f8af",
+    "path": "scripts/ai-loop/plan_contract.py",
+    "blob": "2bcca523cb7612c942180b47af72a01f9da7070c",
+    "relative": "PlanGate/scripts/ai-loop/plan_contract.py"
+  },
+  {
+    "repository": "s977043/PlanGate",
+    "commit": "39d28473f5e63e101299669253ee61eb4740f8af",
+    "path": "scripts/ai-loop/plan_package.py",
+    "blob": "fbe217cd2979c5d4c5f5861f933183973dc612dd",
+    "relative": "PlanGate/scripts/ai-loop/plan_package.py"
+  },
+  {
+    "repository": "s977043/PlanGate",
+    "commit": "39d28473f5e63e101299669253ee61eb4740f8af",
+    "path": "scripts/intent_context_contract.py",
+    "blob": "89a68e6cc737705c66f3c0e32eaaed83cb549bf6",
+    "relative": "PlanGate/scripts/intent_context_contract.py"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/expires-at.mjs",
+    "blob": "e3782f2be3c72cbc1187f0fba6ae587c6edb63e7",
+    "relative": "river-review/src/lib/expires-at.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/feedback.mjs",
+    "blob": "22e73135f5669e664b14e48374cbd300e17f4b4a",
+    "relative": "river-review/src/lib/feedback.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/finding-factory.mjs",
+    "blob": "a9615286a293ad803882333e22949bd51e713ca1",
+    "relative": "river-review/src/lib/finding-factory.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/paired-replay.mjs",
+    "blob": "f5e4def058a0f2069278faf39216f4691f04ec2c",
+    "relative": "river-review/src/lib/paired-replay.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/promotion-candidates.mjs",
+    "blob": "2b2a7061792f4d80ad295dd1f42e86027511242b",
+    "relative": "river-review/src/lib/promotion-candidates.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/replay-verification.mjs",
+    "blob": "55025c096c4bede544f73e889019c735c6bf13a1",
+    "relative": "river-review/src/lib/replay-verification.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/riverbed-memory.mjs",
+    "blob": "1df88aec68288cc476b5c2915f6a31d5a19945cd",
+    "relative": "river-review/src/lib/riverbed-memory.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/scoring/breakdown.mjs",
+    "blob": "554371211ab5cde6d59ec280d66bb465db7a847c",
+    "relative": "river-review/src/lib/scoring/breakdown.mjs"
+  },
+  {
+    "repository": "s977043/river-review",
+    "commit": "3cf4ee0c4ec44fa6eb1ac85cfa93e3cef4c3c47d",
+    "path": "src/lib/shadow-aggregate.mjs",
+    "blob": "fa4ffc2ebcfa25018444f338de0a525281d932bd",
+    "relative": "river-review/src/lib/shadow-aggregate.mjs"
+  }
+]

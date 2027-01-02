@@ -1,0 +1,402 @@
+[
+  {
+    "id": "auth-valid",
+    "kind": "auth",
+    "expected": "CONSISTENT",
+    "expectedReason": "verified-synthetic",
+    "actual": "CONSISTENT",
+    "reason": "verified-synthetic",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-no-effect",
+    "kind": "auth",
+    "expected": "CONSISTENT",
+    "expectedReason": "verified-synthetic",
+    "actual": "CONSISTENT",
+    "reason": "verified-synthetic",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-rotated",
+    "kind": "auth",
+    "expected": "CONSISTENT",
+    "expectedReason": "verified-synthetic",
+    "actual": "CONSISTENT",
+    "reason": "verified-synthetic",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-revoked-approval",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "key-inactive",
+    "actual": "HOLD",
+    "reason": "key-inactive",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-revoked-host",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "key-inactive",
+    "actual": "HOLD",
+    "reason": "key-inactive",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-expired-key",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "key-inactive",
+    "actual": "HOLD",
+    "reason": "key-inactive",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-unknown-kid",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "key-role",
+    "actual": "HOLD",
+    "reason": "key-role",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-wrong-role",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "key-role",
+    "actual": "HOLD",
+    "reason": "key-role",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-duplicate-key",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "key-separation",
+    "actual": "HOLD",
+    "reason": "key-separation",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-tampered-signature",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "signature",
+    "actual": "HOLD",
+    "reason": "signature",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-contract-change",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "approval-binding",
+    "actual": "HOLD",
+    "reason": "approval-binding",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-receipt-changed",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "signature",
+    "actual": "HOLD",
+    "reason": "signature",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-receipt-wrong-approval",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "receipt-binding",
+    "actual": "HOLD",
+    "reason": "receipt-binding",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-wrong-attempt",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "receipt-binding",
+    "actual": "HOLD",
+    "reason": "receipt-binding",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-revision-changed",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "contract-context",
+    "actual": "HOLD",
+    "reason": "contract-context",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-expired-approval",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "approval-time",
+    "actual": "HOLD",
+    "reason": "approval-time",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-stale-clock",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "clock-freshness",
+    "actual": "HOLD",
+    "reason": "clock-freshness",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-future-clock",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "clock-freshness",
+    "actual": "HOLD",
+    "reason": "clock-freshness",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-wrong-clock-challenge",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "clock-binding",
+    "actual": "HOLD",
+    "reason": "clock-binding",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-clock-signature",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "signature",
+    "actual": "HOLD",
+    "reason": "signature",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-replay-restart",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "replay",
+    "actual": "HOLD",
+    "reason": "replay",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-new-nonce-same-attempt",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "replay",
+    "actual": "HOLD",
+    "reason": "replay",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-same-nonce-new-attempt",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "replay",
+    "actual": "HOLD",
+    "reason": "replay",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-rollback-clock",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "clock-rollback",
+    "actual": "HOLD",
+    "reason": "clock-rollback",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-later-fresh",
+    "kind": "auth",
+    "expected": "CONSISTENT",
+    "expectedReason": "verified-synthetic",
+    "actual": "CONSISTENT",
+    "reason": "verified-synthetic",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-unknown-outcome",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "receipt-outcome",
+    "actual": "HOLD",
+    "reason": "receipt-outcome",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-event-missing",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "receipt-events",
+    "actual": "HOLD",
+    "reason": "receipt-events",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "auth-invalid-scope",
+    "kind": "auth",
+    "expected": "HOLD",
+    "expectedReason": "operation",
+    "actual": "HOLD",
+    "reason": "operation",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-unchanged",
+    "kind": "graph",
+    "expected": "CANDIDATE",
+    "expectedReason": "independent-synthetic-closure",
+    "actual": "CANDIDATE",
+    "reason": "independent-synthetic-closure",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-unrelated",
+    "kind": "graph",
+    "expected": "CANDIDATE",
+    "expectedReason": "independent-synthetic-closure",
+    "actual": "CANDIDATE",
+    "reason": "independent-synthetic-closure",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-common-omission",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "inventory-extraction",
+    "actual": "HOLD",
+    "reason": "inventory-extraction",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-signed-common-omission",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "inventory-extraction",
+    "actual": "HOLD",
+    "reason": "inventory-extraction",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-missing-source",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "source-manifest",
+    "actual": "HOLD",
+    "reason": "source-manifest",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-trace-extra",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "trace-coverage",
+    "actual": "HOLD",
+    "reason": "trace-coverage",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-trace-missing",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "trace-coverage",
+    "actual": "HOLD",
+    "reason": "trace-coverage",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-transitive-edit",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "dependency-delta",
+    "actual": "HOLD",
+    "reason": "dependency-delta",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-context-change",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "snapshot-context",
+    "actual": "HOLD",
+    "reason": "snapshot-context",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-cycle",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "cycle",
+    "actual": "HOLD",
+    "reason": "cycle",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-old-qa-mismatch",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "qa-binding",
+    "actual": "HOLD",
+    "reason": "qa-binding",
+    "mayExecute": false,
+    "maySkip": false
+  },
+  {
+    "id": "graph-source-tamper",
+    "kind": "graph",
+    "expected": "HOLD",
+    "expectedReason": "source-manifest",
+    "actual": "HOLD",
+    "reason": "source-manifest",
+    "mayExecute": false,
+    "maySkip": false
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "AAT": {
+    "complete": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "SHADOW_CANDIDATE",
+      "reasons": [
+        "evidence_complete_within_declared_scope"
+      ]
+    },
+    "nonIndependent": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HOLD",
+      "reasons": [
+        "review_incomplete"
+      ]
+    },
+    "protected": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HUMAN_REQUIRED",
+      "reasons": [
+        "scope_or_impact"
+      ]
+    },
+    "stale": {
+      "authorization": "NOT_VERIFIED",
+      "mayExecute": false,
+      "observation": "HOLD",
+      "reasons": [
+        "stale_snapshot"
+      ]
+    }
+  },
+  "DAT": {
+    "matched": {
+      "authorization": "unknown",
+      "eligible": false,
+      "execution": "unknown",
+      "freshness": "current",
+      "independence": "unknown",
+      "joinStatus": "matched",
+      "observedEvents": 0,
+      "reasonCodes": [
+        "excluded:declaration",
+        "excluded:execution",
+        "excluded:independence",
+        "excluded:verification"
+      ],
+      "verification": "unknown"
+    },
+    "stale": {
+      "authorization": "unknown",
+      "eligible": false,
+      "execution": "unknown",
+      "freshness": "stale",
+      "independence": "unknown",
+      "joinStatus": "stale",
+      "observedEvents": null,
+      "reasonCodes": [
+        "stale:expired"
+      ],
+      "verification": "unknown"
+    },
+    "tamper": {
+      "authorization": "unknown",
+      "eligible": false,
+      "execution": "unknown",
+      "freshness": "unknown",
+      "independence": "unknown",
+      "joinStatus": "mismatch",
+      "observedEvents": null,
+      "reasonCodes": [
+        "mismatch:digest"
+      ],
+      "verification": "unknown"
+    }
+  },
+  "EvoHatch": {
+    "bothDbRollbackReplay": "COMPLETED",
+    "currentAttempt": "COMPLETED",
+    "externalAnchorRequired": true,
+    "firstSyntheticAdoption": "COMPLETED",
+    "olderAttempt": "STALE_WORKER",
+    "productionAuthority": "NOT_VERIFIED",
+    "revoked": {
+      "reason": "permission_revoked",
+      "status": "HOLD"
+    },
+    "sameEventBudgetSpend": 1,
+    "sameEventHostAdoptions": 1,
+    "sameEventReplay": "ALREADY_PROCESSED",
+    "sameResult": true
+  },
+  "mayExecute": false,
+  "maySkip": false,
+  "scope": "synthetic-shadow-only",
+  "sourceBlobsVerified": 4
+}

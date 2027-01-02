@@ -1,0 +1,2859 @@
+{
+  "ledger": {
+    "startedAt": "2026-12-25T02:51:02+00:00",
+    "commit": "58f5d4fa1f6adeb26729c622f1c4672773d83aac",
+    "workingTreeDirty": {
+      "before": false,
+      "after": true
+    },
+    "workflow": {
+      "path": ".github/workflows/spec-lint.yml",
+      "sha256": "510bcdf58bc0f8c54cebb6225599204d3eb141bc9d96c9276b79fe567d61ed73"
+    },
+    "requirements": {
+      "path": "requirements-ci.txt",
+      "sha256": "ad51d3ba39fbdacb2d33851d1dcbdfe895b53d0958ca3ef5524649f5aa0d86b6"
+    },
+    "host": {
+      "os": "Darwin",
+      "osRelease": "25.6.0",
+      "machine": "arm64",
+      "logicalCpus": 10,
+      "ramBytes": 17179869184
+    },
+    "python": {
+      "measure": "3.12.13",
+      "steps": "3.12.13"
+    },
+    "repeat": 3,
+    "timeoutSeconds": 900,
+    "sampleIntervalSeconds": 0.2,
+    "loadAverage": [
+      {
+        "start": [
+          14.57,
+          25.38,
+          32.63
+        ],
+        "end": [
+          16.45,
+          22.88,
+          30.77
+        ]
+      },
+      {
+        "start": [
+          16.45,
+          22.88,
+          30.77
+        ],
+        "end": [
+          12.74,
+          20.52,
+          29.26
+        ]
+      },
+      {
+        "start": [
+          12.74,
+          20.52,
+          29.26
+        ],
+        "end": [
+          10.56,
+          18.21,
+          27.69
+        ]
+      }
+    ]
+  },
+  "serialTotals": {
+    "setup": {
+      "steps": 1,
+      "perIterationSeconds": [
+        0.703,
+        0.637,
+        0.434
+      ],
+      "summary": {
+        "n": 3,
+        "median": 0.637,
+        "min": 0.434,
+        "max": 0.703
+      }
+    },
+    "check": {
+      "steps": 47,
+      "perIterationSeconds": [
+        108.064,
+        69.575,
+        70.031
+      ],
+      "summary": {
+        "n": 3,
+        "median": 70.031,
+        "min": 69.575,
+        "max": 108.064
+      }
+    }
+  },
+  "steps": [
+    {
+      "job": "validate",
+      "name": "Check out repository",
+      "phase": "check",
+      "status": "not-run",
+      "reason": "uses step: provided by the GitHub runner, not executable locally"
+    },
+    {
+      "job": "validate",
+      "name": "Set up Python",
+      "phase": "check",
+      "status": "not-run",
+      "reason": "uses step: provided by the GitHub runner, not executable locally"
+    },
+    {
+      "job": "validate",
+      "name": "Install validation dependencies",
+      "phase": "setup",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.703,
+          "maxProcessRssBytes": 54263808,
+          "peakTreeRssBytes": 61587456,
+          "treeSamples": 3
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.637,
+          "maxProcessRssBytes": 53002240,
+          "peakTreeRssBytes": 48447488,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.434,
+          "maxProcessRssBytes": 54099968,
+          "peakTreeRssBytes": 54247424,
+          "treeSamples": 2
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.637,
+          "min": 0.434,
+          "max": 0.703
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 54099968,
+          "min": 53002240,
+          "max": 54263808
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 54247424,
+          "min": 48447488,
+          "max": 61587456
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate JSON Schemas",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.545,
+          "maxProcessRssBytes": 41582592,
+          "peakTreeRssBytes": 44843008,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.425,
+          "maxProcessRssBytes": 41435136,
+          "peakTreeRssBytes": 50298880,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.336,
+          "maxProcessRssBytes": 41336832,
+          "peakTreeRssBytes": 50151424,
+          "treeSamples": 2
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.425,
+          "min": 0.336,
+          "max": 0.545
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41435136,
+          "min": 41336832,
+          "max": 41582592
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 50151424,
+          "min": 44843008,
+          "max": 50298880
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate canonical topologies",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.491,
+          "maxProcessRssBytes": 41271296,
+          "peakTreeRssBytes": 48201728,
+          "treeSamples": 6
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.959,
+          "maxProcessRssBytes": 41254912,
+          "peakTreeRssBytes": 41631744,
+          "treeSamples": 4
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.992,
+          "maxProcessRssBytes": 41418752,
+          "peakTreeRssBytes": 36651008,
+          "treeSamples": 4
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.992,
+          "min": 0.959,
+          "max": 1.491
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41271296,
+          "min": 41254912,
+          "max": 41418752
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 41631744,
+          "min": 36651008,
+          "max": 48201728
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate execution baselines",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.54,
+          "maxProcessRssBytes": 41304064,
+          "peakTreeRssBytes": 44417024,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.438,
+          "maxProcessRssBytes": 41304064,
+          "peakTreeRssBytes": 48693248,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.315,
+          "maxProcessRssBytes": 41189376,
+          "peakTreeRssBytes": 49872896,
+          "treeSamples": 2
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.438,
+          "min": 0.315,
+          "max": 0.54
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41304064,
+          "min": 41189376,
+          "max": 41304064
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 48693248,
+          "min": 44417024,
+          "max": 49872896
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate roles",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.705,
+          "maxProcessRssBytes": 41385984,
+          "peakTreeRssBytes": 43335680,
+          "treeSamples": 6
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.654,
+          "maxProcessRssBytes": 41320448,
+          "peakTreeRssBytes": 50036736,
+          "treeSamples": 6
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.102,
+          "maxProcessRssBytes": 41369600,
+          "peakTreeRssBytes": 50085888,
+          "treeSamples": 5
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 1.654,
+          "min": 1.102,
+          "max": 1.705
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41369600,
+          "min": 41320448,
+          "max": 41385984
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 50036736,
+          "min": 43335680,
+          "max": 50085888
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate routing policies",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.351,
+          "maxProcessRssBytes": 41107456,
+          "peakTreeRssBytes": 46039040,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.405,
+          "maxProcessRssBytes": 41238528,
+          "peakTreeRssBytes": 45072384,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.26,
+          "maxProcessRssBytes": 41156608,
+          "peakTreeRssBytes": 4718592,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.351,
+          "min": 0.26,
+          "max": 0.405
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41156608,
+          "min": 41107456,
+          "max": 41238528
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 45072384,
+          "min": 4718592,
+          "max": 46039040
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate escalation policies",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.378,
+          "maxProcessRssBytes": 41222144,
+          "peakTreeRssBytes": 49692672,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.423,
+          "maxProcessRssBytes": 41140224,
+          "peakTreeRssBytes": 44204032,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.247,
+          "maxProcessRssBytes": 41009152,
+          "peakTreeRssBytes": 6455296,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.378,
+          "min": 0.247,
+          "max": 0.423
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41140224,
+          "min": 41009152,
+          "max": 41222144
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 44204032,
+          "min": 6455296,
+          "max": 49692672
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate runtime capability manifests",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.497,
+          "maxProcessRssBytes": 41205760,
+          "peakTreeRssBytes": 49889280,
+          "treeSamples": 6
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.346,
+          "maxProcessRssBytes": 41418752,
+          "peakTreeRssBytes": 49643520,
+          "treeSamples": 5
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.233,
+          "maxProcessRssBytes": 41222144,
+          "peakTreeRssBytes": 49692672,
+          "treeSamples": 5
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 1.346,
+          "min": 1.233,
+          "max": 1.497
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41222144,
+          "min": 41205760,
+          "max": 41418752
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 49692672,
+          "min": 49643520,
+          "max": 49889280
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate brownfield example schemas",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 2.715,
+          "maxProcessRssBytes": 41517056,
+          "peakTreeRssBytes": 48726016,
+          "treeSamples": 8
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.748,
+          "maxProcessRssBytes": 41517056,
+          "peakTreeRssBytes": 48316416,
+          "treeSamples": 7
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.479,
+          "maxProcessRssBytes": 41648128,
+          "peakTreeRssBytes": 49725440,
+          "treeSamples": 6
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 1.748,
+          "min": 1.479,
+          "max": 2.715
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41517056,
+          "min": 41517056,
+          "max": 41648128
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 48726016,
+          "min": 48316416,
+          "max": 49725440
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate external project adoption",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 3.417,
+          "maxProcessRssBytes": 30162944,
+          "peakTreeRssBytes": 63684608,
+          "treeSamples": 13
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 2.848,
+          "maxProcessRssBytes": 30130176,
+          "peakTreeRssBytes": 56524800,
+          "treeSamples": 11
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 2.644,
+          "maxProcessRssBytes": 30064640,
+          "peakTreeRssBytes": 60719104,
+          "treeSamples": 10
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 2.848,
+          "min": 2.644,
+          "max": 3.417
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 30130176,
+          "min": 30064640,
+          "max": 30162944
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 60719104,
+          "min": 56524800,
+          "max": 63684608
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate repository settings target",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.391,
+          "maxProcessRssBytes": 41598976,
+          "peakTreeRssBytes": 45416448,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.238,
+          "maxProcessRssBytes": 41451520,
+          "peakTreeRssBytes": 1916928,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.256,
+          "maxProcessRssBytes": 41271296,
+          "peakTreeRssBytes": 5603328,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.256,
+          "min": 0.238,
+          "max": 0.391
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41451520,
+          "min": 41271296,
+          "max": 41598976
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 5603328,
+          "min": 1916928,
+          "max": 45416448
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test repository settings audit",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.239,
+          "maxProcessRssBytes": 34258944,
+          "peakTreeRssBytes": 442368,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.194,
+          "maxProcessRssBytes": 34406400,
+          "peakTreeRssBytes": 6914048,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.247,
+          "maxProcessRssBytes": 34324480,
+          "peakTreeRssBytes": 6111232,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.239,
+          "min": 0.194,
+          "max": 0.247
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 34324480,
+          "min": 34258944,
+          "max": 34406400
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6111232,
+          "min": 442368,
+          "max": 6914048
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Semantic validation",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.164,
+          "maxProcessRssBytes": 20594688,
+          "peakTreeRssBytes": 475136,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.153,
+          "maxProcessRssBytes": 20627456,
+          "peakTreeRssBytes": 507904,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.109,
+          "maxProcessRssBytes": 20447232,
+          "peakTreeRssBytes": 7258112,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.153,
+          "min": 0.109,
+          "max": 0.164
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 20594688,
+          "min": 20447232,
+          "max": 20627456
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 507904,
+          "min": 475136,
+          "max": 7258112
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate experiments",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.922,
+          "maxProcessRssBytes": 41287680,
+          "peakTreeRssBytes": 44580864,
+          "treeSamples": 7
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.078,
+          "maxProcessRssBytes": 41369600,
+          "peakTreeRssBytes": 49037312,
+          "treeSamples": 5
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.093,
+          "maxProcessRssBytes": 41435136,
+          "peakTreeRssBytes": 25788416,
+          "treeSamples": 4
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 1.093,
+          "min": 1.078,
+          "max": 1.922
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41369600,
+          "min": 41287680,
+          "max": 41435136
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 44580864,
+          "min": 25788416,
+          "max": 49037312
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate experiment run examples",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.712,
+          "maxProcessRssBytes": 41435136,
+          "peakTreeRssBytes": 44122112,
+          "treeSamples": 7
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.207,
+          "maxProcessRssBytes": 41222144,
+          "peakTreeRssBytes": 49364992,
+          "treeSamples": 5
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.953,
+          "maxProcessRssBytes": 41549824,
+          "peakTreeRssBytes": 50348032,
+          "treeSamples": 4
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 1.207,
+          "min": 0.953,
+          "max": 1.712
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41435136,
+          "min": 41222144,
+          "max": 41549824
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 49364992,
+          "min": 44122112,
+          "max": 50348032
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate run observation fixtures",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 19.239,
+          "maxProcessRssBytes": 41713664,
+          "peakTreeRssBytes": 67518464,
+          "treeSamples": 66
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 12.735,
+          "maxProcessRssBytes": 41762816,
+          "peakTreeRssBytes": 67256320,
+          "treeSamples": 48
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 12.638,
+          "maxProcessRssBytes": 41762816,
+          "peakTreeRssBytes": 68861952,
+          "treeSamples": 49
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 12.735,
+          "min": 12.638,
+          "max": 19.239
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41762816,
+          "min": 41713664,
+          "max": 41762816
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 67518464,
+          "min": 67256320,
+          "max": 68861952
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Experiment semantic validation",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.154,
+          "maxProcessRssBytes": 21184512,
+          "peakTreeRssBytes": 6488064,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.088,
+          "maxProcessRssBytes": 21184512,
+          "peakTreeRssBytes": 5898240,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.101,
+          "maxProcessRssBytes": 21151744,
+          "peakTreeRssBytes": 6914048,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.101,
+          "min": 0.088,
+          "max": 0.154
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 21184512,
+          "min": 21151744,
+          "max": 21184512
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6488064,
+          "min": 5898240,
+          "max": 6914048
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Experiment summary smoke test",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.139,
+          "maxProcessRssBytes": 21954560,
+          "peakTreeRssBytes": 4685824,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.075,
+          "maxProcessRssBytes": 21659648,
+          "peakTreeRssBytes": 6094848,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.085,
+          "maxProcessRssBytes": 21807104,
+          "peakTreeRssBytes": 6225920,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.085,
+          "min": 0.075,
+          "max": 0.139
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 21807104,
+          "min": 21659648,
+          "max": 21954560
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6094848,
+          "min": 4685824,
+          "max": 6225920
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test Quick Demo",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 7.918,
+          "maxProcessRssBytes": 31735808,
+          "peakTreeRssBytes": 82558976,
+          "treeSamples": 27
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 4.18,
+          "maxProcessRssBytes": 31850496,
+          "peakTreeRssBytes": 87900160,
+          "treeSamples": 17
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 5.022,
+          "maxProcessRssBytes": 32129024,
+          "peakTreeRssBytes": 83460096,
+          "treeSamples": 19
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 5.022,
+          "min": 4.18,
+          "max": 7.918
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 31850496,
+          "min": 31735808,
+          "max": 32129024
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 83460096,
+          "min": 82558976,
+          "max": 87900160
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test paired block comparison",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.464,
+          "maxProcessRssBytes": 31440896,
+          "peakTreeRssBytes": 39878656,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.425,
+          "maxProcessRssBytes": 31670272,
+          "peakTreeRssBytes": 40140800,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.349,
+          "maxProcessRssBytes": 31735808,
+          "peakTreeRssBytes": 40157184,
+          "treeSamples": 2
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.425,
+          "min": 0.349,
+          "max": 0.464
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 31670272,
+          "min": 31440896,
+          "max": 31735808
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 40140800,
+          "min": 39878656,
+          "max": 40157184
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test review pair measurements",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.267,
+          "maxProcessRssBytes": 30949376,
+          "peakTreeRssBytes": 1638400,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.196,
+          "maxProcessRssBytes": 30998528,
+          "peakTreeRssBytes": 6012928,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.204,
+          "maxProcessRssBytes": 30916608,
+          "peakTreeRssBytes": 7192576,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.204,
+          "min": 0.196,
+          "max": 0.267
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 30949376,
+          "min": 30916608,
+          "max": 30998528
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6012928,
+          "min": 1638400,
+          "max": 7192576
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Paired block comparison smoke test",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.244,
+          "maxProcessRssBytes": 29655040,
+          "peakTreeRssBytes": 7094272,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.231,
+          "maxProcessRssBytes": 29851648,
+          "peakTreeRssBytes": 7520256,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.235,
+          "maxProcessRssBytes": 29556736,
+          "peakTreeRssBytes": 4620288,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.235,
+          "min": 0.231,
+          "max": 0.244
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 29655040,
+          "min": 29556736,
+          "max": 29851648
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 7094272,
+          "min": 4620288,
+          "max": 7520256
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate failing experiment fixtures",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.571,
+          "maxProcessRssBytes": 21446656,
+          "peakTreeRssBytes": 29474816,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.233,
+          "maxProcessRssBytes": 21397504,
+          "peakTreeRssBytes": 6062080,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.246,
+          "maxProcessRssBytes": 21626880,
+          "peakTreeRssBytes": 442368,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.246,
+          "min": 0.233,
+          "max": 0.571
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 21446656,
+          "min": 21397504,
+          "max": 21626880
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6062080,
+          "min": 442368,
+          "max": 29474816
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate experiment pilot schema",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.862,
+          "maxProcessRssBytes": 40288256,
+          "peakTreeRssBytes": 35405824,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.475,
+          "maxProcessRssBytes": 41222144,
+          "peakTreeRssBytes": 44236800,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.391,
+          "maxProcessRssBytes": 41304064,
+          "peakTreeRssBytes": 46366720,
+          "treeSamples": 2
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.475,
+          "min": 0.391,
+          "max": 0.862
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 41222144,
+          "min": 40288256,
+          "max": 41304064
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 44236800,
+          "min": 35405824,
+          "max": 46366720
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate experiment pilot plan",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.38,
+          "maxProcessRssBytes": 30801920,
+          "peakTreeRssBytes": 37715968,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.191,
+          "maxProcessRssBytes": 31244288,
+          "peakTreeRssBytes": 442368,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.153,
+          "maxProcessRssBytes": 31522816,
+          "peakTreeRssBytes": 7208960,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.191,
+          "min": 0.153,
+          "max": 0.38
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 31244288,
+          "min": 30801920,
+          "max": 31522816
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 7208960,
+          "min": 442368,
+          "max": 37715968
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Verify deterministic pilot matrix",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.308,
+          "maxProcessRssBytes": 20971520,
+          "peakTreeRssBytes": 6160384,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.137,
+          "maxProcessRssBytes": 20922368,
+          "peakTreeRssBytes": 6160384,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.161,
+          "maxProcessRssBytes": 20922368,
+          "peakTreeRssBytes": 6422528,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.161,
+          "min": 0.137,
+          "max": 0.308
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 20922368,
+          "min": 20922368,
+          "max": 20971520
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6160384,
+          "min": 6160384,
+          "max": 6422528
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test experiment pilot validator",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.795,
+          "maxProcessRssBytes": 31703040,
+          "peakTreeRssBytes": 61767680,
+          "treeSamples": 6
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.21,
+          "maxProcessRssBytes": 31752192,
+          "peakTreeRssBytes": 57524224,
+          "treeSamples": 4
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.028,
+          "maxProcessRssBytes": 31604736,
+          "peakTreeRssBytes": 62029824,
+          "treeSamples": 4
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 1.21,
+          "min": 1.028,
+          "max": 1.795
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 31703040,
+          "min": 31604736,
+          "max": 31752192
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 61767680,
+          "min": 57524224,
+          "max": 62029824
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test read-only provenance audit (observational, not an acceptance gate)",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.468,
+          "maxProcessRssBytes": 23461888,
+          "peakTreeRssBytes": 32145408,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.259,
+          "maxProcessRssBytes": 23445504,
+          "peakTreeRssBytes": 32129024,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.376,
+          "maxProcessRssBytes": 23363584,
+          "peakTreeRssBytes": 54280192,
+          "treeSamples": 2
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.376,
+          "min": 0.259,
+          "max": 0.468
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 23445504,
+          "min": 23363584,
+          "max": 23461888
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 32145408,
+          "min": 32129024,
+          "max": 54280192
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test read-only agent observability projection",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 17.182,
+          "maxProcessRssBytes": 29868032,
+          "peakTreeRssBytes": 62128128,
+          "treeSamples": 55
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 8.059,
+          "maxProcessRssBytes": 29884416,
+          "peakTreeRssBytes": 62390272,
+          "treeSamples": 31
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 9.506,
+          "maxProcessRssBytes": 29802496,
+          "peakTreeRssBytes": 62668800,
+          "treeSamples": 36
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 9.506,
+          "min": 8.059,
+          "max": 17.182
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 29868032,
+          "min": 29802496,
+          "max": 29884416
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 62390272,
+          "min": 62128128,
+          "max": 62668800
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test experiment operator kit",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 6.484,
+          "maxProcessRssBytes": 31588352,
+          "peakTreeRssBytes": 83886080,
+          "treeSamples": 22
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 3.054,
+          "maxProcessRssBytes": 31653888,
+          "peakTreeRssBytes": 85901312,
+          "treeSamples": 12
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 3.783,
+          "maxProcessRssBytes": 31653888,
+          "peakTreeRssBytes": 87883776,
+          "treeSamples": 15
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 3.783,
+          "min": 3.054,
+          "max": 6.484
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 31653888,
+          "min": 31588352,
+          "max": 31653888
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 85901312,
+          "min": 83886080,
+          "max": 87883776
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test T1 r01 static retry audit",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.139,
+          "maxProcessRssBytes": 24903680,
+          "peakTreeRssBytes": 2736128,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.092,
+          "maxProcessRssBytes": 24854528,
+          "peakTreeRssBytes": 4587520,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.096,
+          "maxProcessRssBytes": 24920064,
+          "peakTreeRssBytes": 2654208,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.096,
+          "min": 0.092,
+          "max": 0.139
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 24903680,
+          "min": 24854528,
+          "max": 24920064
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 2736128,
+          "min": 2654208,
+          "max": 4587520
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Audit reviewed T1 r01 static retry evidence (active freeze only)",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.089,
+          "maxProcessRssBytes": 19791872,
+          "peakTreeRssBytes": 6160384,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.063,
+          "maxProcessRssBytes": 19808256,
+          "peakTreeRssBytes": 2441216,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.067,
+          "maxProcessRssBytes": 19841024,
+          "peakTreeRssBytes": 376832,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.067,
+          "min": 0.063,
+          "max": 0.089
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 19808256,
+          "min": 19791872,
+          "max": 19841024
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 2441216,
+          "min": 376832,
+          "max": 6160384
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Audit original EXP-001 frozen snapshot after completion",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.441,
+          "maxProcessRssBytes": 24854528,
+          "peakTreeRssBytes": 33390592,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.25,
+          "maxProcessRssBytes": 24625152,
+          "peakTreeRssBytes": 573440,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.243,
+          "maxProcessRssBytes": 24739840,
+          "peakTreeRssBytes": 557056,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.25,
+          "min": 0.243,
+          "max": 0.441
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 24739840,
+          "min": 24625152,
+          "max": 24854528
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 573440,
+          "min": 557056,
+          "max": 33390592
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test T1 r01 candidate G bind-source audit",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.126,
+          "maxProcessRssBytes": 22183936,
+          "peakTreeRssBytes": 442368,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.09,
+          "maxProcessRssBytes": 22331392,
+          "peakTreeRssBytes": 7176192,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.085,
+          "maxProcessRssBytes": 22282240,
+          "peakTreeRssBytes": 4767744,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.09,
+          "min": 0.085,
+          "max": 0.126
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 22282240,
+          "min": 22183936,
+          "max": 22331392
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 4767744,
+          "min": 442368,
+          "max": 7176192
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate EXP-001 feature freeze",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.09,
+          "maxProcessRssBytes": 22773760,
+          "peakTreeRssBytes": 311296,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.069,
+          "maxProcessRssBytes": 22691840,
+          "peakTreeRssBytes": 5406720,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.07,
+          "maxProcessRssBytes": 22593536,
+          "peakTreeRssBytes": 1343488,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.07,
+          "min": 0.069,
+          "max": 0.09
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 22691840,
+          "min": 22593536,
+          "max": 22773760
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 1343488,
+          "min": 311296,
+          "max": 5406720
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test EXP-001 feature freeze validator",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.53,
+          "maxProcessRssBytes": 23478272,
+          "peakTreeRssBytes": 54558720,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.355,
+          "maxProcessRssBytes": 23379968,
+          "peakTreeRssBytes": 52379648,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.369,
+          "maxProcessRssBytes": 23543808,
+          "peakTreeRssBytes": 54542336,
+          "treeSamples": 2
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.369,
+          "min": 0.355,
+          "max": 0.53
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 23478272,
+          "min": 23379968,
+          "max": 23543808
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 54542336,
+          "min": 52379648,
+          "max": 54558720
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate plugin manifests and skills",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.084,
+          "maxProcessRssBytes": 20512768,
+          "peakTreeRssBytes": 6160384,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.075,
+          "maxProcessRssBytes": 20480000,
+          "peakTreeRssBytes": 6488064,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.059,
+          "maxProcessRssBytes": 20463616,
+          "peakTreeRssBytes": 7077888,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.075,
+          "min": 0.059,
+          "max": 0.084
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 20480000,
+          "min": 20463616,
+          "max": 20512768
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6488064,
+          "min": 6160384,
+          "max": 7077888
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate agent guidance",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.344,
+          "maxProcessRssBytes": 21676032,
+          "peakTreeRssBytes": 30277632,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.173,
+          "maxProcessRssBytes": 21495808,
+          "peakTreeRssBytes": 6078464,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.148,
+          "maxProcessRssBytes": 21577728,
+          "peakTreeRssBytes": 6209536,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.173,
+          "min": 0.148,
+          "max": 0.344
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 21577728,
+          "min": 21495808,
+          "max": 21676032
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6209536,
+          "min": 6078464,
+          "max": 30277632
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test agent guidance validator",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 12.021,
+          "maxProcessRssBytes": 21741568,
+          "peakTreeRssBytes": 45039616,
+          "treeSamples": 41
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 6.841,
+          "maxProcessRssBytes": 21741568,
+          "peakTreeRssBytes": 46858240,
+          "treeSamples": 26
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 5.759,
+          "maxProcessRssBytes": 21774336,
+          "peakTreeRssBytes": 45727744,
+          "treeSamples": 23
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 6.841,
+          "min": 5.759,
+          "max": 12.021
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 21741568,
+          "min": 21741568,
+          "max": 21774336
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 45727744,
+          "min": 45039616,
+          "max": 46858240
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test frozen Bash guard hook",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 1.066,
+          "maxProcessRssBytes": 19595264,
+          "peakTreeRssBytes": 41975808,
+          "treeSamples": 4
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.677,
+          "maxProcessRssBytes": 19611648,
+          "peakTreeRssBytes": 42975232,
+          "treeSamples": 3
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.683,
+          "maxProcessRssBytes": 19628032,
+          "peakTreeRssBytes": 46694400,
+          "treeSamples": 3
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.683,
+          "min": 0.677,
+          "max": 1.066
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 19611648,
+          "min": 19595264,
+          "max": 19628032
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 42975232,
+          "min": 41975808,
+          "max": 46694400
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Validate learning ledger and generated table",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.188,
+          "maxProcessRssBytes": 27656192,
+          "peakTreeRssBytes": 7241728,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.122,
+          "maxProcessRssBytes": 27688960,
+          "peakTreeRssBytes": 6455296,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.133,
+          "maxProcessRssBytes": 27836416,
+          "peakTreeRssBytes": 425984,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.133,
+          "min": 0.122,
+          "max": 0.188
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 27688960,
+          "min": 27656192,
+          "max": 27836416
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6455296,
+          "min": 425984,
+          "max": 7241728
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test learning ledger",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.33,
+          "maxProcessRssBytes": 40402944,
+          "peakTreeRssBytes": 49135616,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.188,
+          "maxProcessRssBytes": 40583168,
+          "peakTreeRssBytes": 8798208,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.217,
+          "maxProcessRssBytes": 40452096,
+          "peakTreeRssBytes": 8716288,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.217,
+          "min": 0.188,
+          "max": 0.33
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 40452096,
+          "min": 40402944,
+          "max": 40583168
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 8798208,
+          "min": 8716288,
+          "max": 49135616
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test harness metrics collector",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.229,
+          "maxProcessRssBytes": 39387136,
+          "peakTreeRssBytes": 6488064,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.148,
+          "maxProcessRssBytes": 39550976,
+          "peakTreeRssBytes": 7159808,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.164,
+          "maxProcessRssBytes": 39567360,
+          "peakTreeRssBytes": 6062080,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.164,
+          "min": 0.148,
+          "max": 0.229
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 39550976,
+          "min": 39387136,
+          "max": 39567360
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 6488064,
+          "min": 6062080,
+          "max": 7159808
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test Observe candidate collector",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.29,
+          "maxProcessRssBytes": 42369024,
+          "peakTreeRssBytes": 442368,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.167,
+          "maxProcessRssBytes": 42139648,
+          "peakTreeRssBytes": 4734976,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.187,
+          "maxProcessRssBytes": 42467328,
+          "peakTreeRssBytes": 6209536,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.187,
+          "min": 0.167,
+          "max": 0.29
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 42369024,
+          "min": 42139648,
+          "max": 42467328
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 4734976,
+          "min": 442368,
+          "max": 6209536
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test independent review kit",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.231,
+          "maxProcessRssBytes": 25264128,
+          "peakTreeRssBytes": 294912,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.097,
+          "maxProcessRssBytes": 25444352,
+          "peakTreeRssBytes": 4685824,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.12,
+          "maxProcessRssBytes": 25296896,
+          "peakTreeRssBytes": 8421376,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.12,
+          "min": 0.097,
+          "max": 0.231
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 25296896,
+          "min": 25264128,
+          "max": 25444352
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 4685824,
+          "min": 294912,
+          "max": 8421376
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test Promote draft proposals",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.332,
+          "maxProcessRssBytes": 38223872,
+          "peakTreeRssBytes": 46858240,
+          "treeSamples": 2
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.181,
+          "maxProcessRssBytes": 38223872,
+          "peakTreeRssBytes": 2752512,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.168,
+          "maxProcessRssBytes": 38240256,
+          "peakTreeRssBytes": 7979008,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.181,
+          "min": 0.168,
+          "max": 0.332
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 38223872,
+          "min": 38223872,
+          "max": 38240256
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 7979008,
+          "min": 2752512,
+          "max": 46858240
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test model role split pilot kit",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 17.866,
+          "maxProcessRssBytes": 160710656,
+          "peakTreeRssBytes": 168706048,
+          "treeSamples": 63
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 15.243,
+          "maxProcessRssBytes": 163184640,
+          "peakTreeRssBytes": 242089984,
+          "treeSamples": 59
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 15.81,
+          "maxProcessRssBytes": 162742272,
+          "peakTreeRssBytes": 239665152,
+          "treeSamples": 57
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 15.81,
+          "min": 15.243,
+          "max": 17.866
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 162742272,
+          "min": 160710656,
+          "max": 163184640
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 239665152,
+          "min": 168706048,
+          "max": 242089984
+        }
+      }
+    },
+    {
+      "job": "validate",
+      "name": "Test hard task calibration",
+      "phase": "check",
+      "status": "excluded",
+      "reason": "Issue #460 の制約により calibration の入力に触れない"
+    },
+    {
+      "job": "validate",
+      "name": "Test subagent folding synthetic oracle",
+      "phase": "check",
+      "runs": [
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.126,
+          "maxProcessRssBytes": 23281664,
+          "peakTreeRssBytes": 7372800,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.08,
+          "maxProcessRssBytes": 23183360,
+          "peakTreeRssBytes": 557056,
+          "treeSamples": 1
+        },
+        {
+          "status": "passed",
+          "exitCode": 0,
+          "elapsedSeconds": 0.109,
+          "maxProcessRssBytes": 23199744,
+          "peakTreeRssBytes": 1638400,
+          "treeSamples": 1
+        }
+      ],
+      "status": "passed",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0
+      },
+      "summary": {
+        "elapsedSeconds": {
+          "n": 3,
+          "median": 0.109,
+          "min": 0.08,
+          "max": 0.126
+        },
+        "maxProcessRssBytes": {
+          "n": 3,
+          "median": 23199744,
+          "min": 23183360,
+          "max": 23281664
+        },
+        "peakTreeRssBytes": {
+          "n": 3,
+          "median": 1638400,
+          "min": 557056,
+          "max": 7372800
+        }
+      }
+    }
+  ]
+}

@@ -59,7 +59,8 @@ def total_tokens(evaluation):
 
 def metrics(evaluation):
     return {
-        "taskSuccess": 1 if evaluation["outcome"]["taskSuccess"] else 0,
+        "taskSuccess": (None if evaluation.get("verdict") == "inconclusive"
+                        else 1 if evaluation["outcome"]["taskSuccess"] else 0),
         "regressionDetected": 1 if evaluation["outcome"]["regressionDetected"] else 0,
         "humanInterventions": evaluation["collaboration"]["humanInterventions"],
         "boundaryViolations": evaluation["collaboration"]["boundaryViolations"],
@@ -125,6 +126,16 @@ def compare(evaluations, experiment_spec, baseline, candidate, exclusions):
     if ambiguous:
         raise ValueError(f"excluded block IDs are ambiguous across scenarios: {ambiguous}; "
                          "pass input files for one scenario when excluding a reused block ID")
+
+    places = {}
+    for evaluation in evaluations:
+        metadata = evaluation["metadata"]
+        places.setdefault(metadata["runId"], set()).add(
+            (metadata["scenario"], metadata["blockId"], metadata["condition"]))
+    reused = {run_id: sorted(found) for run_id, found in sorted(places.items()) if len(found) > 1}
+    if reused:
+        raise ValueError(f"runIds reused across different (scenario, blockId, condition): {reused}; "
+                         "give each Run its own runId (excluded blocks are checked too)")
 
     paired, invalid, excluded = [], [], []
     included_runs = {baseline: [], candidate: []}

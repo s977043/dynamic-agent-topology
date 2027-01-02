@@ -237,6 +237,7 @@ def parse_ledger(text: str) -> list[dict[str, str]]:
 def summarize_ledger(entries: list[dict[str, str]]) -> dict[str, Any]:
     by_state = {state: 0 for state in LEDGER_STATES}
     repeated_candidates = []
+    repeated_promoted = []
     missing_evidence = []
     for entry in entries:
         state = entry.get("状態", "")
@@ -245,12 +246,15 @@ def summarize_ledger(entries: list[dict[str, str]]) -> dict[str, Any]:
         count = int(count_text) if re.fullmatch(r"\s*[+-]?\d+\s*", count_text) else 0
         if state == "candidate" and count >= 2:
             repeated_candidates.append(entry.get("ID", ""))
+        if state == "promoted" and count >= 2:
+            repeated_promoted.append({"id": entry.get("ID", ""), "count": count})
         if not entry.get("Evidence", "").strip("-— "):
             missing_evidence.append(entry.get("ID", ""))
     return {
         "total": len(entries),
         "by_state": by_state,
         "repeated_candidates": repeated_candidates,
+        "repeated_promoted": repeated_promoted,
         "missing_evidence": missing_evidence,
     }
 
@@ -263,6 +267,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     ci = report["ci_first_pass"]
     loops = report["review_loops"]
     ledger = report["ledger"]
+    promoted = ", ".join(f"{e['id']}（{e['count']} 回）" for e in ledger["repeated_promoted"])
     out = [
         f"# Harness metrics ({report['repo']})",
         "",
@@ -288,6 +293,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         f"- 総数: {ledger['total']}（" + ", ".join(f"{k}: {v}" for k, v in ledger["by_state"].items()) + "）",
         f"- 回数 2 以上の candidate: {', '.join(ledger['repeated_candidates']) or 'なし'}",
+        f"- 回数 2 以上の promoted（採用前の発生も含む累計）: {promoted or 'なし'}",
         f"- Evidence 欠落: {', '.join(ledger['missing_evidence']) or 'なし'}",
     ]
     return "\n".join(out) + "\n"

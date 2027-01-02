@@ -1,8 +1,10 @@
 # EXP-001 Execution Handoff
 
-この文書は、EXP-001の実行を開始するための**ナビゲーション専用**です。実験条件や評価意味論を定義する文書ではありません。
+この文書は、EXP-001の実測期間に実行を開始するための**ナビゲーション専用**として使いました。実験条件や評価意味論を定義する文書ではありません。
 
 > **この文書は実験条件のSource of Truthではありません。**
+
+> EXP-001のPilotは18 / 18 Runの受理で完了し、Issue #15はclosedです。以下は実測期間に使った手順の記録で、新しいRunの開始手順ではありません。
 
 正本は次です。
 
@@ -11,7 +13,7 @@
 3. Run order: `experiments/EXP-001-t0-vs-t1/pilot/run-matrix.yaml`
 4. Operator procedure: `experiments/EXP-001-t0-vs-t1/pilot/OPERATOR.md`
 5. Runbook: `experiments/EXP-001-t0-vs-t1/pilot/RUNBOOK.md`
-6. Live progress: GitHub Issue #15
+6. 実行の進捗と受理の記録: GitHub Issue #15（closed）
 
 内容が矛盾した場合は、上記の正本を優先します。この文書の役割は、正本へ安全に到達し、実Run開始前後の操作順を迷わないようにすることです。
 
@@ -57,7 +59,7 @@ Preflightが失敗した場合はRunを開始せず、Issue #15を停止して�
 
 PR #54（merge commit `a718293`）で最初のT0 `EXP-001-train-normalize-name-r01-T0` はsingle-run validationを通過し、独立レビューで受理されています。checkpoint時点のcomplete empirical runsは **1 / 18** です。最初のinfrastructure failureはcanonical Runとは分離して保存され、retry accountingも記録済みです。
 
-このcheckpointはhistorical recordであり、この文書はlive trackerではありません。**現在の次Run・停止条件・attempt countはIssue #15を正本**としてください。#54時点の次matrix itemは `EXP-001-train-normalize-name-r01-T1` です。
+このcheckpointはhistorical recordであり、この文書はlive trackerではありません。実測期間中の次Run・停止条件・attempt countは**Issue #15を正本**としていました。#54時点の次matrix itemは `EXP-001-train-normalize-name-r01-T1` です。
 
 実workspaceを作っていない状態で `run-meta.yaml` や結果ArtifactだけをGitHub上に先行生成しません。prepareはOperator hostでfresh workspaceを実際に作る操作と一体です。
 
@@ -71,7 +73,7 @@ PR #54（merge commit `a718293`）で最初のT0 `EXP-001-train-normalize-name-r
 
 実行直前にIssue #15の最新disposition、独立review record、固定matrix、Operator procedureの進行gateを照合します。Issue本文の進行記載だけで、前RunのReviewer `ACCEPT` を必要とする通常gateを置き換えません。archive保存のレビューと次slotへの進行判断も別です。通常gateを満たさない場合や、review recordと契約に不明点・矛盾がある場合は、Issue #15に停止理由を残し、整合が確認されるまでprepare / 実行を開始しません。過去のprepare例や古いcheckpointを現在の実行指示として使いません。
 
-`pilot_status.py` はcanonical directoryのArtifact有無を表示します。外部保存の不完全attempt、retry allowanceの未消費/消費、現在の進行状態を扱うlive trackerはIssue #15です。`prepared` 表示だけを根拠に同じrunIdを再実行せず、T1 r01のretryはPR #100でmergeされた例外手順に従います。
+`pilot_status.py` はcanonical directoryのArtifact有無を表示します。外部保存の不完全attempt、retry allowanceの未消費/消費、進行状態を扱うlive trackerは、実測期間を通じてIssue #15でした。`prepared` 表示だけを根拠に同じrunIdを再実行せず、T1 r01のretryはPR #100でmergeされた例外手順に従います。
 
 ## T1 r01 reviewed retry exception
 
@@ -158,7 +160,7 @@ python scripts/validate_pilot.py \
 - 不足値を0で埋めない
 - 他RunのArtifactをfresh sessionへ持ち込まない
 
-Live progressと次アクションはIssue #15で管理します。
+実測期間のLive progressと次アクションはIssue #15で管理しました。Pilot完了後、Issue #15は受理記録と経緯の参照先です。
 
 
 ## Result capture

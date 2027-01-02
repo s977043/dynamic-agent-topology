@@ -1,5 +1,6 @@
 """Read pinned upstream snapshots locally. No network or CI entry point."""
 import hashlib
+import math
 from tempfile import TemporaryDirectory
 import json
 import random
@@ -28,6 +29,7 @@ def allocation(timeline):
 
 ARMS = allocation(json.loads((ROOT / "timeline.json").read_text()))
 NORMAL = ("bucket", "unique", "chunk", "replace", "range")
+STATUS = ("ok", "mismatch", "ValueError", "OverflowError", "ZeroDivisionError")
 TARGET = {"1309": "validator", "1311": "key", "1342": "zero",
           "1338": "empty", "1345": "large"}
 
@@ -108,6 +110,13 @@ def worker(folder, hashes):
 def score(records):
     if set(records) != {n + side for n in TARGET for side in ("pre", "post")}:
         raise ValueError("incomplete pairs")
+    for record in records.values():
+        timing = record["median_us"]
+        if set(timing) != set(ARMS) or any(
+            type(value) not in (int, float) or not math.isfinite(value) or value < 0
+            for value in timing.values()
+        ):
+            raise ValueError("invalid duration")
     totals = {}
     for arm in ARMS:
         hits, residual, tested = [], [], []
@@ -116,6 +125,9 @@ def score(records):
             for group in (pre, post):
                 if set(group) != set(ARMS) or set(group[arm]) != set(NORMAL + ARMS[arm]):
                     raise ValueError("incomplete suite")
+                if any(type(value) is not str or value not in STATUS
+                       for value in group[arm].values()):
+                    raise ValueError("invalid or incomplete observation")
                 if any(group[arm][k] != "ok" for k in NORMAL):
                     raise ValueError("mandatory drift")
                 if any(group[arm][k] != group["D"][k] for k in ARMS[arm]):
